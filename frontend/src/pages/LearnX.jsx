@@ -172,28 +172,24 @@ const steps = [
 
 const faqs = [
     {
-        q: 'Which boards does LearnX support?',
-        a: 'CBSE, ICSE, IGCSE, and Indian State Boards including Telangana, Karnataka, Tamil Nadu, Andhra Pradesh, Kerala, Maharashtra, and more.',
+        q: 'Is LearnX.school an ERP or an LMS?',
+        a: 'LearnX.school combines School ERP and Learning Management System capabilities within a connected education management platform.',
     },
     {
-        q: 'Is pricing modular?',
-        a: 'Yes. Schools enable only the modules they need and pay for what they use — then add modules as the campus grows.',
+        q: 'Can different users have different access permissions?',
+        a: 'Yes. Role-based access supports different responsibilities for school management, administrators, teachers, finance teams, students and parents.',
     },
     {
-        q: 'Can we manage multiple branches?',
-        a: 'Yes. Education groups can run multi-campus operations under one organisation with secure tenant data isolation and role permissions.',
+        q: 'Can LearnX be configured for our school\'s requirements?',
+        a: 'School-specific configurations and available modules can be evaluated during the product demonstration and implementation process.',
     },
     {
-        q: 'How is school data secured?',
-        a: 'LearnX uses multi-tenant isolation, role-based access, secure authentication, and audit-friendly records designed for school operations.',
+        q: 'Can existing student information be migrated?',
+        a: 'Data migration requirements can be assessed based on existing records, data formats and implementation scope.',
     },
     {
-        q: 'How does the AI Question Paper Generator work?',
-        a: 'Teachers select board, grade, subject, chapters/sub-topics, difficulty, and Bloom’s levels; preview and edit questions; brand the paper; download a print-ready PDF; and view teacher-only answer keys on screen.',
-    },
-    {
-        q: 'How long does implementation take?',
-        a: 'Timelines depend on modules and campus size. Most schools start with core modules first. Onboarding support and training are included.',
+        q: 'Can we request a product demonstration?',
+        a: 'Yes. Schools can request a demonstration to understand available capabilities and discuss their institutional requirements.',
     },
 ];
 
@@ -286,10 +282,10 @@ const LearnX = () => {
     return (
         <div className="learnx-page">
             <Helmet>
-                <title>LearnX | KAM Global AI</title>
+                <title>LearnX.school | KAM Global AI</title>
                 <meta
                     name="description"
-                    content="LearnX is a school ERP product from KAM Global AI. Explore modules, workflows, and deployment options available in the current release."
+                    content="LearnX.school brings School ERP, LMS and digital capabilities together so institutions can manage operations, connect stakeholders and improve the education experience."
                 />
                 <meta
                     name="keywords"
@@ -307,19 +303,20 @@ const LearnX = () => {
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.55 }}
                         >
-                            <Eyebrow lines={false}>LearnX · School Operating System</Eyebrow>
-                            <h1>Bring School Operations and Digital Learning into a Connected Experience</h1>
+                            <Eyebrow lines={false}>LearnX.school · Connected School Platform</Eyebrow>
+                            <h1>One Connected Platform for Smarter Schools and Better Learning</h1>
                             <p className="lx-hero-lead">
-                                Digital learning and education technology, with product details aligned to the current
-                                release. LearnX is a school ERP with LMS and AI Academic Studio for CBSE, ICSE, IGCSE,
-                                and State Boards — modules and deployment options are confirmed for the release you evaluate.
+                                Transform school administration, academic management and digital learning through a
+                                unified education management platform. LearnX.school brings together School ERP,
+                                Learning Management System and intelligent digital capabilities to help educational
+                                institutions manage operations, connect stakeholders and improve the education experience.
                             </p>
                             <div className="lx-hero-actions">
                                 <a href="#demo" className="lx-btn lx-btn-primary">
-                                    Book a Demo <ArrowRight size={16} />
+                                    Request a Demo <ArrowRight size={16} />
                                 </a>
-                                <a href="#modules" className="lx-btn lx-btn-outline">
-                                    Explore Modules
+                                <a href="https://learnx.school" className="lx-btn lx-btn-outline" target="_blank" rel="noopener noreferrer">
+                                    Explore LearnX.school
                                 </a>
                             </div>
                             <p className="lx-trust-line">

@@ -21,6 +21,28 @@ import {
     videoProductionPage,
 } from './pages/aiMediaPages';
 import {
+    aiDataOperationsPage,
+    aiMediaOutsourcingPage,
+    aiOutsourcingPage,
+    bpoPage,
+    customerExperiencePage,
+    itSoftwareOutsourcingPage,
+} from './pages/outsourcingPages';
+import {
+    contractStaffingPage,
+    executiveSearchPage,
+    hrOperationsPage,
+    payrollPage,
+    recruitmentPage,
+    rpoPage,
+} from './pages/hrPages';
+import {
+    customLmsPage,
+    digitalLearningPlatformsPage,
+    edtechConsultingPage,
+    schoolErpPage,
+} from './pages/edtechPages';
+import {
     ArrowRightLeft,
     BarChart3,
     BookOpen,
@@ -406,7 +428,7 @@ export const serviceCatalogue = [
                 'Website and application support',
                 'Dedicated engineering teams',
                 'Technical project support',
-            ], { icon: Code2, featured: true }),
+            ], { icon: Code2, featured: true, page: itSoftwareOutsourcingPage }),
             cat('ai-outsourcing', 'AI Outsourcing', 'AI delivery staffed as an outsourced team, scoped to the systems and workflows you name.', [
                 'AI application development outsourcing',
                 'Generative AI workflow support',
@@ -416,7 +438,7 @@ export const serviceCatalogue = [
                 'AI output review and evaluation',
                 'Knowledge preparation for AI tools',
                 'Dedicated AI delivery teams',
-            ], { icon: Bot, note: 'Model accuracy, automation rates and business results depend on your data and the agreed scope. They are not guaranteed.' }),
+            ], { icon: Bot, page: aiOutsourcingPage, note: 'Model accuracy, automation rates and business results depend on your data and the agreed scope. They are not guaranteed.' }),
             cat('ai-media', 'AI Media', 'AI-assisted design, video and content produced by an outsourced creative team, with human review before delivery.', [
                 'AI-assisted video production',
                 'AI image and design production',
@@ -426,7 +448,7 @@ export const serviceCatalogue = [
                 'Brand-safe human review',
                 'Media asset preparation',
                 'Creative operations support',
-            ], { icon: Clapperboard, featured: true, note: 'People review AI-assisted media before it is delivered. Usage rights and brand rules are confirmed in the agreement.' }),
+            ], { icon: Clapperboard, featured: true, page: aiMediaOutsourcingPage, note: 'People review AI-assisted media before it is delivered. Usage rights and brand rules are confirmed in the agreement.' }),
             cat('ai-data', 'AI & Data Operations', 'Human support around data and AI workflows you define.', [
                 'Data preparation',
                 'Data annotation and labeling',
@@ -436,7 +458,7 @@ export const serviceCatalogue = [
                 'Knowledge base preparation',
                 'Human-in-the-loop review',
                 'AI output evaluation support',
-            ], { icon: Database }),
+            ], { icon: Database, page: aiDataOperationsPage }),
             cat('bpo', 'Business Process Outsourcing', 'Repeatable back-office work under a written process.', [
                 'Business process support',
                 'Administrative process outsourcing',
@@ -446,7 +468,7 @@ export const serviceCatalogue = [
                 'Records management',
                 'Workflow coordination',
                 'Process documentation',
-            ], { icon: FolderKanban, featured: true }),
+            ], { icon: FolderKanban, featured: true, page: bpoPage }),
             cat('customer-support', 'Customer Experience & Support', 'Customer conversations and ticket work on the channels you assign.', [
                 'Customer support operations',
                 'Email support',
@@ -456,7 +478,7 @@ export const serviceCatalogue = [
                 'Customer feedback collection',
                 'Knowledge base maintenance',
                 'Customer service reporting',
-            ], { icon: Headset, featured: true }),
+            ], { icon: Headset, featured: true, page: customerExperiencePage }),
             cat('sales-support', 'Sales & Lead Generation Support', 'Research, CRM upkeep and outreach support. Contact lists are used only as your instructions and the applicable privacy rules allow.', [
                 'Prospect research',
                 'Lead list preparation',
@@ -555,7 +577,7 @@ export const serviceCatalogue = [
                 'Technical recruitment support',
                 'Hiring process coordination',
                 'Recruitment reporting',
-            ], { icon: UserSearch, featured: true }),
+            ], { icon: UserSearch, featured: true, page: recruitmentPage }),
             cat('contract-staffing', 'Contract Staffing & Staff Augmentation', 'Contract or augmented roles for a defined period. Who employs the person is stated in the agreement and follows applicable law.', [
                 'Technical staff augmentation',
                 'Software developer staffing',
@@ -564,14 +586,14 @@ export const serviceCatalogue = [
                 'IT support staffing',
                 'Project-based staffing',
                 'Contract workforce coordination',
-            ], { icon: Users, featured: true }),
+            ], { icon: Users, featured: true, page: contractStaffingPage }),
             cat('executive-search', 'Executive Search', 'Research and coordination for senior roles. Placement is not guaranteed.', [
                 'Leadership role search support',
                 'Senior-level candidate research',
                 'Candidate mapping',
                 'Confidential search coordination',
                 'Interview process coordination',
-            ], { icon: Crown, featured: true }),
+            ], { icon: Crown, featured: true, page: executiveSearchPage }),
             cat('rpo', 'Recruitment Process Outsourcing', 'Ongoing recruitment administration under your process.', [
                 'Recruitment workflow management',
                 'Candidate pipeline administration',
@@ -579,7 +601,7 @@ export const serviceCatalogue = [
                 'Applicant tracking support',
                 'Recruitment reporting',
                 'Recruitment process improvement',
-            ], { icon: KanbanSquare }),
+            ], { icon: KanbanSquare, page: rpoPage }),
             cat('payroll', 'Payroll Processing & Administration', 'Payroll data preparation and administration. This is not a tax opinion or a payroll-compliance certification.', [
                 'Payroll data preparation',
                 'Payroll process administration',
@@ -587,7 +609,7 @@ export const serviceCatalogue = [
                 'Payroll reporting support',
                 'Leave and attendance data coordination',
                 'Payroll system integration',
-            ], { icon: Wallet, featured: true }),
+            ], { icon: Wallet, featured: true, page: payrollPage }),
             cat('hr-operations', 'HR Operations & Employee Administration', 'Day-to-day employee records and HR administration.', [
                 'Employee record management',
                 'Employee lifecycle administration',
@@ -596,7 +618,7 @@ export const serviceCatalogue = [
                 'Employee document management',
                 'Employee query coordination',
                 'HR reporting',
-            ], { icon: ClipboardCheck }),
+            ], { icon: ClipboardCheck, page: hrOperationsPage }),
             cat('hrms', 'HRMS & HR Technology', 'HR systems and portals, built or implemented for an agreed workflow.', [
                 'HRMS implementation support',
                 'Custom HRMS development',
@@ -661,7 +683,7 @@ export const serviceCatalogue = [
             {
                 id: 'learnx',
                 title: 'LearnX.school',
-                summary: 'School ERP, LMS and AI Academic Studio for school operations and digital learning.',
+                summary: 'School LMS and ERP for school operations and digital learning.',
                 to: '/products/learnx',
             },
             {
@@ -679,7 +701,7 @@ export const serviceCatalogue = [
                 'Learning platform selection support',
                 'Education workflow analysis',
                 'Education software requirements analysis',
-            ], { icon: GraduationCap }),
+            ], { icon: GraduationCap, page: edtechConsultingPage }),
             cat('lms-development', 'Custom LMS Development', 'A learning system shaped around the roles and courses you need. Where LearnX already covers the workflow, we start from that product.', [
                 'Learning management system development',
                 'Student learning portals',
@@ -691,7 +713,7 @@ export const serviceCatalogue = [
                 'Assessment management',
                 'Learning analytics',
                 'Role-based access control',
-            ], { icon: Laptop, featured: true }),
+            ], { icon: Laptop, featured: true, page: customLmsPage }),
             cat('school-erp', 'School ERP Development', 'School administration software. Modules are included when they are in the current product or written into the proposal.', [
                 'Student information management',
                 'Admissions management',
@@ -704,7 +726,7 @@ export const serviceCatalogue = [
                 'Staff management',
                 'School administration dashboards',
                 'School reporting',
-            ], { icon: School, featured: true, note: 'Fee, examination and parent-communication modules are confirmed against the LearnX release or marked as proposed work. They are not assumed for every school.' }),
+            ], { icon: School, featured: true, page: schoolErpPage, note: 'Fee, examination and parent-communication modules are confirmed against the LearnX release or marked as proposed work. They are not assumed for every school.' }),
             cat('learning-platforms', 'Digital Learning Platforms', 'Online learning spaces for courses, teachers, parents and learners.', [
                 'Online course platforms',
                 'Virtual learning environments',
@@ -714,7 +736,7 @@ export const serviceCatalogue = [
                 'Online assessment platforms',
                 'Recorded learning content',
                 'Learning activity tracking',
-            ], { icon: Globe }),
+            ], { icon: Globe, page: digitalLearningPlatformsPage }),
             cat('content-production', 'Digital Learning Content Production', 'Lesson assets produced from a curriculum brief. Academic ownership stays with you.', [
                 'Educational video production',
                 'Digital lesson content',
