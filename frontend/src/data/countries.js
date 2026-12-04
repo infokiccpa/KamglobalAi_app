@@ -1,7 +1,7 @@
 // TODO_VERIFY: confirm the role wording for each partnership market.
 export const networkCountries = [
     { code: 'IN', name: 'India', role: 'Technology Delivery', type: 'delivery' },
-    { code: 'KW', name: 'Kuwait', role: 'Strategic HQ', type: 'hq' },
+    { code: 'KW', name: 'Kuwait', role: 'Strategic Backing', type: 'hq' },
     { code: 'PH', name: 'Philippines', role: 'Business Operations', type: 'delivery' },
     { code: 'VN', name: 'Vietnam', role: 'Partnership Reach', type: 'partner' },
     { code: 'ID', name: 'Indonesia', role: 'Partnership Reach', type: 'partner' },

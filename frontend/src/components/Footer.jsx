@@ -4,12 +4,12 @@ import { motion, MotionConfig, useInView } from 'framer-motion';
 import {
     Linkedin,
     Instagram,
+    Facebook,
     Phone,
     Mail,
     MapPin,
     ArrowUpRight,
     ArrowRight,
-    ShieldCheck,
     Clock,
     Navigation,
     MessageSquare,
@@ -126,18 +126,11 @@ const serviceGroups = [
     },
 ];
 
-const socialLinks = [
-    {
-        icon: Linkedin,
-        href: 'https://www.linkedin.com/company/kam-global-for-digital-ai-media-solutions-private-limited/posts/?feedView=all',
-        label: 'LinkedIn',
-    },
-    {
-        icon: Instagram,
-        href: 'https://www.instagram.com/eduaitutors?igsh=MWZmOTIyOW9nOW5xdQ==',
-        label: 'Instagram',
-    },
-];
+const SOCIAL_ICONS = {
+    linkedin: Linkedin,
+    instagram: Instagram,
+    facebook: Facebook,
+};
 
 const EASE_OUT = [0.16, 1, 0.3, 1];
 
@@ -151,12 +144,37 @@ const column = {
     show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_OUT } },
 };
 
+const FooterFollow = () => (
+    <nav className="footer-follow" aria-label="Follow KAM Global AI">
+        <span className="footer-follow-label">Follow us</span>
+        <div className="footer-social">
+            {COMPANY.social.map(({ id, href, label }) => {
+                const Icon = SOCIAL_ICONS[id];
+                if (!Icon) return null;
+                return (
+                    <a
+                        key={id}
+                        href={href}
+                        aria-label={label}
+                        className={`footer-social-link footer-social-link--${id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <Icon size={18} strokeWidth={2.1} aria-hidden="true" />
+                        <span>{label}</span>
+                    </a>
+                );
+            })}
+        </div>
+    </nav>
+);
+
 const FooterNav = ({ title, groups, wide = false }) => (
     <motion.nav className={`footer-nav${wide ? ' footer-nav--wide' : ''}`} aria-label={title} variants={column}>
         <h3>{title}</h3>
         <div className="footer-nav-groups">
             {groups.map((group) => (
-                <div key={group.title} className="footer-nav-group">
+                <div key={group.title} className={`footer-nav-group${group.title === 'People' ? ' footer-nav-group--people' : ''}`}>
                     <h4>{group.title}</h4>
                     <ul>
                         {group.links.map(({ label, to }) => (
@@ -168,6 +186,7 @@ const FooterNav = ({ title, groups, wide = false }) => (
                             </li>
                         ))}
                     </ul>
+                    {group.title === 'People' ? <FooterFollow /> : null}
                 </div>
             ))}
         </div>
@@ -249,11 +268,11 @@ const Footer = () => {
                         <motion.div className="footer-brand" variants={column}>
                             <Link to="/" className="footer-logo">
                                 <img
-                                    src="/logo.png?v=5"
+                                    src="/logo.png?v=7"
                                     alt=""
                                     className="footer-logo-mark"
-                                    width={659}
-                                    height={220}
+                                    width={558}
+                                    height={320}
                                     loading="lazy"
                                     decoding="async"
                                 />
@@ -267,24 +286,7 @@ const Footer = () => {
                                 AI-powered digital transformation connecting Gulf business vision with
                                 India&apos;s engineering excellence.
                             </p>
-                            <span className="footer-backing">
-                                <ShieldCheck size={14} aria-hidden="true" /> {COMPANY.backing}
-                            </span>
                             <IsoBadge tone="dark" size="large" />
-                            <div className="footer-social">
-                                {socialLinks.map(({ icon: Icon, href, label }) => (
-                                    <a
-                                        key={label}
-                                        href={href}
-                                        aria-label={label}
-                                        className="footer-social-link"
-                                        target={href.startsWith('http') ? '_blank' : undefined}
-                                        rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                                    >
-                                        <Icon size={16} />
-                                    </a>
-                                ))}
-                            </div>
                         </motion.div>
 
                         <FooterNav title="Company" groups={companyGroups} />

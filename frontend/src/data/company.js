@@ -3,14 +3,31 @@ export const COMPANY = {
     legalName: 'Kam Global for Digital AI Media Solutions Pvt. Ltd.',
     backing: 'Backed by KAM Group, Kuwait',
     email: 'info@kamglobalai.com',
-    phone: '+91 80507 66363',
-    tel: '+918050766363',
-    whatsapp: '918050766363',
+    phone: '+91 9900007072',
+    tel: '+919900007072',
+    whatsapp: '919900007072',
     kuwaitPhone: '+965 2228 9927',
     kuwaitTel: '+96522289927',
     kuwaitWhatsapp: '96522289927',
     phones: [
-        { phone: '+91 80507 66363', tel: '+918050766363' },
+        { phone: '+91 9900007072', tel: '+919900007072' },
+    ],
+    social: [
+        {
+            id: 'linkedin',
+            label: 'LinkedIn',
+            href: 'https://www.linkedin.com/company/kam-global-for-digital-ai-media-solutions-private-limited/posts/?feedView=all',
+        },
+        {
+            id: 'instagram',
+            label: 'Instagram',
+            href: 'https://www.instagram.com/kam_global_ai/',
+        },
+        {
+            id: 'facebook',
+            label: 'Facebook',
+            href: 'https://www.facebook.com/profile.php?id=61577473408868',
+        },
     ],
 };
 

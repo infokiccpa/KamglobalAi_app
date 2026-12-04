@@ -353,11 +353,11 @@ const KaiChat = () => {
                         <div className="kai-id">
                             <span className="kai-orb" aria-hidden="true"><Sparkles size={16} /></span>
                             <div>
-                                <p id="kai-title" className="kai-name">KAI</p>
+                                <p id="kai-title" className="kai-name">KAM</p>
                                 <p id="kai-tag" className="kai-tag">Shared understanding. Needs kept updated.</p>
                             </div>
                         </div>
-                        <button type="button" className="kai-close" onClick={close} aria-label="Close KAI">
+                        <button type="button" className="kai-close" onClick={close} aria-label="Close KAM">
                             <X size={18} aria-hidden="true" />
                         </button>
                     </header>
@@ -405,7 +405,7 @@ const KaiChat = () => {
                             value={draft}
                             maxLength={400}
                             placeholder="Or type what you need"
-                            aria-label="Message KAI"
+                            aria-label="Message KAM"
                             onChange={(event) => setDraft(event.target.value)}
                         />
                         <button type="submit" aria-label="Send message" disabled={!draft.trim()}>
@@ -423,7 +423,7 @@ const KaiChat = () => {
                 hidden={open}
             >
                 <span className="kai-launcher-mark" aria-hidden="true"><Sparkles size={18} /></span>
-                <span className="kai-launcher-label">Ask KAI</span>
+                <span className="kai-launcher-label">Ask KAM</span>
             </button>
         </>
     );

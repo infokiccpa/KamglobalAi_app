@@ -48,8 +48,14 @@ import {
     PenTool,
     Sparkles,
     Video,
+    Globe,
+    ShieldCheck,
+    ExternalLink,
+    MessageSquare,
 } from 'lucide-react';
 import HeroShowcase from '../components/HeroShowcase';
+import GlobalPresenceStrip from '../components/GlobalPresenceStrip';
+import IndustriesCoverflow from '../components/IndustriesCoverflow';
 import Flag from '../components/Flag';
 import { networkCountries } from '../data/countries';
 import { OFFICE_SCHEDULES, localTime, useNow } from '../lib/officeHours';
@@ -68,47 +74,71 @@ const contactLink = (subject) => `/contact?subject=${encodeURIComponent(subject)
 
 const products = [
     {
+        theme: 'learnx',
         badge: 'Live',
-        badgeClass: 'hm-badge--live',
         title: 'LearnX',
-        desc: 'Modular school ERP + LMS + AI Academic Studio for CBSE, ICSE, and State Boards.',
+        tag: 'School ERP & LMS',
+        catchphrase: 'One platform. Your entire school.',
+        desc: 'Modular school ERP, LMS and AI Academic Studio for CBSE, ICSE and State Boards.',
         to: '/products/learnx',
         cta: 'Explore LearnX',
-        secondary: { label: 'Book a demo', to: '/products/learnx#demo' },
+        site: { label: 'learnx.school', href: 'https://learnx.school' },
         icon: GraduationCap,
         image: '/images/products/learnx-site.png',
-        alt: 'LearnX homepage with the headline Your whole school. In sync. and a parent phone view of attendance, the school bus and fees',
-        audience: 'For schools',
-        features: ['School ERP', 'Learning management (LMS)', 'AI Academic Studio', 'CBSE, ICSE & State Boards'],
+        alt: 'LearnX school platform preview on laptop',
+        features: [
+            { icon: Layers, label: 'School ERP' },
+            { icon: BookOpen, label: 'LMS' },
+            { icon: Sparkles, label: 'AI Studio' },
+            { icon: CheckCircle2, label: 'Boards' },
+        ],
     },
     {
+        theme: 'edu',
         badge: 'Live',
-        badgeClass: 'hm-badge--live',
         title: 'EduAiTutors',
-        desc: 'Live NEET & JEE coaching with AI mocks, mentorship, and GCC-friendly batches.',
+        tag: 'NEET & JEE Coaching',
+        catchphrase: 'Live coaching. Smarter revision.',
+        desc: 'Live NEET and JEE coaching with AI mocks, mentorship and GCC-friendly batches.',
         to: '/products/eduaitutors',
         cta: 'Explore EduAiTutors',
-        secondary: { label: 'Talk to us', to: contactLink('EduAiTutors') },
+        site: { label: 'eduaitutors.com', href: 'https://eduaitutors.com' },
         icon: BookOpen,
         image: '/images/products/eduaitutors-app.webp',
-        alt: 'EduAiTutors website showing the Foundation Program for Classes 6 to 10',
-        audience: 'NEET & JEE aspirants',
-        features: ['Live coaching', 'AI mock tests', 'Mentorship'],
+        alt: 'EduAiTutors learning app preview on tablet',
+        features: [
+            { icon: Laptop, label: 'Live coaching' },
+            { icon: Brain, label: 'AI mocks' },
+            { icon: Users, label: 'Mentorship' },
+            { icon: Globe, label: 'GCC batches' },
+        ],
     },
     {
+        theme: 'lms',
         badge: 'Live',
-        badgeClass: 'hm-badge--live',
         title: 'AI-Powered LMS',
-        desc: 'Adaptive learning platform for Pre-KG to Grade 12 — personalized mastery at scale.',
+        tag: 'Pre-KG to Grade 12',
+        catchphrase: 'Personalised mastery at scale.',
+        desc: 'Adaptive learning platform for Pre-KG to Grade 12 with multi-role access and analytics.',
         to: '/products/ai-powered-lms',
         cta: 'Explore AI LMS',
-        secondary: { label: 'Talk to us', to: contactLink('AI-Powered LMS') },
+        site: { label: 'View product page', href: '/products/ai-powered-lms' },
         icon: Brain,
         image: '/images/products/ai-lms-app.webp',
-        alt: 'AI-Powered LMS home page with a personalised study plan and learner progress',
-        audience: 'Pre-KG to Grade 12',
-        features: ['Adaptive learning', 'Personalised mastery', 'Pre-KG to Grade 12'],
+        alt: 'AI-Powered LMS learning interface preview',
+        features: [
+            { icon: Brain, label: 'Adaptive' },
+            { icon: BarChart3, label: 'Analytics' },
+            { icon: Users, label: 'Multi-role' },
+            { icon: GraduationCap, label: 'K-12' },
+        ],
     },
+];
+
+const productProof = [
+    { label: '3 live products', note: 'LearnX, EduAiTutors, AI LMS' },
+    { label: 'Schools & coaching', note: 'Built for education workflows' },
+    { label: 'India & GCC', note: 'Delivery and learner coverage' },
 ];
 
 const industries = [
@@ -346,48 +376,79 @@ const helpVisuals = {
 
 const HelpBoard = () => (
     <div className="hm-help-board">
-        <ul className="hm-help-paths">
-            {helpPaths.map((path) => (
-                <li key={path.title}>
-                    <Link to={path.to}>
-                        <span className="hm-help-path-icon" aria-hidden="true"><path.icon size={18} /></span>
-                        <span>
-                            <strong>{path.title}</strong>
-                            <small>{path.text}</small>
-                        </span>
-                        <ArrowRight size={16} aria-hidden="true" />
-                    </Link>
-                </li>
-            ))}
-        </ul>
+        <div className="hm-help-paths-wrap">
+            <p className="hm-help-paths-label">Start with who you are</p>
+            <ul className="hm-help-paths">
+                {helpPaths.map((path, index) => (
+                    <li key={path.title}>
+                        <Link to={path.to} className="hm-help-path">
+                            <span className="hm-help-path-step" aria-hidden="true">
+                                {String(index + 1).padStart(2, '0')}
+                            </span>
+                            <span className="hm-help-path-icon" aria-hidden="true">
+                                <path.icon size={18} strokeWidth={1.9} />
+                            </span>
+                            <span className="hm-help-path-copy">
+                                <strong>{path.title}</strong>
+                                <small>{path.text}</small>
+                            </span>
+                            <span className="hm-help-path-go" aria-hidden="true">
+                                <ArrowRight size={16} />
+                            </span>
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </div>
 
-        <div className="hm-help-grid">
-            {helpLines.map((line) => {
-                const visual = helpVisuals[line.id];
-                return (
-                    <article key={line.id} className={`hm-help-card${visual.tone === 'dark' ? ' is-dark' : ''}`}>
-                        <div className="hm-help-card-copy">
-                            <span className="hm-help-mark" aria-hidden="true"><visual.icon size={22} /></span>
-                            <h3>{line.title}</h3>
-                            <p>{line.tagline}</p>
-                            <ul className="hm-help-pills">
-                                {line.services.map((item) => (
-                                    <li key={item.to}>
-                                        <Link to={item.to}>
-                                            <item.icon size={14} aria-hidden="true" />
-                                            {item.label}
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                            <Link to={line.exploreTo} className="hm-help-go">
-                                {line.exploreLabel} <ArrowRight size={16} aria-hidden="true" />
-                            </Link>
-                        </div>
-                        <img className="hm-help-visual" src={visual.src} alt={visual.alt} width={1280} height={720} />
-                    </article>
-                );
-            })}
+        <div className="hm-help-grid-wrap">
+            <p className="hm-help-paths-label">Then choose the work</p>
+            <div className="hm-help-grid">
+                {helpLines.map((line) => {
+                    const visual = helpVisuals[line.id];
+                    const featured = line.services.slice(0, 4);
+                    return (
+                        <article
+                            key={line.id}
+                            className={`hm-help-card${visual.tone === 'dark' ? ' is-dark' : ''}`}
+                        >
+                            <img
+                                className="hm-help-visual"
+                                src={visual.src}
+                                alt={visual.alt}
+                                width={1280}
+                                height={720}
+                                loading="lazy"
+                                decoding="async"
+                            />
+                            <div className="hm-help-card-shade" aria-hidden="true" />
+                            <div className="hm-help-card-copy">
+                                <div className="hm-help-card-top">
+                                    <span className="hm-help-step" aria-hidden="true">{line.step}</span>
+                                    <span className="hm-help-mark" aria-hidden="true">
+                                        <visual.icon size={18} strokeWidth={1.9} />
+                                    </span>
+                                </div>
+                                <h3>{line.title}</h3>
+                                <p>{line.tagline}</p>
+                                <ul className="hm-help-pills">
+                                    {featured.map((item) => (
+                                        <li key={item.to}>
+                                            <Link to={item.to}>
+                                                <item.icon size={13} aria-hidden="true" />
+                                                {item.label}
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                                <Link to={line.exploreTo} className="hm-help-go">
+                                    {line.exploreLabel} <ArrowRight size={15} aria-hidden="true" />
+                                </Link>
+                            </div>
+                        </article>
+                    );
+                })}
+            </div>
         </div>
     </div>
 );
@@ -446,7 +507,7 @@ const PresenceNetwork = () => {
                     </div>
 
                     <span className="hm-net-core" aria-hidden="true">
-                        <img src="/logo.png?v=5" alt="" width="659" height="220" loading="lazy" />
+                        <img src="/logo.png?v=7" alt="" width="558" height="320" loading="lazy" />
                     </span>
 
                     {presence.map((p, i) => (
@@ -555,145 +616,133 @@ const ProcessJourney = () => (
 );
 
 const CLIENTS = [
-    { name: '9to6 Consultants', src: '/images/clients/9to6-consultants.png' },
-    { name: 'CGrey', src: '/images/clients/cgrey.svg' },
-    { name: 'G.P.P. Education Trust', src: '/images/clients/gpp-education-trust.jpg' },
+    { name: '9to6 Consultants', src: '/images/clients/9to6-consultants.png', sector: 'Consultancy' },
+    { name: 'CGrey', src: '/images/clients/cgrey.svg', sector: 'Campus partner' },
+    { name: 'G.P.P. Education Trust', src: '/images/clients/gpp-education-trust.jpg', sector: 'Education trust' },
 ];
 
 const ClientTrust = () => (
-    <div className="hm-clients">
-        <div className="hm-clients-copy">
-            <h3 className="hm-clients-title">Trusted by our valued clients</h3>
-            <p className="hm-clients-note">Education trusts, consultancies and campus teams.</p>
-        </div>
+    <aside className="hm-clients" aria-labelledby="hm-clients-title">
+        <header className="hm-clients-copy">
+            <p className="hm-who-kicker">Clients</p>
+            <h3 id="hm-clients-title" className="hm-clients-title">
+                Trusted by our valued clients
+            </h3>
+            <p className="hm-clients-note">
+                Education trusts, consultancies and campus teams we work with.
+            </p>
+        </header>
         <ul className="hm-clients-list">
             {CLIENTS.map((client) => (
-                <li key={client.name}>
+                <li key={client.name} className="hm-clients-card">
                     <span className="hm-clients-mark">
-                        <img src={client.src} alt="" />
+                        <img src={client.src} alt="" loading="lazy" decoding="async" />
                     </span>
-                    <strong>{client.name}</strong>
+                    <span className="hm-clients-meta">
+                        <strong>{client.name}</strong>
+                        <small>{client.sector}</small>
+                    </span>
                 </li>
             ))}
         </ul>
-    </div>
+    </aside>
 );
-
-const CountryRow = ({ hidden = false }) => (
-    <ul className="hm-reach-list" aria-hidden={hidden || undefined}>
-        {networkCountries.map((c) => (
-            <li key={hidden ? `${c.code}-copy` : c.code} className="hm-reach-item" title={hidden ? undefined : c.role}>
-                <Flag code={c.code} />
-                <span>{c.name}</span>
-            </li>
-        ))}
-    </ul>
-);
-
-const CountryMarquee = () => (
-    <section className="hm-reach" aria-label="Countries in our network">
-        <div className="container hm-reach-inner">
-            <p className="hm-reach-label">
-                <span className="hm-reach-live" aria-hidden="true" />
-                Our networks
-                <span className="hm-reach-count">{networkCountries.length}</span>
-            </p>
-            <div className="hm-reach-viewport">
-                <div className="hm-reach-track">
-                    <CountryRow />
-                    <CountryRow hidden />
-                </div>
-            </div>
-        </div>
-    </section>
-);
-
-const IndustriesGallery = () => {
-    const [active, setActive] = useState(0);
-
-    return (
-        <motion.ul className="hm-ind-gallery" {...gridMotion(0.08)}>
-            {industries.map((ind, i) => (
-                <motion.li
-                    key={ind.title}
-                    className={'hm-ind-panel' + (i === active ? ' is-active' : '')}
-                    variants={fadeUpItem}
-                    onMouseEnter={() => setActive(i)}
-                    onFocus={() => setActive(i)}
-                >
-                    <Link to={ind.to} className="hm-ind-link">
-                        <img src={ind.image} alt="" loading="lazy" width="1280" height="720" />
-                        <span className="hm-ind-shade" aria-hidden="true" />
-                        <span className="hm-ind-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                        <span className="hm-ind-vertical" aria-hidden="true">
-                            <ind.icon size={18} strokeWidth={1.75} />
-                            <span>{ind.title}</span>
-                        </span>
-                        <span className="hm-ind-content">
-                            <span className="hm-ind-icon" aria-hidden="true">
-                                <ind.icon size={20} strokeWidth={1.75} />
-                            </span>
-                            <h3>{ind.title}</h3>
-                            <p>{ind.desc}</p>
-                            <span className="hm-ind-more">
-                                Explore industry <ArrowUpRight size={15} aria-hidden="true" />
-                            </span>
-                        </span>
-                    </Link>
-                </motion.li>
-            ))}
-        </motion.ul>
-    );
-};
 
 const ProductShowcase = () => (
-    <>
-        <ul className="hm-prod">
-            {products.map((product) => (
-                <li key={product.title} className="hm-prod-card">
-                    <Link to={product.to} className="hm-prod-shot">
-                        <img src={product.image} alt={product.alt} width="1024" height="640" loading="lazy" />
-                    </Link>
-                    <div className="hm-prod-copy">
-                        <p className="hm-prod-meta">
-                            <span className={`hm-badge ${product.badgeClass}`}>
-                                <span className="hm-badge-dot" aria-hidden="true" />
-                                {product.badge}
+    <div className="hm-psuite">
+        <aside className="hm-psuite-aside" aria-label="Product trust signals">
+            <div className="hm-psuite-trust">
+                <ShieldCheck size={18} aria-hidden="true" />
+                <span>Trusted by schools &amp; institutions</span>
+            </div>
+            <ul className="hm-psuite-proof">
+                {productProof.map((item) => (
+                    <li key={item.label}>
+                        <strong>{item.label}</strong>
+                        <small>{item.note}</small>
+                    </li>
+                ))}
+            </ul>
+        </aside>
+
+        <ul className="hm-psuite-grid">
+            {products.map((product) => {
+                const Icon = product.icon;
+                const siteIsExternal = product.site.href.startsWith('http');
+                return (
+                    <li key={product.title} className={`hm-psuite-card hm-psuite-card--${product.theme}`}>
+                        <div className="hm-psuite-card-head">
+                            <span className="hm-psuite-icon" aria-hidden="true">
+                                <Icon size={22} strokeWidth={1.8} />
                             </span>
-                            <span>{product.audience}</span>
-                            {product.title === 'LearnX' && (
-                                <span className="hm-prod-flag">
-                                    <Sparkles size={12} aria-hidden="true" /> Flagship
-                                </span>
-                            )}
-                        </p>
-                        <h3>{product.title}</h3>
-                        <p>{product.desc}</p>
-                        <ul>
-                            {product.features.map((feature) => (
-                                <li key={feature}><CheckCircle2 size={14} aria-hidden="true" /> {feature}</li>
-                            ))}
-                        </ul>
-                        <div className="hm-prod-actions">
-                            <Link to={product.to} className="hm-btn hm-btn-primary">
-                                {product.cta} <ArrowRight size={15} />
-                            </Link>
-                            <Link to={product.secondary.to} className="hm-text-link">
-                                {product.secondary.label} <ArrowRight size={15} />
-                            </Link>
+                            <div className="hm-psuite-title-row">
+                                <h3>{product.title}</h3>
+                                <span className="hm-psuite-live">{product.badge}</span>
+                            </div>
                         </div>
-                    </div>
-                </li>
-            ))}
+                        <span className="hm-psuite-tag">{product.tag}</span>
+                        <p className="hm-psuite-catch">{product.catchphrase}</p>
+                        <p className="hm-psuite-desc">{product.desc}</p>
+
+                        <Link to={product.to} className="hm-psuite-shot">
+                            <img
+                                src={product.image}
+                                alt={product.alt}
+                                width={1024}
+                                height={640}
+                                loading="lazy"
+                                decoding="async"
+                            />
+                        </Link>
+
+                        <ul className="hm-psuite-features">
+                            {product.features.map((feature) => {
+                                const FeatureIcon = feature.icon;
+                                return (
+                                    <li key={feature.label}>
+                                        <FeatureIcon size={14} aria-hidden="true" />
+                                        <span>{feature.label}</span>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+
+                        <div className="hm-psuite-actions">
+                            <Link to={product.to} className="hm-psuite-cta">
+                                {product.cta} <ArrowRight size={15} aria-hidden="true" />
+                            </Link>
+                            {siteIsExternal ? (
+                                <a
+                                    href={product.site.href}
+                                    className="hm-psuite-site"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    {product.site.label} <ExternalLink size={13} aria-hidden="true" />
+                                </a>
+                            ) : (
+                                <Link to={product.site.href} className="hm-psuite-site">
+                                    {product.site.label} <ExternalLink size={13} aria-hidden="true" />
+                                </Link>
+                            )}
+                        </div>
+                    </li>
+                );
+            })}
         </ul>
-        <Link to={contactLink('Products')} className="hm-prod-help">
-            <span>
-                <strong>Not sure which fits?</strong>
-                <small>Talk to our product team</small>
-            </span>
-            <ArrowUpRight size={18} aria-hidden="true" />
-        </Link>
-    </>
+
+        <div className="hm-psuite-banner">
+            <p>
+                <span className="hm-psuite-banner-rule" aria-hidden="true" />
+                Not sure which product fits your needs? Get guidance from our product team.
+            </p>
+            <Link to={contactLink('Products')} className="hm-psuite-banner-cta">
+                <MessageSquare size={15} aria-hidden="true" />
+                Talk to Our Product Team
+                <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+        </div>
+    </div>
 );
 
 const HomeAds = () => {
@@ -745,30 +794,31 @@ const Home = () => {
                 aria-hidden="true"
             />
             <Helmet>
-                <title>KAM Global AI | Software, IT Outsourcing &amp; HR Services</title>
+                <title>KAM Global AI | One Global Partner for Technology, AI &amp; Business Operations</title>
                 <meta
                     name="description"
-                    content="KAM Global AI delivers software development and IT services from India, outsourcing and business operations from the Philippines, and HR, recruitment, staffing and payroll."
+                    content="KAM Global is one global partner for technology, AI and business operations — software development, intelligent automation, BPO, HR solutions and digital media, with Kuwait backing and delivery from India and the Philippines."
                 />
                 <meta
                     name="keywords"
-                    content="KAM Global AI, software development, IT services, IT outsourcing, software outsourcing, business process outsourcing, BPO, HR services, recruitment, staffing, payroll, India, Philippines"
+                    content="KAM Global AI, technology solutions, AI automation, software development, IT services, business process outsourcing, BPO, HR solutions, digital media, Kuwait, India, Philippines"
                 />
                 <link rel="canonical" href="https://kamglobalai.com/" />
                 <meta property="og:url" content="https://kamglobalai.com/" />
-                <meta property="og:title" content="KAM Global AI | Software, IT Outsourcing & HR Services" />
+                <meta property="og:title" content="KAM Global AI | One Global Partner for Technology, AI & Business Operations" />
                 <meta
                     property="og:description"
-                    content="Software development and IT services from India, outsourcing from the Philippines, and HR, recruitment, staffing and payroll."
+                    content="One global partner for technology, AI and business operations — with Kuwait backing and delivery from India and the Philippines."
                 />
             </Helmet>
 
             {/* 1. Hero */}
             <HeroShowcase />
-            <HomeAds />
 
-            {/* 1b. Country network marquee */}
-            <CountryMarquee />
+            {/* 1b. Below-hero global network strip (immediately after hero) */}
+            <GlobalPresenceStrip />
+
+            <HomeAds />
 
             {/* 2. Intro */}
             <section className="hm-about hm-who" id="who-we-are" aria-labelledby="hm-who-title">
@@ -880,10 +930,12 @@ const Home = () => {
                     <header className="hm-band-head">
                         <p className="hm-who-kicker">How can we help you?</p>
                         <h2 id="hm-help-title">
-                        <span>Pick the work</span>
-                        <span className="hm-help-accent">you need</span>
+                            <span>Choose your path.</span>
+                            <span className="hm-help-accent"> Find the right team.</span>
                         </h2>
-                        <p className="hm-band-lead">Each division has its own page. Use it as a client, a partner, or a job seeker.</p>
+                        <p className="hm-band-lead">
+                            Start as a client, partner or job seeker — then explore the division that fits your need.
+                        </p>
                     </header>
                     <HelpBoard />
                 </div>
@@ -904,7 +956,7 @@ const Home = () => {
                             sector.
                         </p>
                     </header>
-                    <IndustriesGallery />
+                    <IndustriesCoverflow items={industries} />
                     <div className="hm-section-footer">
                         <Link to="/industries" className="hm-btn hm-btn-outline">
                             Explore Industries <ArrowRight size={15} />
@@ -916,14 +968,14 @@ const Home = () => {
             {/* 9. Products */}
             <section className="hm-products hm-prod-section" id="products" aria-labelledby="hm-products-title">
                 <div className="container">
-                    <header className="hm-band-head">
-                        <p className="hm-who-kicker">Products</p>
+                    <header className="hm-band-head hm-psuite-head">
+                        <p className="hm-who-kicker">Our Products</p>
                         <h2 id="hm-products-title">
-                            <span>Digital products</span>
-                            <span>from KAM Global AI</span>
+                            <span>Digital products from</span>
+                            <span className="hm-help-accent"> KAM Global AI</span>
                         </h2>
                         <p className="hm-band-lead">
-                            LearnX for schools, EduAiTutors for NEET and JEE, and an AI-powered LMS from Pre-KG to Grade 12.
+                            A focused suite of education products — built for schools, learners and institutions.
                         </p>
                     </header>
                     <ProductShowcase />

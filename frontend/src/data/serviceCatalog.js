@@ -51,4 +51,4 @@ export const serviceDivisions = serviceCatalogue.map((division) => {
     };
 });
 
-export const featuredServices = (division) => division.services.filter((service) => service.featured).slice(0, 5);
+export const featuredServices = (division) => division.services.filter((service) => service.featured).slice(0, 3);

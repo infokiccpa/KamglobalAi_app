@@ -17,13 +17,24 @@ import {
   Phone,
   Building2,
   Handshake,
+  Linkedin,
+  Instagram,
+  Facebook,
 } from 'lucide-react';
 import { proposalLink, demoLink } from '../data/links';
 import { COMPANY } from '../data/company';
 import { serviceDivisions } from '../data/serviceCatalog';
 import ServicesMegaMenu from './services-menu/ServicesMegaMenu';
+import ProductsMegaMenu from './products-menu/ProductsMegaMenu';
+import SimpleMegaMenu from './SimpleMegaMenu';
 import MobileServicesMenu from './services-menu/MobileServicesMenu';
 import './Header.css';
+
+const SOCIAL_ICONS = {
+  linkedin: Linkedin,
+  instagram: Instagram,
+  facebook: Facebook,
+};
 
 // Industry menu uses a short featured list. The full industry list stays in data/industries.js.
 const moreTile = (all, featured, label, to) => {
@@ -67,8 +78,8 @@ const navLinks = [
     path: '/products',
     intro: {
       eyebrow: 'Digital Products',
-      title: 'Education platforms by KAM Global AI',
-      text: 'Live products for schools, coaching institutes and learners — from school ERP to adaptive learning.',
+      title: 'Our education platforms',
+      text: 'Live products for schools, coaching institutes and learners.',
       cta: { label: 'All products', to: '/products' },
     },
     products: true,
@@ -88,16 +99,14 @@ const navLinks = [
     path: '/industries',
     intro: {
       eyebrow: 'Industries',
-      title: 'Shaped for how your sector works',
-      text: 'Technology and operations support adapted to the workflows, rules and customers of each industry.',
-      cta: { label: 'Browse all industries', to: '/industries' },
+      title: 'Sectors we support',
+      text: 'Technology and operations adapted to how each sector works.',
+      cta: { label: 'All industries', to: '/industries' },
     },
     feature: {
       title: 'Proof, not promises',
       text: 'How we deliver — and case studies we share.',
       cta: { label: 'Case studies', to: '/resources/case-studies' },
-      image: '/images/pages/pg-case-studies-hero.jpg',
-      imageAlt: 'Team reviewing a client delivery case study',
     },
     items: industriesFeatured,
     more: moreTile(industriesAll, industriesFeatured, 'View all industries', '/industries'),
@@ -109,7 +118,7 @@ const navLinks = [
     intro: {
       eyebrow: 'About Us',
       title: 'How we work with you',
-      text: 'Read the process for a client engagement or a partnership, then continue to the enquiry.',
+      text: 'Client engagements and partnerships, explained clearly.',
       cta: { label: 'About the company', to: '/about' },
     },
     items: [
@@ -167,7 +176,11 @@ const Header = () => {
 
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
+    document.body.classList.toggle('drawer-open', isOpen);
+    return () => {
+      document.body.style.overflow = '';
+      document.body.classList.remove('drawer-open');
+    };
   }, [isOpen]);
 
   useEffect(() => {
@@ -229,6 +242,25 @@ const Header = () => {
               <a href={`tel:${COMPANY.kuwaitTel}`}>
                 <Phone size={12} aria-hidden="true" /> Kuwait {COMPANY.kuwaitPhone}
               </a>
+              {COMPANY.social.map(({ id, href, label }) => {
+                const Icon = SOCIAL_ICONS[id];
+                if (!Icon) return null;
+                return (
+                  <a
+                    key={id}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className={`sh-toplink-social sh-toplink-social--${id}`}
+                    title={label}
+                    data-social={id}
+                  >
+                    <Icon size={13} strokeWidth={2.25} aria-hidden="true" />
+                    <span>{label}</span>
+                  </a>
+                );
+              })}
             </nav>
           </div>
         </div>
@@ -237,11 +269,11 @@ const Header = () => {
           <div className="sh-container sh-main-inner">
             <Link to="/" className="sh-brand" aria-label={`${COMPANY.brand} — home`}>
               <img
-                src="/logo.png?v=5"
+                src="/logo.png?v=7"
                 alt=""
                 className="sh-brand-mark"
-                width={659}
-                height={220}
+                width={558}
+                height={320}
                 fetchpriority="high"
               />
             </Link>
@@ -313,50 +345,9 @@ const Header = () => {
                               </div>
                             </div>
                           ) : link.products ? (
-                            <div className="sh-container sh-drop">
-                              <div className="sh-drop-bar">
-                                <p>{link.intro.title}</p>
-                                <Link to={link.intro.cta.to} onClick={closeAll}>
-                                  {link.intro.cta.label} <ArrowRight size={14} aria-hidden="true" />
-                                </Link>
-                              </div>
-                              <ul className="sh-drop-products">
-                                {link.items.map((item) => {
-                                  const Icon = item.icon;
-                                  return (
-                                    <li key={item.path}>
-                                      <Link to={item.path} className={`sh-drop-product${item.logo ? ' has-logo' : ''}`} onClick={closeAll}>
-                                        {item.logo ? (
-                                          <img className="sh-drop-logo" src={item.logo} alt="" />
-                                        ) : (
-                                          <span className="sh-drop-icon" aria-hidden="true"><Icon size={18} strokeWidth={1.75} /></span>
-                                        )}
-                                        <span>
-                                          <strong>
-                                            {item.name}
-                                            {item.badge && <span className="sh-badge">{item.badge}</span>}
-                                          </strong>
-                                          <small>{item.desc}</small>
-                                        </span>
-                                      </Link>
-                                      <a href={item.site} target="_blank" rel="noopener noreferrer" className="sh-drop-domain">
-                                        {item.domain} <ArrowUpRight size={13} aria-hidden="true" />
-                                      </a>
-                                    </li>
-                                  );
-                                })}
-                              </ul>
-                            </div>
+                            <ProductsMegaMenu link={link} onNavigate={closeAll} />
                           ) : (
-                            <div className="sh-container sh-drop">
-                              <div className="sh-drop-bar">
-                                <p>{link.intro.title}</p>
-                                <Link to={link.intro.cta.to} onClick={closeAll}>
-                                  {link.intro.cta.label} <ArrowRight size={14} aria-hidden="true" />
-                                </Link>
-                              </div>
-                              <DropLinks items={link.items} onNavigate={closeAll} />
-                            </div>
+                            <SimpleMegaMenu link={link} onNavigate={closeAll} />
                           )}
                         </div>
                       )}
@@ -405,7 +396,7 @@ const Header = () => {
       >
         <div className="sh-drawer-head">
           <Link to="/" className="sh-brand sh-brand--drawer" onClick={closeAll} aria-label={`${COMPANY.brand} — home`}>
-            <img src="/logo.png?v=5" alt="" className="sh-brand-mark" width={659} height={220} />
+            <img src="/logo.png?v=7" alt="" className="sh-brand-mark" width={558} height={320} />
           </Link>
           <button type="button" className="sh-drawer-close" onClick={closeAll} aria-label="Close menu">
             <X size={22} />
@@ -501,15 +492,42 @@ const Header = () => {
           <Link to="/contact" className="sh-drawer-secondary" onClick={closeAll}>
             Contact us
           </Link>
-          <div className="sh-drawer-contact">
-            <a href={`mailto:${COMPANY.email}`}><Mail size={14} aria-hidden="true" /> {COMPANY.email}</a>
-            <a href={`tel:${COMPANY.tel}`}><Phone size={14} aria-hidden="true" /> India {COMPANY.phone}</a>
-            <a href={`tel:${COMPANY.kuwaitTel}`}><Phone size={14} aria-hidden="true" /> Kuwait {COMPANY.kuwaitPhone}</a>
+          <div className="sh-drawer-meta">
+            <div className="sh-drawer-contact">
+              <a href={`mailto:${COMPANY.email}`}>
+                <Mail size={15} aria-hidden="true" />
+                <span>{COMPANY.email}</span>
+              </a>
+              <a href={`tel:${COMPANY.tel}`}>
+                <Phone size={15} aria-hidden="true" />
+                <span>India {COMPANY.phone}</span>
+              </a>
+              <a href={`tel:${COMPANY.kuwaitTel}`}>
+                <Phone size={15} aria-hidden="true" />
+                <span>Kuwait {COMPANY.kuwaitPhone}</span>
+              </a>
+            </div>
+            <div className="sh-drawer-social" aria-label="Social media">
+              {COMPANY.social.map(({ id, href, label }) => {
+                const Icon = SOCIAL_ICONS[id];
+                if (!Icon) return null;
+                return (
+                  <a
+                    key={id}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`sh-drawer-social-link sh-drawer-social-link--${id}`}
+                    aria-label={label}
+                  >
+                    <Icon size={16} strokeWidth={2.1} aria-hidden="true" />
+                    <span>{label}</span>
+                  </a>
+                );
+              })}
+            </div>
           </div>
-          <p className="sh-drawer-legal">
-            {COMPANY.legalName}
-            <span>{COMPANY.backing}</span>
-          </p>
+          <p className="sh-drawer-legal">{COMPANY.legalName}</p>
         </div>
       </aside>
     </>

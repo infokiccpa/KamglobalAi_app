@@ -1,21 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { COOKIE_CONSENT_KEY, loadMetaPixel } from '../lib/metaPixel';
 import './CookieConsent.css';
-
-const STORAGE_KEY = 'kamglobal_cookie_consent';
 
 const CookieConsent = () => {
     const [isVisible, setIsVisible] = useState(false);
 
     useEffect(() => {
-        if (localStorage.getItem(STORAGE_KEY)) return undefined;
+        if (localStorage.getItem(COOKIE_CONSENT_KEY)) return undefined;
         const timer = window.setTimeout(() => setIsVisible(true), 800);
         return () => window.clearTimeout(timer);
     }, []);
 
     const save = (value) => {
-        localStorage.setItem(STORAGE_KEY, value);
+        localStorage.setItem(COOKIE_CONSENT_KEY, value);
         setIsVisible(false);
+        if (value === 'accepted') loadMetaPixel();
     };
 
     if (!isVisible) return null;
@@ -27,8 +27,8 @@ const CookieConsent = () => {
                     <div className="cookie-text">
                         <p id="cookie-title" className="cookie-title">Cookies</p>
                         <p id="cookie-text">
-                            We use necessary cookies so the site can run and remember this choice. We do not use advertising or analytics cookies.
-                            Rejecting keeps only those necessary cookies. This choice does not sign you up for email updates.{' '}
+                            We use necessary cookies so the site can run and remember this choice. If you choose Accept, we also use Meta Pixel to measure visits and campaign performance.{' '}
+                            Necessary only keeps essential cookies and does not load Meta Pixel. This choice does not sign you up for email updates.{' '}
                             <Link to="/privacy">Privacy policy</Link>
                         </p>
                     </div>

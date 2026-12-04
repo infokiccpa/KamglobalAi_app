@@ -6,6 +6,7 @@ import Home from './pages/Home';
 import FloatingActions from './components/FloatingActions';
 import KaiChat from './components/KaiChat';
 import CookieConsent from './components/CookieConsent';
+import MetaPixel from './components/MetaPixel';
 import { legacyServiceTarget } from './data/services/legacyPaths';
 
 const About = lazy(() => import('./pages/About'));
@@ -144,6 +145,7 @@ const Site = () => {
 export const AppShell = () => (
   <>
     <ScrollToTop />
+    <MetaPixel />
     <Site />
   </>
 );

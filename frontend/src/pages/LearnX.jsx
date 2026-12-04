@@ -30,7 +30,7 @@ import {
     LayoutDashboard,
     Sparkles,
 } from 'lucide-react';
-import { whatsappLink } from '../data/company';
+import { COMPANY, whatsappLink } from '../data/company';
 import './LearnX.css';
 
 const pillars = [
@@ -746,7 +746,7 @@ const LearnX = () => {
                                 <a href="mailto:info@kamglobalai.com?subject=LearnX%20Brochure" className="lx-btn lx-btn-outline">
                                     <Download size={16} /> Request Brochure
                                 </a>
-                                <a href="tel:+918050766363" className="lx-btn lx-btn-outline">
+                                <a href={`tel:${COMPANY.tel}`} className="lx-btn lx-btn-outline">
                                     <Phone size={16} /> Talk to Onboarding
                                 </a>
                             </div>

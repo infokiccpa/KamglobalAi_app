@@ -44,7 +44,7 @@ const AdminShell = ({ session }) => {
         <div className={`adm${open ? ' adm--nav-open' : ''}`}>
             <aside className="adm-side" aria-label="Admin navigation">
                 <div className="adm-brand">
-                    <img src="/logo.png?v=5" alt="" width="659" height="220" />
+                    <img src="/logo.png?v=7" alt="" width="558" height="320" />
                     <span>KAM Global <small>Admin</small></span>
                     <button type="button" className="adm-nav-close" aria-label="Close menu" onClick={() => setOpen(false)}><X size={20} /></button>
                 </div>

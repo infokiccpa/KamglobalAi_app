@@ -356,8 +356,8 @@
 }
 
 .hm-prod-section {
-    padding: 92px 0 88px;
-    background: #fff;
+    /* Visual treatment lives in Home.css (.hm-psuite) */
+    padding: 72px 0 80px;
 }
 
 .hm-work-section {

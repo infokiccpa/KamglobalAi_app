@@ -1,3 +1,10 @@
+body.drawer-open .kai-launcher,
+body.drawer-open .kai-panel {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
 .kai-launcher {
     position: fixed;
     right: 24px;

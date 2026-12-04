@@ -12,7 +12,14 @@
 :root {
     --font-body: 'Inter', system-ui, -apple-system, sans-serif;
     --font-heading: 'Outfit', var(--font-body);
+    --font-enterprise-heading: 'Barlow Condensed', 'Inter', system-ui, sans-serif;
     --font-display: 'Tanker', 'Outfit', var(--font-heading), sans-serif;
+    --brand-navy: #102747;
+    --brand-navy-secondary: #183b65;
+    --brand-orange: #f7931a;
+    --brand-body: #64748b;
+    --brand-surface: #f5f7fa;
+    --brand-border: #e2e8f0;
     --primary: #1e293b;
     --primary-dark: #0f172a;
     --secondary: #334155;

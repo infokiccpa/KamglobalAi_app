@@ -1,0 +1,200 @@
+/* ==========================================================================
+   GlobalPresenceStrip — Below-Hero Trust & Market Network Strip
+   ========================================================================== */
+
+.gps {
+    --gps-navy: #102747;
+    --gps-navy-2: #183b65;
+    --gps-orange: #f7931a;
+    --gps-muted: #64748b;
+    --gps-surface: #f5f7fa;
+    --gps-border: #e2e8f0;
+
+    padding: 24px 0 28px;
+    background: var(--gps-surface);
+    border-bottom: 1px solid var(--gps-border);
+    font-family: var(--font-body, 'Inter', system-ui, sans-serif);
+}
+
+.gps-inner {
+    display: grid;
+    gap: 18px;
+}
+
+.gps-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 24px;
+}
+
+.gps-title-wrap {
+    display: grid;
+    gap: 4px;
+}
+
+.gps-kicker {
+    color: var(--gps-orange);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.gps-title {
+    margin: 0;
+    color: var(--gps-navy);
+    font-family: var(--font-enterprise-heading, 'Barlow Condensed', 'Inter', sans-serif);
+    font-size: clamp(1.5rem, 2.2vw, 1.95rem);
+    font-weight: 700;
+    letter-spacing: 0.005em;
+    line-height: 1.1;
+}
+
+.gps-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid var(--gps-border);
+    color: var(--gps-navy);
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.gps-cta svg {
+    color: var(--gps-orange);
+    transition: transform 0.2s ease;
+}
+
+.gps-cta:hover {
+    background: var(--gps-navy);
+    border-color: var(--gps-navy);
+    color: #ffffff;
+}
+
+.gps-cta:hover svg {
+    transform: translateX(3px);
+}
+
+.gps-cta:focus-visible {
+    outline: 2px solid var(--gps-orange);
+    outline-offset: 2px;
+}
+
+.gps-markets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--gps-border);
+}
+
+.gps-group {
+    display: grid;
+    gap: 8px;
+}
+
+.gps-group-label {
+    color: var(--gps-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.gps-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gps-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid var(--gps-border);
+    color: var(--gps-navy);
+    white-space: nowrap;
+}
+
+.gps-chip .kx-flag {
+    width: 22px;
+    height: 15px;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba(16, 39, 71, 0.12);
+    flex-shrink: 0;
+}
+
+.gps-chip--hub {
+    border-color: rgba(16, 39, 71, 0.16);
+    padding: 8px 13px;
+}
+
+.gps-chip-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    line-height: 1.15;
+}
+
+.gps-chip--hub strong {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--gps-navy);
+}
+
+.gps-chip--hub small {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--gps-muted);
+}
+
+.gps-chip--partner {
+    padding: 7px 11px;
+    background: rgba(255, 255, 255, 0.72);
+}
+
+.gps-chip--partner strong {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gps-navy-2);
+}
+
+@media (max-width: 768px) {
+    .gps {
+        padding: 20px 0 24px;
+    }
+
+    .gps-cta {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gps-cta,
+    .gps-cta svg {
+        transition: none;
+    }
+
+    .gps-cta:hover svg {
+        transform: none;
+    }
+}
+

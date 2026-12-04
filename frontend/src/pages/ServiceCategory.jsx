@@ -10,13 +10,14 @@ import {
     RelatedLinks,
     Section,
     Seo,
+    Split,
     Steps,
 } from '../components/page/PageKit';
 import NotFound from './NotFound';
 import AudiencePaths from '../components/page/AudiencePaths';
 import './ServicePages.css';
 
-const approach = [
+const defaultApproach = [
     { title: 'Confirm the need', desc: 'We match the request to this service and say if it is a fit.' },
     { title: 'Write the scope', desc: 'Capabilities, deliverables and responsibilities are listed before work starts.' },
     { title: 'Deliver and review', desc: 'Work proceeds in the engagement model you agree, with reviews you can follow.' },
@@ -28,6 +29,7 @@ const ServiceCategory = () => {
     const match = findCategory(divisionId, categoryId);
     if (!match) return <NotFound />;
     const { division, category } = match;
+    const page = category.page;
     const capabilities = categoryCapabilities(category);
     const related = division.categories.filter((item) => item.id !== category.id).slice(0, 4);
     const path = `/services/${division.id}/${category.id}`;
@@ -39,7 +41,7 @@ const ServiceCategory = () => {
         { label: category.title },
     ];
 
-    const faqs = [
+    const faqs = page?.faqs || [
         {
             q: `What does ${category.title} include?`,
             a: `${category.summary} The capability list on this page is the menu of work we can scope. A proposal states which items are included.`,
@@ -53,6 +55,95 @@ const ServiceCategory = () => {
             a: 'The deliverables named in the agreement. Typical outputs are a written scope, the work itself, and notes or access needed to run it.',
         },
     ];
+
+    if (page) {
+        return (
+            <div className="pg-page">
+                <Seo
+                    title={`${category.title} | ${division.title} | KAM Global AI`}
+                    description={page.heroBody || category.summary}
+                    path={path}
+                    crumbs={crumbs}
+                />
+                <PageHero
+                    crumbs={crumbs}
+                    eyebrow={division.title}
+                    title={category.title}
+                    sub={page.heroSub || category.summary}
+                    body={page.heroBody}
+                    primary={{ label: page.ctaLabel || 'Enquire about this service', to: enquire }}
+                    secondary={{ label: division.title, to: `/services/${division.id}` }}
+                    image={page.image}
+                    imageAlt={page.imageAlt || category.title}
+                />
+
+                {page.intro && (
+                    <Split
+                        id="overview"
+                        tone="cream"
+                        eyebrow="Overview"
+                        title={page.overviewTitle || category.title}
+                        image={page.splitImage || page.image}
+                        imageAlt={page.splitImageAlt || page.imageAlt || ''}
+                        cta={{ label: page.overviewCta || page.ctaLabel || 'Discuss your project', to: enquire }}
+                    >
+                        {(Array.isArray(page.intro) ? page.intro : [page.intro]).map((paragraph) => (
+                            <p key={paragraph.slice(0, 56)}>{paragraph}</p>
+                        ))}
+                    </Split>
+                )}
+
+                {page.gallery?.length > 0 && (
+                    <Section
+                        id="visuals"
+                        tone="white"
+                        eyebrow={page.galleryEyebrow || 'In practice'}
+                        title={page.galleryTitle || 'How this work looks in the field'}
+                        align="left"
+                    >
+                        <div className="sv-gallery" role="list">
+                            {page.gallery.map((item) => (
+                                <figure key={item.src} className="sv-gallery-item" role="listitem">
+                                    <img src={item.src} alt={item.alt || ''} loading="lazy" width="1024" height="640" />
+                                    {item.caption && <figcaption>{item.caption}</figcaption>}
+                                </figure>
+                            ))}
+                        </div>
+                    </Section>
+                )}
+
+                <AudiencePaths subject={category.title} enquiryType={division.enquiryType} work={category.title} />
+
+                {(page.midTitle || page.midBody) && (
+                    <Split
+                        id="focus"
+                        tone="cream"
+                        eyebrow={page.midEyebrow || 'Focus'}
+                        title={page.midTitle || category.title}
+                        image={page.midImage || page.splitImage || page.image}
+                        imageAlt={page.midImageAlt || page.splitImageAlt || page.imageAlt || ''}
+                        reverse
+                        cta={{ label: page.ctaLabel || 'Discuss your project', to: enquire }}
+                    >
+                        {(Array.isArray(page.midBody) ? page.midBody : [page.midBody]).filter(Boolean).map((paragraph) => (
+                            <p key={paragraph.slice(0, 56)}>{paragraph}</p>
+                        ))}
+                    </Split>
+                )}
+
+                <Section id="faq" tone="soft" eyebrow="Questions" title="Frequently asked questions" align="left">
+                    <Faq items={faqs} />
+                </Section>
+
+                <CtaBand
+                    title={page.ctaTitle || 'Enquire about this service'}
+                    text={page.ctaText || 'The button opens the contact form with this service named. The enquiry is received only after the form is submitted successfully.'}
+                    primary={{ label: page.ctaLabel || 'Discuss your project', to: enquire }}
+                    secondary={{ label: 'Explore engagement options', to: '/engagement-models' }}
+                />
+            </div>
+        );
+    }
 
     return (
         <div className="pg-page">
@@ -87,7 +178,7 @@ const ServiceCategory = () => {
                 {category.note && <Notice title="Before you rely on this">{category.note}</Notice>}
             </Section>
             <Section id="approach" tone="soft" eyebrow="Approach" title="How this service is delivered" align="left">
-                <Steps steps={approach} />
+                <Steps steps={defaultApproach} />
             </Section>
             <Section id="deliverables" tone="white" eyebrow="Deliverables" title="What a typical engagement produces" align="left">
                 <CheckList

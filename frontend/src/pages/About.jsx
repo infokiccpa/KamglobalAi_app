@@ -128,7 +128,7 @@ function HeroBoard() {
             <div className="ab-board-panel">
                 <div className="ab-board-head">
                     <span className="ab-board-brand">
-                        <img src="/logo.png?v=5" alt="Kam Global" width="659" height="220" />
+                        <img src="/logo.png?v=7" alt="Kam Global" width="558" height="320" />
                     </span>
                     <span className="ab-board-live">
                         <i aria-hidden="true" /> Delivery board
