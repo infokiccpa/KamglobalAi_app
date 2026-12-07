@@ -6030,9 +6030,15 @@
 
 /* How can we help you — audience-first enterprise layout */
 .hm-help {
-    padding: 72px 0 84px;
-    background: linear-gradient(180deg, #f5f7fa 0%, #ffffff 42%);
+    padding: 88px 0 96px;
+    background:
+        radial-gradient(ellipse 70% 50% at 0% 0%, rgba(247, 147, 26, 0.08), transparent 55%),
+        linear-gradient(180deg, #f7f4ef 0%, #f3f6fa 38%, #ffffff 100%);
     border-bottom: 1px solid var(--hm-border);
+}
+
+.hm-help .hm-band-head {
+    max-width: 42rem;
 }
 
 .hm-help .hm-band-head h2 span {
@@ -6052,9 +6058,308 @@ body .hm-help .hm-band-head h2 span.hm-help-accent {
 
 .hm-help-board {
     display: grid;
-    gap: 36px;
+    gap: 48px;
 }
 
+.hm-help-label {
+    margin: 0 0 14px;
+    color: #6b7280;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.hm-help-audience {
+    display: grid;
+    gap: 0;
+}
+
+.hm-help-rail {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid rgba(16, 39, 71, 0.1);
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.72);
+    overflow: hidden;
+}
+
+.hm-help-rail > li + li {
+    border-left: 1px solid rgba(16, 39, 71, 0.1);
+}
+
+.hm-help-rail-link {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    min-height: 100%;
+    padding: 22px 22px 22px 20px;
+    color: #102747;
+    text-decoration: none;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.hm-help-rail-link:hover,
+.hm-help-rail-link:focus-visible {
+    background: #102747;
+    color: #fff;
+    outline: none;
+}
+
+.hm-help-rail-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(247, 147, 26, 0.12);
+    color: #df7d09;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.hm-help-rail-link:hover .hm-help-rail-icon,
+.hm-help-rail-link:focus-visible .hm-help-rail-icon {
+    background: #f7931a;
+    color: #fff;
+}
+
+.hm-help-rail-copy {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.hm-help-rail-copy strong {
+    font-family: var(--font-enterprise-heading, 'Barlow Condensed', sans-serif);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+    text-transform: uppercase;
+}
+
+.hm-help-rail-copy small {
+    color: #64748b;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.hm-help-rail-link:hover .hm-help-rail-copy small,
+.hm-help-rail-link:focus-visible .hm-help-rail-copy small {
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.hm-help-rail-arrow {
+    color: #f7931a;
+    transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.hm-help-rail-link:hover .hm-help-rail-arrow,
+.hm-help-rail-link:focus-visible .hm-help-rail-arrow {
+    color: #fff;
+    transform: translateX(3px);
+}
+
+.hm-help-work {
+    display: grid;
+    gap: 18px;
+}
+
+.hm-help-work-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.hm-help-work-head .hm-help-label {
+    margin: 0;
+}
+
+.hm-help-work-note {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.hm-help-mosaic {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.hm-help-tile {
+    display: grid;
+    grid-template-rows: 210px minmax(0, 1fr);
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid rgba(16, 39, 71, 0.1);
+    background: #fff;
+    transition: border-color 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hm-help-tile:hover {
+    border-color: rgba(247, 147, 26, 0.45);
+    transform: translateY(-3px);
+}
+
+.hm-help-tile-media {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    background: #102747;
+}
+
+.hm-help-tile-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 40%, rgba(8, 22, 40, 0.35));
+    pointer-events: none;
+}
+
+.hm-help-tile-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.04);
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hm-help-tile:hover .hm-help-tile-media img {
+    transform: scale(1);
+}
+
+.hm-help-tile-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px 22px 24px;
+}
+
+.hm-help-tile-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.hm-help-tile-step {
+    color: #f7931a;
+    font-family: var(--font-enterprise-heading, 'Barlow Condensed', sans-serif);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+.hm-help-tile-mark {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #fff4e8;
+    color: #df7d09;
+}
+
+.hm-help-tile-place {
+    margin-left: auto;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.hm-help-tile-body h3 {
+    margin: 0;
+    font-family: var(--font-enterprise-heading, 'Barlow Condensed', sans-serif);
+    font-size: clamp(1.55rem, 2vw, 1.95rem);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.05;
+    text-transform: uppercase;
+}
+
+.hm-help-tile-body h3 a {
+    color: #102747;
+    text-decoration: none;
+}
+
+.hm-help-tile-body h3 a:hover,
+.hm-help-tile-body h3 a:focus-visible {
+    color: #f7931a;
+    outline: none;
+}
+
+.hm-help-tile-body > p {
+    margin: 0;
+    max-width: 42ch;
+    color: #4b5563;
+    font-size: 14.5px;
+    line-height: 1.55;
+}
+
+.hm-help-tile-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin: 2px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hm-help-tile-links a {
+    color: #102747;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.hm-help-tile-links a:hover,
+.hm-help-tile-links a:focus-visible {
+    color: #f7931a;
+    border-bottom-color: rgba(247, 147, 26, 0.55);
+    outline: none;
+}
+
+.hm-help-tile-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    margin-top: auto;
+    padding-top: 8px;
+    color: #102747;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    transition: color 0.2s ease, gap 0.2s ease;
+}
+
+.hm-help-tile-go svg {
+    color: #f7931a;
+}
+
+.hm-help-tile-go:hover,
+.hm-help-tile-go:focus-visible {
+    color: #f7931a;
+    gap: 11px;
+    outline: none;
+}
+
+/* Legacy aliases kept for older help variants */
 .hm-help-paths-label {
     margin: 0 0 12px;
     color: #64748b;
@@ -6064,172 +6369,8 @@ body .hm-help .hm-band-head h2 span.hm-help-accent {
     text-transform: uppercase;
 }
 
-.hm-help-paths {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.hm-help-path {
-    display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 12px;
-    min-height: 100%;
-    padding: 18px 16px;
-    border: 1px solid #e2e8f0;
-    border-radius: 18px;
-    background: #fff;
-    color: #102747;
-    text-decoration: none;
-    box-shadow: 0 10px 28px -24px rgba(16, 39, 71, 0.45);
-    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.hm-help-path:hover,
-.hm-help-path:focus-visible {
-    border-color: rgba(247, 147, 26, 0.55);
-    transform: translateY(-2px);
-    box-shadow: 0 16px 34px -24px rgba(16, 39, 71, 0.55);
-    outline: none;
-}
-
-.hm-help-path-step {
-    margin-top: 2px;
-    color: #f7931a;
-    font-family: var(--font-enterprise-heading, 'Barlow Condensed', sans-serif);
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-}
-
-.hm-help-path-icon {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    background: #fff4e8;
-    color: #df7d09;
-}
-
-.hm-help-path-copy {
-    display: grid;
-    gap: 4px;
-    min-width: 0;
-}
-
-.hm-help-path-copy strong {
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 1.2;
-}
-
-.hm-help-path-copy small {
-    color: #64748b;
-    font-size: 13.5px;
-    font-weight: 500;
-    line-height: 1.45;
-}
-
-.hm-help-path-go {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    margin-top: 4px;
-    border-radius: 999px;
-    background: #f5f7fa;
-    color: #f7931a;
-    transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.hm-help-path:hover .hm-help-path-go,
-.hm-help-path:focus-visible .hm-help-path-go {
-    background: #f7931a;
-    color: #fff;
-}
-
-.hm-help-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-}
-
-.hm-help-card {
-    position: relative;
-    display: flex;
-    min-width: 0;
-    min-height: 360px;
-    overflow: hidden;
-    border: 1px solid #e2e8f0;
-    border-radius: 24px;
-    background: #102747;
-    box-shadow: 0 18px 40px -30px rgba(16, 39, 71, 0.55);
-}
-
-.hm-help-visual {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    transform: scale(1.04);
-    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-    pointer-events: none;
-}
-
-.hm-help-card:hover .hm-help-visual {
-    transform: scale(1);
-}
-
-.hm-help-card-shade {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: linear-gradient(
-        115deg,
-        rgba(8, 26, 49, 0.94) 0%,
-        rgba(8, 26, 49, 0.78) 42%,
-        rgba(8, 26, 49, 0.35) 100%
-    );
-    pointer-events: none;
-}
-
-.hm-help-card.is-dark .hm-help-card-shade {
-    background: linear-gradient(
-        115deg,
-        rgba(8, 26, 49, 0.96) 0%,
-        rgba(8, 26, 49, 0.82) 48%,
-        rgba(8, 26, 49, 0.4) 100%
-    );
-}
-
-.hm-help-card-copy {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    max-width: 34rem;
-    padding: 28px;
-    color: #fff;
-}
-
-.hm-help-card-top {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
 .hm-help-step {
-    color: rgba(255, 255, 255, 0.7);
+    color: #f7931a;
     font-family: var(--font-enterprise-heading, 'Barlow Condensed', sans-serif);
     font-size: 15px;
     font-weight: 700;
@@ -6246,59 +6387,6 @@ body .hm-help .hm-band-head h2 span.hm-help-accent {
     color: #fff;
 }
 
-.hm-help-card h3 {
-    margin: 0;
-    color: #fff;
-    font-family: var(--font-enterprise-heading, 'Barlow Condensed', 'Inter', sans-serif);
-    font-size: clamp(1.7rem, 2.4vw, 2.25rem);
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    line-height: 1.05;
-    text-transform: none;
-}
-
-.hm-help-card p {
-    margin: 0;
-    max-width: 38ch;
-    color: rgba(255, 255, 255, 0.84);
-    font-size: 15px;
-    line-height: 1.55;
-}
-
-.hm-help-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 2px 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-.hm-help-pills a {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 32px;
-    padding: 5px 11px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1);
-    color: #fff;
-    font-size: 12.5px;
-    font-weight: 600;
-    line-height: 1.2;
-    text-decoration: none;
-    backdrop-filter: blur(6px);
-    transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-
-.hm-help-pills a:hover,
-.hm-help-pills a:focus-visible {
-    background: rgba(247, 147, 26, 0.95);
-    border-color: #f7931a;
-    outline: none;
-}
-
 .hm-help-go {
     display: inline-flex;
     align-items: center;
@@ -6312,14 +6400,6 @@ body .hm-help .hm-band-head h2 span.hm-help-accent {
     font-size: 14px;
     font-weight: 700;
     text-decoration: none;
-    transition: background-color 0.2s ease, gap 0.2s ease;
-}
-
-.hm-help-go:hover,
-.hm-help-go:focus-visible {
-    background: #df7d09;
-    gap: 11px;
-    outline: none;
 }
 
 /* Design B — Thoughtworks-style calm rows */
@@ -6872,12 +6952,13 @@ body .hm-help .hm-band-head h2 span.hm-help-accent {
 }
 
 @media (max-width: 980px) {
-    .hm-help-paths {
+    .hm-help-rail {
         grid-template-columns: 1fr;
     }
 
-    .hm-help-path {
-        grid-template-columns: auto auto minmax(0, 1fr) auto;
+    .hm-help-rail > li + li {
+        border-left: 0;
+        border-top: 1px solid rgba(16, 39, 71, 0.1);
     }
 
     .hm-help-tabs {
@@ -6903,27 +6984,36 @@ body .hm-help .hm-band-head h2 span.hm-help-accent {
 }
 
 @media (max-width: 900px) {
-    .hm-help-grid {
+    .hm-help-mosaic {
         grid-template-columns: 1fr;
     }
 
-    .hm-help-card {
-        min-height: 320px;
+    .hm-help-tile {
+        grid-template-rows: 180px minmax(0, 1fr);
     }
 
-    .hm-help-card-copy {
-        max-width: none;
-        padding: 24px 20px;
+    .hm-help-tile-place {
+        margin-left: 0;
+        width: 100%;
     }
 }
 
 @media (max-width: 560px) {
-    .hm-help-path {
-        grid-template-columns: auto minmax(0, 1fr) auto;
+    .hm-help {
+        padding: 64px 0 72px;
     }
 
-    .hm-help-path-step {
+    .hm-help-rail-link {
+        grid-template-columns: auto minmax(0, 1fr);
+        padding: 18px 16px;
+    }
+
+    .hm-help-rail-arrow {
         display: none;
+    }
+
+    .hm-help-tile-body {
+        padding: 18px 16px 20px;
     }
 
     .hm-help-row-copy {
@@ -6932,11 +7022,16 @@ body .hm-help .hm-band-head h2 span.hm-help-accent {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .hm-help-tile,
+    .hm-help-tile-media img,
+    .hm-help-rail-link,
+    .hm-help-rail-arrow,
     .hm-help-slide,
     .hm-help-caption,
     .hm-help-action {
         transition: none;
         animation: none;
+        transform: none;
     }
 }
 

@@ -217,19 +217,30 @@ const whoFocus = [
         title: 'Clients',
         note: 'You need work delivered. Read how a client engagement works, then choose a service.',
         to: '/about#for-clients',
+        icon: Briefcase,
     },
     {
         n: '02',
         title: 'Partners',
         note: 'You want to deliver or sell with us. Read how a partnership starts. It is not a job application.',
         to: '/about#for-partners',
+        icon: Handshake,
     },
     {
         n: '03',
         title: 'Job seekers',
         note: 'You want a role. Open roles are listed on Careers, grouped by service.',
         to: '/careers#jobs',
+        icon: UserSearch,
     },
+];
+
+const whoDivisions = [
+    { label: 'IT & Technology', to: '/services/it-technology' },
+    { label: 'AI Media & Creative', to: '/services/ai-media-creative' },
+    { label: 'Outsourcing', to: '/services/business-outsourcing' },
+    { label: 'HR Solutions', to: '/services/hr-solutions' },
+    { label: 'EdTech', to: '/services/edtech' },
 ];
 
 const helpLines = [
@@ -348,110 +359,130 @@ const helpLines = [
 
 const helpPaths = [
     {
-        title: 'For clients',
-        text: 'You need work delivered. Read how an engagement is scoped, then choose a service.',
+        title: 'Client',
+        text: 'Scope an engagement and choose a service.',
         to: '/about#for-clients',
         icon: Users,
     },
     {
-        title: 'For partners',
-        text: 'You want to deliver or sell with us. Read how a partnership starts. It is not a job application.',
+        title: 'Partner',
+        text: 'Deliver or sell with us — not a job application.',
         to: '/about#for-partners',
         icon: Handshake,
     },
     {
-        title: 'For job seekers',
-        text: 'You want a role. Open roles are listed on Careers, grouped by service.',
+        title: 'Job seeker',
+        text: 'Browse open roles by service line.',
         to: '/careers#jobs',
         icon: Briefcase,
     },
 ];
 
 const helpVisuals = {
-    it: { tone: 'dark', icon: Code2, src: '/images/home/help/help-card-it.jpg', alt: 'Laptop showing an abstract code layout' },
-    media: { tone: 'light', icon: Video, src: '/images/home/help/help-card-media.jpg', alt: 'Cinema camera on a tripod' },
-    ops: { tone: 'light', icon: Users, src: '/images/home/help/help-card-ops.jpg', alt: 'Black headset with orange ear cushions' },
-    hr: { tone: 'dark', icon: Briefcase, src: '/images/home/help/help-card-hr.jpg', alt: 'Orange office chair in a dark office' },
+    it: { icon: Code2, src: '/images/home/help/help-card-it.jpg', alt: 'Laptop showing an abstract code layout' },
+    media: { icon: Video, src: '/images/home/help/help-card-media.jpg', alt: 'Cinema camera on a tripod' },
+    ops: { icon: Headset, src: '/images/home/help/help-card-ops.jpg', alt: 'Black headset with orange ear cushions' },
+    hr: { icon: Briefcase, src: '/images/home/help/help-card-hr.jpg', alt: 'Orange office chair in a dark office' },
 };
 
-const HelpBoard = () => (
-    <div className="hm-help-board">
-        <div className="hm-help-paths-wrap">
-            <p className="hm-help-paths-label">Start with who you are</p>
-            <ul className="hm-help-paths">
-                {helpPaths.map((path, index) => (
-                    <li key={path.title}>
-                        <Link to={path.to} className="hm-help-path">
-                            <span className="hm-help-path-step" aria-hidden="true">
-                                {String(index + 1).padStart(2, '0')}
-                            </span>
-                            <span className="hm-help-path-icon" aria-hidden="true">
-                                <path.icon size={18} strokeWidth={1.9} />
-                            </span>
-                            <span className="hm-help-path-copy">
-                                <strong>{path.title}</strong>
-                                <small>{path.text}</small>
-                            </span>
-                            <span className="hm-help-path-go" aria-hidden="true">
-                                <ArrowRight size={16} />
-                            </span>
-                        </Link>
-                    </li>
-                ))}
-            </ul>
-        </div>
+const HelpBoard = () => {
+    const reduced = useReducedMotion();
 
-        <div className="hm-help-grid-wrap">
-            <p className="hm-help-paths-label">Then choose the work</p>
-            <div className="hm-help-grid">
-                {helpLines.map((line) => {
-                    const visual = helpVisuals[line.id];
-                    const featured = line.services.slice(0, 4);
-                    return (
-                        <article
-                            key={line.id}
-                            className={`hm-help-card${visual.tone === 'dark' ? ' is-dark' : ''}`}
+    return (
+        <div className="hm-help-board">
+            <div className="hm-help-audience">
+                <p className="hm-help-label">I am a</p>
+                <ul className="hm-help-rail">
+                    {helpPaths.map((path, index) => (
+                        <motion.li
+                            key={path.title}
+                            initial={reduced ? false : { opacity: 0, y: 18 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true, amount: 0.2, margin: '0px 0px -40px 0px' }}
+                            transition={{ duration: 0.55, delay: index * 0.06, ease: EASE_OUT }}
                         >
-                            <img
-                                className="hm-help-visual"
-                                src={visual.src}
-                                alt={visual.alt}
-                                width={1280}
-                                height={720}
-                                loading="lazy"
-                                decoding="async"
-                            />
-                            <div className="hm-help-card-shade" aria-hidden="true" />
-                            <div className="hm-help-card-copy">
-                                <div className="hm-help-card-top">
-                                    <span className="hm-help-step" aria-hidden="true">{line.step}</span>
-                                    <span className="hm-help-mark" aria-hidden="true">
-                                        <visual.icon size={18} strokeWidth={1.9} />
-                                    </span>
-                                </div>
-                                <h3>{line.title}</h3>
-                                <p>{line.tagline}</p>
-                                <ul className="hm-help-pills">
-                                    {featured.map((item) => (
-                                        <li key={item.to}>
-                                            <Link to={item.to}>
-                                                <item.icon size={13} aria-hidden="true" />
-                                                {item.label}
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
-                                <Link to={line.exploreTo} className="hm-help-go">
-                                    {line.exploreLabel} <ArrowRight size={15} aria-hidden="true" />
+                            <Link to={path.to} className="hm-help-rail-link">
+                                <span className="hm-help-rail-icon" aria-hidden="true">
+                                    <path.icon size={18} strokeWidth={1.9} />
+                                </span>
+                                <span className="hm-help-rail-copy">
+                                    <strong>{path.title}</strong>
+                                    <small>{path.text}</small>
+                                </span>
+                                <ArrowRight className="hm-help-rail-arrow" size={16} aria-hidden="true" />
+                            </Link>
+                        </motion.li>
+                    ))}
+                </ul>
+            </div>
+
+            <div className="hm-help-work">
+                <div className="hm-help-work-head">
+                    <p className="hm-help-label">Looking for</p>
+                    <p className="hm-help-work-note">Four divisions. One accountable partner.</p>
+                </div>
+
+                <div className="hm-help-mosaic">
+                    {helpLines.map((line, index) => {
+                        const visual = helpVisuals[line.id];
+                        const featured = line.services.slice(0, 4);
+                        const place =
+                            line.source?.label ||
+                            (line.places ? line.places.slice(0, 3).map((p) => p.name).join(' · ') : null);
+
+                        return (
+                            <motion.article
+                                key={line.id}
+                                className="hm-help-tile"
+                                initial={reduced ? false : { opacity: 0, y: 28 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true, amount: 0.2, margin: '0px 0px -40px 0px' }}
+                                transition={{ duration: 0.65, delay: index * 0.08, ease: EASE_OUT }}
+                            >
+                                <Link to={line.exploreTo} className="hm-help-tile-media" tabIndex={-1} aria-hidden="true">
+                                    <img
+                                        src={visual.src}
+                                        alt=""
+                                        width={1280}
+                                        height={720}
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
                                 </Link>
-                            </div>
-                        </article>
-                    );
-                })}
+                                <div className="hm-help-tile-body">
+                                    <div className="hm-help-tile-meta">
+                                        <span className="hm-help-tile-step" aria-hidden="true">
+                                            {line.step}
+                                        </span>
+                                        <span className="hm-help-tile-mark" aria-hidden="true">
+                                            <visual.icon size={16} strokeWidth={2} />
+                                        </span>
+                                        {place ? <span className="hm-help-tile-place">{place}</span> : null}
+                                    </div>
+                                    <h3>
+                                        <Link to={line.exploreTo}>{line.title}</Link>
+                                    </h3>
+                                    <p>{line.tagline}</p>
+                                    <ul className="hm-help-tile-links">
+                                        {featured.map((item) => (
+                                            <li key={item.to}>
+                                                <Link to={item.to}>{item.label}</Link>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    <Link to={line.exploreTo} className="hm-help-tile-go">
+                                        {line.exploreLabel}
+                                        <ArrowRight size={15} aria-hidden="true" />
+                                    </Link>
+                                </div>
+                            </motion.article>
+                        );
+                    })}
+                </div>
             </div>
         </div>
-    </div>
-);
+    );
+};
 
 const presence = [
     { role: 'Strategic HQ', title: 'Kuwait', code: 'KW', utc: 'UTC+3', icon: Building2, angle: -90, desc: 'Parent company backing through KAM Group — regional trust, client relationships, and enterprise governance.' },
@@ -572,6 +603,174 @@ const gridMotion = (stagger = 0.08, delay = 0) => ({
     viewport: VIEWPORT,
 });
 
+const WhoWeAreSection = () => {
+    const sectionRef = useRef(null);
+    const reduced = useReducedMotion();
+    const { scrollYProgress } = useScroll({
+        target: sectionRef,
+        offset: ['start end', 'end start'],
+    });
+    const photoY = useTransform(scrollYProgress, [0, 1], reduced ? ['0%', '0%'] : ['-6%', '8%']);
+    const photoScale = useTransform(scrollYProgress, [0, 1], reduced ? [1, 1] : [1.12, 1]);
+
+    return (
+        <section className="hm-about hm-who" id="who-we-are" aria-labelledby="hm-who-title" ref={sectionRef}>
+            <div className="container">
+                <div className="hm-who-top">
+                    <Reveal y={28}>
+                        <header className="hm-who-head">
+                            <p className="hm-who-kicker">Who We Are</p>
+                            <h2 id="hm-who-title">
+                                <span>Technology, Talent,</span>
+                                <span>Operations and Media</span>
+                            </h2>
+                            <p className="hm-who-aim">
+                                Aligned to <span>your goals</span>
+                            </p>
+                        </header>
+                    </Reveal>
+
+                    <Reveal delay={0.12} y={24} className="hm-who-intro">
+                        <p className="hm-who-lead">
+                            KAM Global AI is an international technology and business solutions company. We help
+                            organisations build software, run operations, grow teams and create content — through
+                            five divisions, with Kuwait relationships and delivery across India and the Philippines.
+                        </p>
+                        <motion.ul
+                            className="hm-who-divisions"
+                            aria-label="Service divisions"
+                            {...gridMotion(0.06, 0.18)}
+                        >
+                            {whoDivisions.map((item) => (
+                                <motion.li key={item.to} variants={fadeUpItem}>
+                                    <Link to={item.to}>{item.label}</Link>
+                                </motion.li>
+                            ))}
+                        </motion.ul>
+                    </Reveal>
+                </div>
+
+                <div className="hm-who-grid">
+                    <Reveal className="hm-who-photo" y={36} x={-12}>
+                        <div className="hm-who-frame">
+                            <motion.img
+                                src="/images/hm-who-we-are.webp"
+                                alt="KAM Group executive shaking hands with the KAM Global AI technology and operations team in a bright office"
+                                loading="lazy"
+                                width="1024"
+                                height="768"
+                                style={{ y: photoY, scale: photoScale }}
+                            />
+                            <motion.div
+                                className="hm-who-caption"
+                                initial={reduced ? false : { opacity: 0, y: 18 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={VIEWPORT}
+                                transition={{ duration: 0.65, delay: 0.25, ease: EASE_OUT }}
+                            >
+                                <span>
+                                    <Shield size={15} aria-hidden="true" />
+                                    <span>
+                                        <strong>Backed by KAM Global</strong>
+                                        <small>Kuwait HQ</small>
+                                    </span>
+                                </span>
+                                <span>
+                                    <MapPin size={15} aria-hidden="true" />
+                                    <span>
+                                        <strong>One partner, five divisions</strong>
+                                        <small>Kuwait · India · Philippines</small>
+                                    </span>
+                                </span>
+                            </motion.div>
+                        </div>
+                    </Reveal>
+
+                    <Reveal className="hm-who-panel" delay={0.1} y={32} x={12}>
+                        <p className="hm-who-panel-label">How you engage with us</p>
+                        <motion.ol className="hm-who-lines" {...gridMotion(0.1, 0.12)}>
+                            {whoFocus.map((item) => {
+                                const Icon = item.icon;
+                                return (
+                                    <motion.li key={item.n} variants={fadeUpItem}>
+                                        <Link to={item.to} className="hm-who-line">
+                                            <span className="hm-who-line-icon" aria-hidden="true">
+                                                <Icon size={16} strokeWidth={2.2} />
+                                            </span>
+                                            <span className="hm-who-line-copy">
+                                                <span className="hm-who-line-top">
+                                                    <span className="hm-who-num">{item.n}</span>
+                                                    <strong className="hm-who-name">{item.title}</strong>
+                                                </span>
+                                                <span className="hm-who-note">{item.note}</span>
+                                            </span>
+                                            <ArrowRight size={16} aria-hidden="true" />
+                                        </Link>
+                                    </motion.li>
+                                );
+                            })}
+                        </motion.ol>
+
+                        <motion.p
+                            className="hm-who-backing"
+                            initial={reduced ? false : { opacity: 0, y: 14 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={VIEWPORT}
+                            transition={{ duration: 0.6, delay: 0.2, ease: EASE_OUT }}
+                        >
+                            <Handshake size={18} aria-hidden="true" />
+                            Strategically backed by KAM Global, Kuwait — connecting regional business trust with
+                            reliable delivery, AI products and long-term partnership.
+                        </motion.p>
+
+                        <motion.div className="hm-who-facts" {...gridMotion(0.08, 0.18)}>
+                            <motion.div variants={fadeUpItem}>
+                                <strong>
+                                    <CountUp end={25} duration={2} enableScrollSpy scrollSpyOnce />
+                                    <em>+</em>
+                                </strong>
+                                <span>Years group legacy</span>
+                            </motion.div>
+                            <motion.div variants={fadeUpItem}>
+                                <strong>
+                                    <CountUp end={5} duration={2} enableScrollSpy scrollSpyOnce />
+                                </strong>
+                                <span>Service divisions</span>
+                            </motion.div>
+                            <motion.div variants={fadeUpItem}>
+                                <strong>
+                                    <CountUp end={networkCountries.length} duration={2} enableScrollSpy scrollSpyOnce />
+                                </strong>
+                                <span>Countries in our network</span>
+                            </motion.div>
+                        </motion.div>
+
+                        <motion.div
+                            className="hm-who-foot"
+                            initial={reduced ? false : { opacity: 0, y: 12 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={VIEWPORT}
+                            transition={{ duration: 0.55, delay: 0.28, ease: EASE_OUT }}
+                        >
+                            <div className="hm-who-iso">
+                                <IsoBadge />
+                            </div>
+                            <div className="hm-who-actions">
+                                <Link to="/about" className="hm-btn hm-btn-primary">
+                                    About KAM Global AI <ArrowRight size={15} />
+                                </Link>
+                                <a href="#global-presence" className="hm-text-link">
+                                    See where we operate <ArrowRight size={15} />
+                                </a>
+                            </div>
+                        </motion.div>
+                    </Reveal>
+                </div>
+            </div>
+        </section>
+    );
+};
+
 const ProcessJourney = () => (
     <div className="hm-work">
         <ol className="hm-work-path">
@@ -581,8 +780,8 @@ const ProcessJourney = () => (
                     className="hm-work-item"
                     initial={{ opacity: 0, y: 28 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.45 }}
-                    transition={{ duration: 0.65, ease: EASE_OUT }}
+                    viewport={{ once: true, amount: 0.35 }}
+                    transition={{ duration: 0.65, delay: index * 0.08, ease: EASE_OUT }}
                 >
                     <span className="hm-work-num">{String(index + 1).padStart(2, '0')}</span>
                     <div className="hm-work-card">
@@ -650,27 +849,33 @@ const ClientTrust = () => (
 
 const ProductShowcase = () => (
     <div className="hm-psuite">
-        <aside className="hm-psuite-aside" aria-label="Product trust signals">
-            <div className="hm-psuite-trust">
-                <ShieldCheck size={18} aria-hidden="true" />
-                <span>Trusted by schools &amp; institutions</span>
-            </div>
-            <ul className="hm-psuite-proof">
-                {productProof.map((item) => (
-                    <li key={item.label}>
-                        <strong>{item.label}</strong>
-                        <small>{item.note}</small>
-                    </li>
-                ))}
-            </ul>
-        </aside>
+        <Reveal y={20} x={-10}>
+            <aside className="hm-psuite-aside" aria-label="Product trust signals">
+                <div className="hm-psuite-trust">
+                    <ShieldCheck size={18} aria-hidden="true" />
+                    <span>Trusted by schools &amp; institutions</span>
+                </div>
+                <ul className="hm-psuite-proof">
+                    {productProof.map((item) => (
+                        <li key={item.label}>
+                            <strong>{item.label}</strong>
+                            <small>{item.note}</small>
+                        </li>
+                    ))}
+                </ul>
+            </aside>
+        </Reveal>
 
-        <ul className="hm-psuite-grid">
+        <motion.ul className="hm-psuite-grid" {...gridMotion(0.1, 0.08)}>
             {products.map((product) => {
                 const Icon = product.icon;
                 const siteIsExternal = product.site.href.startsWith('http');
                 return (
-                    <li key={product.title} className={`hm-psuite-card hm-psuite-card--${product.theme}`}>
+                    <motion.li
+                        key={product.title}
+                        className={`hm-psuite-card hm-psuite-card--${product.theme}`}
+                        variants={fadeUpItem}
+                    >
                         <div className="hm-psuite-card-head">
                             <span className="hm-psuite-icon" aria-hidden="true">
                                 <Icon size={22} strokeWidth={1.8} />
@@ -726,12 +931,12 @@ const ProductShowcase = () => (
                                 </Link>
                             )}
                         </div>
-                    </li>
+                    </motion.li>
                 );
             })}
-        </ul>
+        </motion.ul>
 
-        <div className="hm-psuite-banner">
+        <Reveal delay={0.12} y={16} className="hm-psuite-banner">
             <p>
                 <span className="hm-psuite-banner-rule" aria-hidden="true" />
                 Not sure which product fits your needs? Get guidance from our product team.
@@ -741,7 +946,7 @@ const ProductShowcase = () => (
                 Talk to Our Product Team
                 <ArrowRight size={15} aria-hidden="true" />
             </Link>
-        </div>
+        </Reveal>
     </div>
 );
 
@@ -794,21 +999,21 @@ const Home = () => {
                 aria-hidden="true"
             />
             <Helmet>
-                <title>KAM Global AI | One Global Partner for Technology, AI &amp; Business Operations</title>
+                <title>KAM Global AI | Empowering Businesses Through Technology, Talent &amp; Innovation</title>
                 <meta
                     name="description"
-                    content="KAM Global is one global partner for technology, AI and business operations — software development, intelligent automation, BPO, HR solutions and digital media, with Kuwait backing and delivery from India and the Philippines."
+                    content="KAM Global AI is an international technology and business solutions company headquartered in Kuwait, with operations in India. Explore IT & Technology, AI Media & Creative, Outsourcing, HR Solutions and EdTech — one global partner, worldwide delivery."
                 />
                 <meta
                     name="keywords"
-                    content="KAM Global AI, technology solutions, AI automation, software development, IT services, business process outsourcing, BPO, HR solutions, digital media, Kuwait, India, Philippines"
+                    content="KAM Global AI, Kuwait technology company, IT solutions, AI media, outsourcing solutions, HR solutions, EdTech, software development, business process outsourcing, digital transformation, India delivery, global partner"
                 />
                 <link rel="canonical" href="https://kamglobalai.com/" />
                 <meta property="og:url" content="https://kamglobalai.com/" />
-                <meta property="og:title" content="KAM Global AI | One Global Partner for Technology, AI & Business Operations" />
+                <meta property="og:title" content="KAM Global AI | Empowering Businesses Through Technology, Talent & Innovation" />
                 <meta
                     property="og:description"
-                    content="One global partner for technology, AI and business operations — with Kuwait backing and delivery from India and the Philippines."
+                    content="One global partner for IT, AI Media, Outsourcing, HR and EdTech — headquartered in Kuwait with operations in India and worldwide delivery."
                 />
             </Helmet>
 
@@ -821,122 +1026,23 @@ const Home = () => {
             <HomeAds />
 
             {/* 2. Intro */}
-            <section className="hm-about hm-who" id="who-we-are" aria-labelledby="hm-who-title">
-                <div className="container">
-                    <header className="hm-who-head">
-                        <p className="hm-who-kicker">Who We Are</p>
-                        <h2 id="hm-who-title">
-                            <span>Technology, Talent,</span>
-                            <span>Operations and Media</span>
-                        </h2>
-                        <p className="hm-who-aim">Aligned to <span>your goals</span></p>
-                    </header>
-
-                    <p className="hm-who-lead">
-                        KAM Global AI is a technology and workforce services company. It provides software
-                        development, AI and automation, data and analytics, cloud and DevOps, managed IT, HR and
-                        recruitment services, global outsourcing, and AI video, design and content, with technology
-                        delivery from India and business operations support from the Philippines. Whether you are
-                        building a platform, improving IT operations, expanding customer-facing capacity or hiring,
-                        we can help you define the next step.
-                    </p>
-
-                    <div className="hm-who-grid">
-                        <figure className="hm-who-photo">
-                            <div className="hm-who-frame">
-                                <img
-                                    src="/images/hm-who-we-are.webp"
-                                    alt="KAM Group executive shaking hands with the KAM Global AI technology and operations team in a bright office"
-                                    loading="lazy"
-                                    width="1024"
-                                    height="768"
-                                />
-                                <figcaption className="hm-who-caption">
-                                    <span>
-                                        <Shield size={15} aria-hidden="true" />
-                                        <span><strong>Backed by KAM Global</strong><small>Kuwait</small></span>
-                                    </span>
-                                    <span>
-                                        <MapPin size={15} aria-hidden="true" />
-                                        <span><strong>One partner, five divisions</strong><small>Kuwait · India · Philippines</small></span>
-                                    </span>
-                                </figcaption>
-                            </div>
-                        </figure>
-
-                        <div className="hm-who-panel">
-                            <ol className="hm-who-lines">
-                                {whoFocus.map((item) => (
-                                    <li key={item.n}>
-                                        <Link to={item.to}>
-                                            <span className="hm-who-num">{item.n}</span>
-                                            <span>
-                                                <strong className="hm-who-name">{item.title}</strong>
-                                                <span className="hm-who-note">{item.note}</span>
-                                            </span>
-                                            <ArrowRight size={16} aria-hidden="true" />
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ol>
-
-                            <p className="hm-who-backing">
-                                <Handshake size={18} aria-hidden="true" />
-                                Strategically backed by KAM Global, Kuwait, we connect regional business trust with
-                                reliable delivery, AI products, and long-term partnership.
-                            </p>
-
-                            <div className="hm-who-facts">
-                                <div>
-                                    <strong>
-                                        <CountUp end={25} duration={2} enableScrollSpy scrollSpyOnce />
-                                    </strong>
-                                    <span>Years group legacy</span>
-                                </div>
-                                <div>
-                                    <strong>
-                                        <CountUp end={5} duration={2} enableScrollSpy scrollSpyOnce />
-                                    </strong>
-                                    <span>Service divisions</span>
-                                </div>
-                                <div>
-                                    <strong>
-                                        <CountUp end={networkCountries.length} duration={2} enableScrollSpy scrollSpyOnce />
-                                    </strong>
-                                    <span>Countries in our network</span>
-                                </div>
-                            </div>
-
-                            <div className="hm-who-iso">
-                                <IsoBadge />
-                            </div>
-
-                            <div className="hm-who-actions">
-                                <Link to="/about" className="hm-btn hm-btn-primary">
-                                    About KAM Global AI <ArrowRight size={15} />
-                                </Link>
-                                <a href="#global-presence" className="hm-text-link">
-                                    See where we operate <ArrowRight size={15} />
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <WhoWeAreSection />
 
 
             <section className="hm-help" id="how-we-help" aria-labelledby="hm-help-title">
                 <div className="container">
-                    <header className="hm-band-head">
-                        <p className="hm-who-kicker">How can we help you?</p>
-                        <h2 id="hm-help-title">
-                            <span>Choose your path.</span>
-                            <span className="hm-help-accent"> Find the right team.</span>
-                        </h2>
-                        <p className="hm-band-lead">
-                            Start as a client, partner or job seeker — then explore the division that fits your need.
-                        </p>
-                    </header>
+                    <Reveal y={24}>
+                        <header className="hm-band-head">
+                            <p className="hm-who-kicker">How can we help you?</p>
+                            <h2 id="hm-help-title">
+                                <span>Choose your path.</span>
+                                <span className="hm-help-accent"> Find the right team.</span>
+                            </h2>
+                            <p className="hm-band-lead">
+                                Tell us who you are, then pick the division that matches the work.
+                            </p>
+                        </header>
+                    </Reveal>
                     <HelpBoard />
                 </div>
             </section>
@@ -944,69 +1050,75 @@ const Home = () => {
             {/* 7. Industries */}
             <section className="hm-industries" id="industries" aria-labelledby="hm-industries-title">
                 <div className="container">
-                    <header className="hm-band-head">
-                        <p className="hm-who-kicker">Industries</p>
-                        <h2 id="hm-industries-title">
-                            <span>Built for different</span>
-                            <span>industries</span>
-                        </h2>
-                        <p className="hm-band-lead">
-                            We work to understand the workflows, customers, and operating requirements that make each
-                            industry different. Explore how our technology and support capabilities may apply to your
-                            sector.
-                        </p>
-                    </header>
+                    <Reveal y={24}>
+                        <header className="hm-band-head">
+                            <p className="hm-who-kicker">Industries</p>
+                            <h2 id="hm-industries-title">
+                                <span>Built for different</span>
+                                <span>industries</span>
+                            </h2>
+                            <p className="hm-band-lead">
+                                We work to understand the workflows, customers, and operating requirements that make each
+                                industry different. Explore how our technology and support capabilities may apply to your
+                                sector.
+                            </p>
+                        </header>
+                    </Reveal>
                     <IndustriesCoverflow items={industries} />
-                    <div className="hm-section-footer">
+                    <Reveal delay={0.1} y={12} className="hm-section-footer">
                         <Link to="/industries" className="hm-btn hm-btn-outline">
                             Explore Industries <ArrowRight size={15} />
                         </Link>
-                    </div>
+                    </Reveal>
                 </div>
             </section>
 
             {/* 9. Products */}
             <section className="hm-products hm-prod-section" id="products" aria-labelledby="hm-products-title">
                 <div className="container">
-                    <header className="hm-band-head hm-psuite-head">
-                        <p className="hm-who-kicker">Our Products</p>
-                        <h2 id="hm-products-title">
-                            <span>Digital products from</span>
-                            <span className="hm-help-accent"> KAM Global AI</span>
-                        </h2>
-                        <p className="hm-band-lead">
-                            A focused suite of education products — built for schools, learners and institutions.
-                        </p>
-                    </header>
+                    <Reveal y={24}>
+                        <header className="hm-band-head hm-psuite-head">
+                            <p className="hm-who-kicker">Our Products</p>
+                            <h2 id="hm-products-title">
+                                <span>Digital products from</span>
+                                <span className="hm-help-accent"> KAM Global AI</span>
+                            </h2>
+                            <p className="hm-band-lead">
+                                A focused suite of education products — built for schools, learners and institutions.
+                            </p>
+                        </header>
+                    </Reveal>
                     <ProductShowcase />
-                    <div className="hm-section-footer">
+                    <Reveal delay={0.1} y={12} className="hm-section-footer">
                         <Link to="/products" className="hm-btn hm-btn-outline">
                             Explore Our Products <ArrowRight size={15} />
                         </Link>
-                    </div>
+                    </Reveal>
                 </div>
             </section>
 
             {/* 10. How we work */}
             <section className="hm-process hm-work-section" id="how-we-work" aria-labelledby="hm-work-title">
                 <div className="container">
-                    <header className="hm-band-head">
-                        <p className="hm-who-kicker">How We Work</p>
-                        <h2 id="hm-work-title" className="hm-work-title">
-                            <span>Clear scope.</span>
-                            <span>Collaborative delivery.</span>
-                        </h2>
-                        <p className="hm-band-lead">
-                            We begin by understanding your goals, defining requirements, confirming the appropriate
-                            capabilities, and agreeing on delivery expectations before work begins.
-                        </p>
-                    </header>
+                    <Reveal y={24}>
+                        <header className="hm-band-head">
+                            <p className="hm-who-kicker">How We Work</p>
+                            <h2 id="hm-work-title" className="hm-work-title">
+                                <span>Clear scope.</span>
+                                <span>Collaborative delivery.</span>
+                            </h2>
+                            <p className="hm-band-lead">
+                                We begin by understanding your goals, defining requirements, confirming the appropriate
+                                capabilities, and agreeing on delivery expectations before work begins.
+                            </p>
+                        </header>
+                    </Reveal>
                     <ProcessJourney />
-                    <div className="hm-section-footer">
+                    <Reveal delay={0.1} y={12} className="hm-section-footer">
                         <Link to="/about#approach" className="hm-btn hm-btn-outline">
                             How We Engage <ArrowRight size={15} />
                         </Link>
-                    </div>
+                    </Reveal>
                 </div>
             </section>
 
@@ -1096,16 +1208,18 @@ const Home = () => {
             {/* 12. Global presence */}
             <section className="hm-presence" id="global-presence">
                 <div className="container">
-                    <header className="hm-band-head">
-                        <p className="hm-who-kicker">Global Presence</p>
-                        <h2>
-                            <span>Three hubs. Nine countries.</span>
-                            <span>One delivery standard.</span>
-                        </h2>
-                        <p className="hm-band-lead">
-                            Kuwait holds the group relationship. The same delivery reaches the countries in our network.
-                        </p>
-                    </header>
+                    <Reveal y={24}>
+                        <header className="hm-band-head">
+                            <p className="hm-who-kicker">Global Presence</p>
+                            <h2>
+                                <span>Three hubs. Nine countries.</span>
+                                <span>One delivery standard.</span>
+                            </h2>
+                            <p className="hm-band-lead">
+                                Kuwait holds the group relationship. The same delivery reaches the countries in our network.
+                            </p>
+                        </header>
+                    </Reveal>
                     <PresenceNetwork />
                 </div>
             </section>

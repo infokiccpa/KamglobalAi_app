@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { COOKIE_CONSENT_KEY, loadMetaPixel } from '../lib/metaPixel';
+import { loadGtm } from '../lib/gtm';
 import './CookieConsent.css';
 
 const CookieConsent = () => {
@@ -15,7 +16,10 @@ const CookieConsent = () => {
     const save = (value) => {
         localStorage.setItem(COOKIE_CONSENT_KEY, value);
         setIsVisible(false);
-        if (value === 'accepted') loadMetaPixel();
+        if (value === 'accepted') {
+            loadMetaPixel();
+            loadGtm();
+        }
     };
 
     if (!isVisible) return null;
@@ -27,8 +31,8 @@ const CookieConsent = () => {
                     <div className="cookie-text">
                         <p id="cookie-title" className="cookie-title">Cookies</p>
                         <p id="cookie-text">
-                            We use necessary cookies so the site can run and remember this choice. If you choose Accept, we also use Meta Pixel to measure visits and campaign performance.{' '}
-                            Necessary only keeps essential cookies and does not load Meta Pixel. This choice does not sign you up for email updates.{' '}
+                            We use necessary cookies so the site can run and remember this choice. If you choose Accept, we also use Google Tag Manager (for analytics such as Google Analytics) and Meta Pixel to measure visits and campaign performance.{' '}
+                            Necessary only keeps essential cookies and does not load those tools. This choice does not sign you up for email updates.{' '}
                             <Link to="/privacy">Privacy policy</Link>
                         </p>
                     </div>

@@ -48,7 +48,7 @@ const PrivacyPolicy = () => (
                     <li><strong>Enquiries.</strong> Name, work email, company, country, phone, the service you ask about, and the message you write.</li>
                     <li><strong>Job applications.</strong> Name, contact details, location, education, experience, the role, and any optional details you add, such as notice period, expected compensation, or profile links. The form also asks for a résumé. Where the role asks for them, it may also ask for education certificates or a salary slip.</li>
                     <li><strong>Product interest.</strong> Name, email, phone, institution, role, and the product you ask about, when you use a product request form.</li>
-                    <li><strong>Website visits.</strong> Our host may record the IP address, browser type, and time of a request so the site can run and so we can investigate misuse. If you choose Accept on the cookie notice, Meta Pixel may also record page views and related advertising measurement data for Meta Platforms Ireland Limited / Meta Platforms, Inc.</li>
+                    <li><strong>Website visits.</strong> Our host may record the IP address, browser type, and time of a request so the site can run and so we can investigate misuse. If you choose Accept on the cookie notice, Google Tag Manager may load analytics tools such as Google Analytics, and Meta Pixel may record page views and related measurement data for Google LLC / Google Ireland Limited and Meta Platforms Ireland Limited / Meta Platforms, Inc.</li>
                     <li><strong>Assistant on the site.</strong> The on-page assistant keeps the conversation in your browser so it can point you to a service, a job, or a contact path. It does not send that chat to our servers.</li>
                 </ul>
             </div>
@@ -102,7 +102,7 @@ const PrivacyPolicy = () => (
             <div className="legal-section">
                 <h2>9. Cookies and browser storage</h2>
                 <p>
-                    Necessary cookies keep the site working. The notice at the bottom of the page stores your choice, Necessary only or Accept, in this browser. Choosing Accept loads Meta Pixel (ID 1655095696360387) so we can measure visits and campaign performance; Necessary only keeps essential cookies and does not load Meta Pixel. Choosing Accept does not subscribe you to email updates. If you are a staff member, the admin sign-in keeps a session in the browser until you sign out. The careers page can also remember roles you save on that device. You can clear these in your browser settings. Either choice still lets you use the contact form or send a job application.
+                    Necessary cookies keep the site working. The notice at the bottom of the page stores your choice, Necessary only or Accept, in this browser. Choosing Accept loads Google Tag Manager (which can run Google Analytics and similar tags) and Meta Pixel so we can measure visits and campaign performance; Necessary only keeps essential cookies and does not load those tools. Choosing Accept does not subscribe you to email updates. If you are a staff member, the admin sign-in keeps a session in the browser until you sign out. The careers page can also remember roles you save on that device. You can clear these in your browser settings. Either choice still lets you use the contact form or send a job application.
                 </p>
             </div>
 

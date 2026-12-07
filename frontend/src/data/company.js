@@ -3,14 +3,14 @@ export const COMPANY = {
     legalName: 'Kam Global for Digital AI Media Solutions Pvt. Ltd.',
     backing: 'Backed by KAM Group, Kuwait',
     email: 'info@kamglobalai.com',
-    phone: '+91 9900007072',
-    tel: '+919900007072',
-    whatsapp: '919900007072',
-    kuwaitPhone: '+965 2228 9927',
+    phone: '+91 9187227446',
+    tel: '+919187227446',
+    whatsapp: '919187227446',
+    kuwaitPhone: '+965 22289927',
     kuwaitTel: '+96522289927',
     kuwaitWhatsapp: '96522289927',
     phones: [
-        { phone: '+91 9900007072', tel: '+919900007072' },
+        { phone: '+91 9187227446', tel: '+919187227446' },
     ],
     social: [
         {
