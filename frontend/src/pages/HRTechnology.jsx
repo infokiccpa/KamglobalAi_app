@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom';
-import { Seo, PageHero, Section, CardGrid, CtaBand, RelatedLinks, Notice } from '../components/page/PageKit';
+import { Seo, PageHero, Section, CardGrid, CtaBand, Notice } from '../components/page/PageKit';
 import { softwareSchema } from '../lib/schema';
 import { TechEcosystem } from '../components/hr/HRKit';
 import { getHrTech, hrTechnology, hrDemoLink } from '../data/hrWorkforce';
@@ -79,14 +79,7 @@ const Detail = ({ tech }) => {
                     </div>
                 </Section>
             )}
-            <Section id="more" tone="white" align="left" title="Related">
-                <RelatedLinks
-                    title="Other platforms"
-                    links={[
-                        ...hrTechnology.filter((t) => t.slug !== tech.slug).map((t) => ({ label: t.full, to: `/hr/technology/${t.slug}` })),
-                        { label: 'Trust & security', to: '/hr/trust' },
-                    ]}
-                />
+            <Section id="more" tone="white" align="left">
                 <Notice title="Demonstrations">Features shown are discussed and confirmed during a demo for your use case.</Notice>
             </Section>
             <CtaBand

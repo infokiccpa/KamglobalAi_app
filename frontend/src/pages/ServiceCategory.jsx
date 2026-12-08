@@ -7,7 +7,6 @@ import {
     Faq,
     Notice,
     PageHero,
-    RelatedLinks,
     Section,
     Seo,
     Split,
@@ -15,6 +14,7 @@ import {
 } from '../components/page/PageKit';
 import NotFound from './NotFound';
 import AudiencePaths from '../components/page/AudiencePaths';
+import DualAudienceService, { isDualAudienceDivision } from '../components/services/DualAudienceService';
 import './ServicePages.css';
 
 const defaultApproach = [
@@ -31,7 +31,6 @@ const ServiceCategory = () => {
     const { division, category } = match;
     const page = category.page;
     const capabilities = categoryCapabilities(category);
-    const related = division.categories.filter((item) => item.id !== category.id).slice(0, 4);
     const path = `/services/${division.id}/${category.id}`;
     const enquire = contactLink(category.title, division.enquiryType);
     const crumbs = [
@@ -40,6 +39,7 @@ const ServiceCategory = () => {
         { label: division.title, to: `/services/${division.id}` },
         { label: category.title },
     ];
+    const dual = isDualAudienceDivision(division.id);
 
     const faqs = page?.faqs || [
         {
@@ -55,6 +55,34 @@ const ServiceCategory = () => {
             a: 'The deliverables named in the agreement. Typical outputs are a written scope, the work itself, and notes or access needed to run it.',
         },
     ];
+
+    if (dual) {
+        return (
+            <div className="pg-page">
+                <Seo
+                    title={`${category.title} | ${division.title} | KAM Global AI`}
+                    description={page?.heroBody || category.summary}
+                    path={path}
+                    crumbs={crumbs}
+                />
+                <DualAudienceService
+                    division={division}
+                    category={category}
+                    capabilities={capabilities}
+                    crumbs={crumbs}
+                />
+                <Section id="faq" tone="soft" eyebrow="Questions" title="Frequently asked questions" align="left">
+                    <Faq items={faqs} />
+                </Section>
+                <CtaBand
+                    title={`Discuss ${category.title}`}
+                    text="Prefer email first? Open the contact form with this service already named."
+                    primary={{ label: 'Open contact form', to: enquire }}
+                    secondary={{ label: 'All services in this division', to: `/services/${division.id}` }}
+                />
+            </div>
+        );
+    }
 
     if (page) {
         return (
@@ -186,14 +214,6 @@ const ServiceCategory = () => {
                         'A written scope that names the capabilities included',
                         `The ${category.title.toLowerCase()} work described in that scope`,
                         'Notes, access or handover material the agreement includes',
-                    ]}
-                />
-            </Section>
-            <Section id="related" tone="soft" eyebrow="Related" title="Other services in this division" align="left">
-                <RelatedLinks
-                    links={[
-                        ...related.map((item) => ({ label: item.title, to: `/services/${division.id}/${item.id}` })),
-                        { label: `All ${division.title}`, to: `/services/${division.id}` },
                     ]}
                 />
             </Section>

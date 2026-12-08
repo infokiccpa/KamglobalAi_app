@@ -17,6 +17,10 @@
 
 .rv-accent {
     color: #f7941d;
+    -webkit-text-fill-color: #f7941d;
+    -webkit-text-stroke: 0;
+    background: none;
+    text-shadow: none;
 }
 
 /* Cursor spotlight: add .rv-spot to a card and call trackPointer on pointermove */

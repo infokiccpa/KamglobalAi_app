@@ -32,19 +32,19 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
+    font-size: var(--kg-eyebrow-size);
+    font-weight: var(--kg-eyebrow-weight);
+    letter-spacing: var(--kg-eyebrow-tracking);
     text-transform: uppercase;
-    color: var(--ab-orange-deep);
+    color: var(--kg-eyebrow-color);
 }
 
 .ab-eyebrow::before {
     content: '';
-    width: 26px;
-    height: 2px;
+    width: var(--kg-eyebrow-dash-w);
+    height: var(--kg-eyebrow-dash-h);
     border-radius: 2px;
-    background: var(--ab-orange);
+    background: var(--kg-eyebrow-dash);
 }
 
 .ab-head {
@@ -64,10 +64,10 @@
 
 .ab-title {
     margin: 0;
-    font-size: clamp(1.75rem, 3.2vw, 2.6rem);
-    font-weight: 800;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
+    font-size: var(--kg-title);
+    font-weight: 400;
+    line-height: 0.92;
+    letter-spacing: 0.01em;
 }
 
 .ab-intro {
@@ -197,11 +197,8 @@
     letter-spacing: -0.02em;
 }
 
-.ab-hero h1 span {
-    background: linear-gradient(100deg, var(--ab-orange), #ffb347);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+.ab-hero h1 .rv-accent {
+    color: var(--ab-orange);
 }
 
 .ab-hero-lead {
@@ -3178,12 +3175,9 @@
     text-transform: uppercase;
 }
 
-.ab-hero h1 {
-    font-size: clamp(2.4rem, 4.6vw, 4rem);
-}
-
+.ab-hero h1,
 .ab-title {
-    font-size: clamp(2.1rem, 3.8vw, 3.3rem);
+    font-size: var(--kg-title);
 }
 
 .ab-hero-lead,

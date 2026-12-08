@@ -7,13 +7,14 @@ import {
     CardGrid,
     CtaBand,
     Notice,
-    PageHero,
-    RelatedLinks,
     Section,
     Seo,
 } from '../components/page/PageKit';
+import DivisionBanner from '../components/services/DivisionBanner';
+import ServiceStackExplorer from '../components/services/ServiceStackExplorer';
 import NotFound from './NotFound';
 import AudiencePaths from '../components/page/AudiencePaths';
+import DualAudienceCta from '../components/page/DualAudienceCta';
 import './ServicePages.css';
 
 const ServiceDivision = () => {
@@ -40,15 +41,46 @@ const ServiceDivision = () => {
                 path={`/services/${division.id}`}
                 crumbs={crumbs}
             />
-            <PageHero
+            <DivisionBanner
+                division={division}
                 crumbs={crumbs}
-                eyebrow={division.title}
-                title={division.title}
-                sub={division.intro}
                 primary={{ label: 'Enquire about this division', to: contactLink(division.title, division.enquiryType) }}
                 secondary={{ label: 'All services', to: '/services' }}
             />
-            <AudiencePaths subject={division.title} enquiryType={division.enquiryType} work={division.title} />
+            {division.id === 'business-outsourcing' || division.id === 'hr-solutions' ? (
+                <DualAudienceCta
+                    subject={division.title}
+                    enquiryType={division.enquiryType}
+                    businessTo={`/services/${division.id}/${division.categories[0]?.id || ''}?for=business`}
+                    careerTo={
+                        division.id === 'hr-solutions'
+                            ? `/services/${division.id}/${division.categories[0]?.id || ''}?for=talent`
+                            : '/careers'
+                    }
+                    businessLabel={
+                        division.id === 'hr-solutions'
+                            ? 'Discuss Your HR Requirements'
+                            : 'Discuss Your Outsourcing Requirements'
+                    }
+                    businessHint={
+                        division.id === 'hr-solutions'
+                            ? 'For Companies, Employers & Decision-Makers'
+                            : 'Corporate / Business Enquiry'
+                    }
+                    careerLabel={
+                        division.id === 'hr-solutions'
+                            ? 'Apply for Jobs / Join Our Talent Pool'
+                            : 'Explore Career Opportunities'
+                    }
+                    careerHint={
+                        division.id === 'hr-solutions'
+                            ? 'For Individuals & Job Seekers'
+                            : 'Job Seeker'
+                    }
+                />
+            ) : (
+                <AudiencePaths subject={division.title} enquiryType={division.enquiryType} work={division.title} />
+            )}
             {featuredProducts.length > 0 && (
                 <Section id="products" tone="white" eyebrow="Our products" title="Education products we operate" align="left">
                     <CardGrid
@@ -73,31 +105,30 @@ const ServiceDivision = () => {
                 intro={division.summary}
                 align="left"
             >
-                <CardGrid
-                    cols={3}
-                    items={division.categories.map((category) => ({
-                        title: category.title,
-                        desc: category.summary,
-                        icon: category.icon || division.icon,
-                        to: `/services/${division.id}/${category.id}`,
-                        cta: 'View service',
-                        points: (category.groups?.flatMap((group) => group.items) || category.capabilities).slice(0, 3),
-                    }))}
-                />
-            </Section>
-            <Section id="related" tone="soft" eyebrow="Also" title="Other divisions" align="left">
-                <RelatedLinks
-                    links={[
-                        { label: 'All services', to: '/services' },
-                        { label: 'Contact', to: contactLink(division.title, division.enquiryType) },
-                        { label: 'Careers', to: '/careers' },
-                    ]}
+                <ServiceStackExplorer
+                    items={division.categories.map((category) => {
+                        const capabilities = category.groups?.flatMap((group) => group.items) || category.capabilities || [];
+                        return {
+                            key: category.id,
+                            title: category.title,
+                            desc: category.summary,
+                            icon: category.icon || division.icon,
+                            tag: division.title,
+                            to: `/services/${division.id}/${category.id}`,
+                            cta: 'Open service page',
+                            secondaryTo: contactLink(category.title, division.enquiryType),
+                            secondaryCta: 'Plan with KAM',
+                            points: capabilities.slice(0, 3),
+                            capabilities,
+                            note: category.note,
+                        };
+                    })}
                 />
             </Section>
             <CtaBand
                 title={`Discuss ${division.title}`}
                 text="Use the contact form and name this division. A person reviews the enquiry before anyone replies."
-                primary={{ label: 'Request a consultation', to: contactLink(division.title, division.enquiryType) }}
+                primary={{ label: 'Plan with KAM', to: contactLink(division.title, division.enquiryType) }}
             />
             {division.id === 'hr-solutions' && (
                 <Section tone="white" align="left">

@@ -85,12 +85,14 @@
 }
 
 .lx-hero h1 {
-    font-family: var(--font-heading);
-    font-size: clamp(1.85rem, 3.6vw, 2.55rem);
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1.15;
-    margin-bottom: 14px;
+    margin: 0 0 14px;
+    color: var(--lx-navy);
+    font-family: var(--font-display), 'Tanker', sans-serif;
+    font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 0.96;
+    text-transform: uppercase;
 }
 
 .lx-hero-lead {
@@ -1086,15 +1088,15 @@
 .lx-ai h2,
 .lx-demo h2,
 .lx-cta-card h2 {
-    font-family: var(--font-display);
-    font-weight: 400;
+    font-family: var(--font-display), 'Tanker', sans-serif;
+    font-weight: 400 !important;
     letter-spacing: 0.01em;
     line-height: 0.92;
     text-transform: uppercase;
 }
 
 .lx-hero h1 {
-    font-size: clamp(2.4rem, 4.6vw, 4rem);
+    font-size: clamp(2.2rem, 4.4vw, 3.6rem);
 }
 
 .lx-section-header h2,
@@ -1102,11 +1104,22 @@
 .lx-ai h2,
 .lx-demo h2,
 .lx-cta-card h2 {
-    font-size: clamp(2.1rem, 3.8vw, 3.3rem);
+    font-size: clamp(1.9rem, 3.4vw, 2.9rem);
+}
+
+.lx-section-header h2 .rv-accent,
+.lx-what h2 .rv-accent,
+.lx-ai h2 .rv-accent,
+.lx-demo h2 .rv-accent {
+    color: #f7941d;
 }
 
 .lx-cta-card h2 {
     color: #fff;
+}
+
+.lx-cta-card h2 .rv-accent {
+    color: #ffc37a;
 }
 
 .lx-hero-lead,

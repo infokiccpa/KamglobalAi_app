@@ -412,7 +412,7 @@ const Industries = () => {
                     <div className="container">
                         <div className="in-head">
                             <Reveal y={12}><Eyebrow>Sectors</Eyebrow></Reveal>
-                            <SplitText text="Explore by" accent="Industry" />
+                            <SplitText text="Explore by" accent="Industry" breakBeforeAccent />
                             <Reveal delay={0.15} y={14}>
                                 <p>
                                     Each page describes potential applications of our capabilities. Specific fit is confirmed for
@@ -429,7 +429,7 @@ const Industries = () => {
                     <div className="container">
                         <div className="in-head in-head--center">
                             <Reveal y={12}><Eyebrow center>Capability Map</Eyebrow></Reveal>
-                            <SplitText text="Where Our Services" accent="Typically Fit" />
+                            <SplitText text="Where Our Services" accent="Typically Fit" breakBeforeAccent />
                             <Reveal delay={0.15} y={14}>
                                 <p>
                                     The service lines most often discussed for each sector. Select an industry or a service to
@@ -448,7 +448,7 @@ const Industries = () => {
                     <div className="container in-approach-grid">
                         <div className="in-approach-intro">
                             <Reveal y={12}><Eyebrow>Our Approach</Eyebrow></Reveal>
-                            <SplitText text="Scope the Work, Controls," accent="and Expectations" />
+                            <SplitText text="Scope the Work, Controls," accent="and Expectations" breakBeforeAccent />
                             <Reveal delay={0.15} y={14}>
                                 <p>
                                     We review the business objective, users, systems, process owners, data sensitivity, service

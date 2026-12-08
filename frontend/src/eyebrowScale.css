@@ -1,0 +1,87 @@
+/*
+ * Sitewide eyebrow — same as About “For Partners”
+ * ~12px caps, tracking 0.16em, orange text + short orange dash
+ */
+
+body .ab-eyebrow,
+body .pg-eyebrow,
+body .pg-hero-eyebrow,
+body .hm-who-kicker,
+body .hx-eyebrow,
+body .car-eyebrow,
+body .lx-eyebrow,
+body .pr-eyebrow,
+body .in-eyebrow,
+body .con-eyebrow,
+body .hr-eyebrow,
+body .dv-banner-eyebrow {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin-bottom: 12px !important;
+    font-size: var(--kg-eyebrow-size) !important;
+    font-weight: var(--kg-eyebrow-weight) !important;
+    letter-spacing: var(--kg-eyebrow-tracking) !important;
+    line-height: 1.3 !important;
+    text-transform: uppercase !important;
+    color: var(--kg-eyebrow-color) !important;
+}
+
+/* About SectionHead already spaces via .ab-head gap */
+body .ab-head .ab-eyebrow {
+    margin-bottom: 0 !important;
+}
+
+/* ::before dash (About / PageKit / Home / Division / HR pattern) */
+body .ab-eyebrow::before,
+body .pg-eyebrow::before,
+body .pg-hero-eyebrow::before,
+body .hm-who-kicker::before,
+body .hr-eyebrow::before,
+body .dv-banner-eyebrow::before {
+    content: '' !important;
+    width: var(--kg-eyebrow-dash-w) !important;
+    height: var(--kg-eyebrow-dash-h) !important;
+    border-radius: 2px !important;
+    background: var(--kg-eyebrow-dash) !important;
+    flex-shrink: 0 !important;
+}
+
+/* Explicit dash elements (Careers / LearnX / Products / Industries / Contact / Hero) */
+body .car-eyebrow-line,
+body .lx-eyebrow-line,
+body .pr-eyebrow-line,
+body .in-eyebrow-line,
+body .con-eyebrow-line,
+body .hx-eyebrow-rule {
+    width: var(--kg-eyebrow-dash-w) !important;
+    height: var(--kg-eyebrow-dash-h) !important;
+    border-radius: 2px !important;
+    background: var(--kg-eyebrow-dash) !important;
+    flex-shrink: 0 !important;
+    opacity: 1 !important;
+}
+
+/* Keep a single leading dash — hide trailing decorative lines */
+body .car-eyebrow-line:last-child:not(:first-child),
+body .lx-eyebrow-line:last-child:not(:first-child),
+body .pr-eyebrow-line:last-child:not(:first-child),
+body .in-eyebrow-line:last-child:not(:first-child),
+body .con-eyebrow-line:last-child:not(:first-child) {
+    display: none !important;
+}
+
+/* Light / navy surfaces */
+body .ab-head--light .ab-eyebrow,
+body .pg-eyebrow--light,
+body .hr-eyebrow--light,
+body .hm-talk-copy .hm-who-kicker {
+    color: #ffc37a !important;
+}
+
+body .ab-head--light .ab-eyebrow::before,
+body .pg-eyebrow--light::before,
+body .hr-eyebrow--light::before,
+body .hm-talk-copy .hm-who-kicker::before {
+    background: #f7941d !important;
+}

@@ -106,9 +106,91 @@
 
 .sv-filters button:focus-visible,
 .sv-search button:focus-visible,
-.sv-paths a:focus-visible {
+.sv-paths a:focus-visible,
+.sv-dual-pill:focus-visible {
     outline: 2px solid #f7941d;
     outline-offset: 2px;
+}
+
+/* Dual business vs careers CTA pills */
+.sv-dual {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.sv-dual-pill {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 16px;
+    align-items: center;
+    gap: 14px;
+    min-height: 76px;
+    padding: 16px 18px;
+    border-radius: 999px;
+    text-decoration: none;
+    box-shadow: 0 12px 28px -20px rgba(12, 33, 61, 0.45);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.sv-dual-pill:hover,
+.sv-dual-pill:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 34px -18px rgba(12, 33, 61, 0.5);
+    outline: none;
+}
+
+.sv-dual-pill--business {
+    background: linear-gradient(105deg, #183b65 0%, #0c213d 100%);
+    color: #fff;
+}
+
+.sv-dual-pill--career {
+    background: linear-gradient(105deg, #f9a53a 0%, #f7931a 100%);
+    color: #fff;
+}
+
+.sv-dual-pill:hover {
+    filter: brightness(1.04);
+}
+
+.sv-dual-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+}
+
+.sv-dual-copy {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.sv-dual-copy strong {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.sv-dual-copy small {
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.sv-dual-arrow {
+    opacity: 0.85;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.sv-dual-pill:hover .sv-dual-arrow,
+.sv-dual-pill:focus-visible .sv-dual-arrow {
+    opacity: 1;
+    transform: translateX(3px);
 }
 
 .sv-empty {
@@ -210,12 +292,29 @@
 
 @media (max-width: 800px) {
     .sv-paths,
+    .sv-dual,
     .sv-search div {
         grid-template-columns: 1fr;
         display: grid;
     }
 
+    .sv-dual-pill {
+        border-radius: 18px;
+    }
+
     .sv-search button {
         width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sv-dual-pill,
+    .sv-dual-arrow {
+        transition: none;
+    }
+
+    .sv-dual-pill:hover,
+    .sv-dual-pill:focus-visible {
+        transform: none;
     }
 }

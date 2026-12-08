@@ -8,10 +8,9 @@ import {
     Steps,
     ChipList,
     CtaBand,
-    RelatedLinks
 } from '../components/page/PageKit';
 import { softwareSchema } from '../lib/schema';
-import { getProduct, products, PRODUCT_GETTING_STARTED } from '../data/products';
+import { getProduct, PRODUCT_GETTING_STARTED } from '../data/products';
 import { demoLink, contactLink } from '../data/links';
 import NotFound from './NotFound';
 
@@ -25,8 +24,6 @@ const ProductDetail = () => {
         { label: 'Products', to: '/products' },
         { label: product.name, to: product.to },
     ];
-    const others = products.filter((p) => p.slug !== product.slug);
-
     return (
         <div className="pg-page">
             <Seo title={product.seo.title} description={product.seo.description} path={product.to} crumbs={crumbs} schema={softwareSchema({ name: product.name, description: product.seo.description, path: product.to })} />
@@ -111,10 +108,6 @@ const ProductDetail = () => {
                 cta={{ label: 'Request a Product Demo', to: demoLink(product.name) }}
             >
                 <Steps steps={PRODUCT_GETTING_STARTED} label="Getting started" />
-                <RelatedLinks
-                    title="Other products"
-                    links={[...others.map((p) => ({ label: p.name, to: p.to })), { label: 'All products', to: '/products' }]}
-                />
             </Section>
 
             <CtaBand

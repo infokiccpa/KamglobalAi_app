@@ -17,7 +17,7 @@ import {
     BookmarkCheck,
     Sparkles,
 } from 'lucide-react';
-import { CtaLink } from '../page/PageKit';
+import { AccentTitle, CtaLink } from '../page/PageKit';
 import { formatDeadline } from '../../lib/deadline';
 import {
     hrServices,
@@ -67,10 +67,10 @@ const trackSpot = (event) => {
 
 const whatsappHref = (text) => (HR_WHATSAPP ? `https://wa.me/${HR_WHATSAPP}?text=${encodeURIComponent(text)}` : '');
 
-export const HrHead = ({ eyebrow, title, intro, light = false, align = 'center', id }) => (
+export const HrHead = ({ eyebrow, title, accent, intro, light = false, align = 'center', id }) => (
     <motion.header className={`hr-head hr-head--${align}${light ? ' hr-head--light' : ''}`} {...fadeUp()}>
         {eyebrow && <span className="hr-eyebrow">{eyebrow}</span>}
-        <h2 id={id}>{title}</h2>
+        <AccentTitle as="h2" id={id} title={title} accent={accent} />
         {intro && <p>{intro}</p>}
     </motion.header>
 );

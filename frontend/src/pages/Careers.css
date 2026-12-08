@@ -50,30 +50,46 @@
 
 /* Hero */
 .car-hero {
+    position: relative;
+    isolation: isolate;
     padding: 132px 0 0;
-    background: #fff;
+    background: url('/images/careers/careers-hero-bg.jpg') center / cover no-repeat;
     border-bottom: 1px solid var(--car-border);
 }
 
 .car-hero-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
-    gap: 48px;
-    align-items: end;
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+    gap: 28px;
+    align-items: start;
     padding-bottom: 28px;
 }
 
 .car-hero-copy {
     max-width: 680px;
+    padding: 28px 30px;
+    background: #fff;
+    border: 1px solid var(--car-border);
+    border-radius: 20px;
+    box-shadow: 0 18px 40px -28px rgba(12, 33, 61, 0.35);
 }
 
 .car-hero h1 {
-    font-family: var(--font-heading);
+    font-family: var(--font-display), var(--font-heading);
     font-size: clamp(2rem, 4vw, 2.75rem);
     font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1.15;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
     margin-bottom: 14px;
+    text-transform: uppercase;
+}
+
+.car-title-accent,
+.car-hero h1 .rv-accent,
+.car-section-header h2 .rv-accent,
+.car-culture-content h2 .rv-accent,
+.car-cta-card h2 .rv-accent {
+    color: var(--car-orange);
 }
 
 .car-hero p {
@@ -90,33 +106,38 @@
 }
 
 .car-hero-panel {
-    padding: 28px 26px;
-    background: #f6f8fb;
+    max-width: 280px;
+    width: 100%;
+    height: fit-content;
+    align-self: start;
+    padding: 16px 16px 14px;
+    background: #fff;
     border: 1px solid var(--car-border);
-    border-radius: 20px;
+    border-radius: 16px;
+    box-shadow: 0 14px 32px -24px rgba(12, 33, 61, 0.35);
 }
 
 .car-hero-count {
     display: flex;
     align-items: baseline;
-    gap: 12px;
-    margin: 0 0 18px;
-    padding-bottom: 18px;
+    gap: 10px;
+    margin: 0 0 12px;
+    padding-bottom: 12px;
     border-bottom: 1px solid var(--car-border);
 }
 
 .car-hero-count strong {
     font-family: var(--font-display);
-    font-size: 3.4rem;
+    font-size: 2.4rem;
     font-weight: 400;
     line-height: 0.85;
     color: var(--car-navy);
 }
 
 .car-hero-count span {
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--car-muted);
 }
@@ -126,15 +147,16 @@
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 12px;
+    gap: 8px;
 }
 
 .car-hero-panel li {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
-    font-size: 14.5px;
-    line-height: 1.5;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 1.4;
+    font-weight: 400;
 }
 
 .car-hero-panel svg {
@@ -147,8 +169,12 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px 22px;
-    padding: 14px 0;
-    border-top: 1px solid var(--car-border);
+    margin: 0 0 18px;
+    padding: 14px 18px;
+    border: 1px solid var(--car-border);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 12px 28px -24px rgba(12, 33, 61, 0.3);
 }
 
 .car-jump-link {
@@ -387,6 +413,143 @@
 #benefits,
 #culture,
 #talent { scroll-margin-top: 120px; }
+/* Service team cards — same spirit as services page cards */
+.car-teams {
+    padding: 52px 0;
+    background: #f6f8fb;
+    border-bottom: 1px solid var(--car-border);
+}
+
+.car-teams-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.car-teams-grid > li {
+    min-width: 0;
+}
+
+.car-team-card {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    padding: 14px 14px 12px;
+    border: 1px solid rgba(12, 33, 61, 0.08);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%);
+    box-shadow: 0 8px 20px -18px rgba(12, 33, 61, 0.35);
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.car-team-card:hover {
+    border-color: rgba(247, 148, 29, 0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -16px rgba(12, 33, 61, 0.38);
+}
+
+.car-team-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.car-team-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(247, 148, 29, 0.14);
+    color: #c56a12;
+}
+
+.car-team-card h3 {
+    margin: 0;
+    color: var(--car-navy);
+    font-family: var(--font-display), sans-serif;
+    font-size: clamp(1.15rem, 1.6vw, 1.35rem);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.car-team-card > p {
+    margin: 0;
+    color: var(--car-muted);
+    font-size: 12.5px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+
+.car-team-count {
+    display: inline-flex;
+    width: fit-content;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(12, 33, 61, 0.05);
+    color: var(--car-navy);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+}
+
+.car-team-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 2px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(12, 33, 61, 0.06);
+}
+
+.car-team-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--car-navy);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.car-team-btn:hover {
+    background: #c56a12;
+    transform: translateY(-1px);
+}
+
+.car-team-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--car-navy);
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.car-team-link:hover {
+    color: var(--car-orange);
+}
+
 .car-jobs {
     padding: 56px 0;
     background: #fff;
@@ -787,8 +950,18 @@
     }
 }
 
+@media (max-width: 1024px) {
+    .car-teams-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 768px) {
     .car-benefits-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .car-teams-grid {
         grid-template-columns: 1fr;
     }
 
@@ -799,6 +972,16 @@
 
     .car-btn-outline {
         width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .car-team-card {
+        transition: none;
+    }
+
+    .car-team-card:hover {
+        transform: none;
     }
 }
 

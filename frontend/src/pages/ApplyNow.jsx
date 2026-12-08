@@ -167,6 +167,34 @@ const ApplyNow = () => {
         if (jobTitle) setFormData((prev) => ({ ...prev, position: jobTitle }));
     }, [jobTitle]);
 
+    useEffect(() => {
+        const positionParam = params.get('position');
+        let prefill = null;
+        try {
+            const raw = sessionStorage.getItem('kga-apply-prefill');
+            if (raw) {
+                prefill = JSON.parse(raw);
+                sessionStorage.removeItem('kga-apply-prefill');
+            }
+        } catch {
+            prefill = null;
+        }
+        if (!prefill && !positionParam) return;
+        setFormData((prev) => ({
+            ...prev,
+            firstName: prefill?.firstName || prev.firstName,
+            lastName: prefill?.lastName || prev.lastName,
+            email: prefill?.email || prev.email,
+            phone: prefill?.phone || prev.phone,
+            experience: prefill?.experience || prev.experience,
+            city: prefill?.city || prev.city,
+            position: prefill?.position || positionParam || prev.position,
+            message: prefill?.source
+                ? `Application interest from ${prefill.source}`
+                : prev.message,
+        }));
+    }, [params]);
+
     const steps = [
         { id: 1, title: 'Personal', icon: User },
         { id: 2, title: 'Education', icon: GraduationCap },

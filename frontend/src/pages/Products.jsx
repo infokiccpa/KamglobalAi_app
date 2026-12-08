@@ -68,7 +68,7 @@ const SectionHead = ({ eyebrow, title, accent, children, center = true }) => (
         <Reveal y={12}>
             <Eyebrow center={center}>{eyebrow}</Eyebrow>
         </Reveal>
-        <SplitText text={title} accent={accent} />
+        <SplitText text={title} accent={accent} breakBeforeAccent />
         {children && (
             <Reveal delay={0.15} y={14}>
                 <p>{children}</p>
@@ -1014,9 +1014,7 @@ const Products = () => {
                     <div className="container pr-demo-grid">
                         <Reveal className="pr-demo-copy" y={20}>
                             <Eyebrow>Get Started</Eyebrow>
-                            <h2>
-                                Request a <span>product demo</span>
-                            </h2>
+                            <SplitText text="Request a" accent="product demo" />
                             <p>
                                 Interested in LearnX, EduAiTutors partnerships, or AI-Powered LMS for your school? Share your
                                 details and our team will respond.

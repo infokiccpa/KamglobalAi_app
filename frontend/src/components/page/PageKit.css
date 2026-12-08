@@ -117,6 +117,44 @@
     isolation: isolate;
 }
 
+.pg-hero--photo {
+    background: #eef2f7;
+}
+
+.pg-hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.pg-hero-bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center right;
+    display: block;
+}
+
+.pg-hero-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        100deg,
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(255, 255, 255, 0.78) 34%,
+        rgba(255, 255, 255, 0.35) 62%,
+        rgba(255, 255, 255, 0.12) 100%
+    );
+}
+
+.pg-hero--photo > .container {
+    position: relative;
+    z-index: 1;
+}
+
 .pg-hero--compact {
     padding-bottom: 64px;
 }
@@ -166,27 +204,28 @@
 .pg-hero-eyebrow {
     display: inline-flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     margin-bottom: 18px;
-    color: #c56a12;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.18em;
+    color: var(--kg-eyebrow-color);
+    font-size: var(--kg-eyebrow-size);
+    font-weight: var(--kg-eyebrow-weight);
+    letter-spacing: var(--kg-eyebrow-tracking);
     text-transform: uppercase;
 }
 
 .pg-hero-eyebrow::before {
     content: '';
-    width: 28px;
-    height: 2px;
-    background: #f7941d;
+    width: var(--kg-eyebrow-dash-w);
+    height: var(--kg-eyebrow-dash-h);
+    border-radius: 2px;
+    background: var(--kg-eyebrow-dash);
     flex-shrink: 0;
 }
 
 .pg-hero h1 {
     color: var(--pg-navy);
-    font-family: var(--font-display);
-    font-size: clamp(2.4rem, 4.6vw, 4rem);
+    font-family: 'Tanker', var(--font-display), sans-serif;
+    font-size: var(--kg-title);
     line-height: 0.92;
     letter-spacing: 0.01em;
     font-weight: 400;
@@ -195,13 +234,23 @@
     text-wrap: balance;
 }
 
+.pg-hero h1,
+.pg-hero h1 span,
+.pg-hero h1 .rv-word,
+.pg-hero h1 .rv-word-inner,
+.pg-hero h1 .rv-accent {
+    font-family: 'Tanker', var(--font-display), sans-serif !important;
+    font-weight: 400 !important;
+    font-synthesis: none;
+}
+
 .pg-hero-sub {
-    font-family: var(--font-heading);
-    font-size: clamp(1.2rem, 2vw, 1.55rem);
-    color: #c56a12;
-    font-weight: 520;
-    letter-spacing: -0.03em;
-    line-height: 1.25;
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    color: var(--pg-muted);
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.7;
     margin-bottom: 1rem;
     max-width: 640px;
 }
@@ -311,20 +360,21 @@
 .pg-eyebrow {
     display: inline-flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     margin-bottom: 18px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.18em;
+    font-size: var(--kg-eyebrow-size);
+    font-weight: var(--kg-eyebrow-weight);
+    letter-spacing: var(--kg-eyebrow-tracking);
     text-transform: uppercase;
-    color: #c56a12;
+    color: var(--kg-eyebrow-color);
 }
 
 .pg-eyebrow::before {
     content: '';
-    width: 28px;
-    height: 2px;
-    background: #f7941d;
+    width: var(--kg-eyebrow-dash-w);
+    height: var(--kg-eyebrow-dash-h);
+    border-radius: 2px;
+    background: var(--kg-eyebrow-dash);
 }
 
 .pg-eyebrow--light {
@@ -341,6 +391,12 @@
     letter-spacing: 0.01em;
     text-transform: uppercase;
     text-wrap: balance;
+}
+
+.pg-section-head h2 .rv-accent,
+.pg-split-copy h2 .rv-accent,
+.pg-hero h1 .rv-accent {
+    color: #f7941d;
 }
 
 .pg-section-head p {
@@ -469,10 +525,13 @@
 }
 
 .pg-card-title {
-    font-size: 1.15rem;
-    line-height: 1.3;
+    font-family: var(--font-display), sans-serif;
+    font-size: clamp(1.1rem, 1.6vw, 1.35rem);
+    line-height: 1.05;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
     color: var(--pg-ink);
-    font-weight: 650;
+    font-weight: 400;
     margin-bottom: 0.55rem;
 }
 
@@ -815,14 +874,21 @@
     z-index: -1;
 }
 
-.pg-cta-copy h2 {
-    color: #fff;
+.pg-cta .pg-cta-copy h2,
+.pg-cta .pg-cta-copy h2 .rv-word-inner {
+    color: #ffffff;
     font-family: var(--font-display);
     font-size: clamp(2rem, 3.4vw, 3rem);
     line-height: 0.92;
     font-weight: 400;
     letter-spacing: 0.01em;
     text-transform: uppercase;
+    -webkit-text-fill-color: #ffffff;
+}
+
+.pg-cta .pg-cta-copy h2 .rv-accent {
+    color: #f7941d;
+    -webkit-text-fill-color: #f7941d;
 }
 
 .pg-cta-copy p {

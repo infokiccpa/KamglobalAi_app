@@ -5,8 +5,6 @@ import {
   X,
   ChevronDown,
   GraduationCap,
-  BookOpen,
-  Brain,
   ArrowRight,
   ArrowUpRight,
   Rocket,
@@ -89,9 +87,9 @@ const navLinks = [
       cta: { label: 'Book a demo', to: demoLink('LearnX') },
     },
     items: [
-      { name: 'LearnX', desc: 'School ERP + LMS + AI Studio', path: '/products/learnx', logo: '/images/products/learnx-logo.png', icon: GraduationCap, badge: 'Live', theme: 'learnx', site: 'https://learnx.school', domain: 'learnx.school' },
-      { name: 'EduAiTutors', desc: 'NEET & JEE coaching', path: '/products/eduaitutors', logo: '/images/products/eduaitutors-logo.png?v=1', icon: BookOpen, theme: 'edu', site: 'https://eduaitutors.com', domain: 'eduaitutors.com' },
-      { name: 'AI-Powered LMS', desc: 'Pre-KG to Grade 12', path: '/products/ai-powered-lms', icon: Brain, badge: 'Live', theme: 'lms', site: 'https://kam.eduaitutors.online', domain: 'kam.eduaitutors.online' },
+      { name: 'LearnX', desc: 'School ERP + LMS + AI Studio', path: '/products/learnx', badge: 'Live', theme: 'learnx', site: 'https://learnx.school', domain: 'learnx.school' },
+      { name: 'EduAiTutors', desc: 'NEET & JEE coaching', path: '/products/eduaitutors', badge: 'Live', theme: 'edu', site: 'https://eduaitutors.com', domain: 'eduaitutors.com' },
+      { name: 'AI-Powered LMS', desc: 'Pre-KG to Grade 12', path: '/products/ai-powered-lms', badge: 'Live', theme: 'lms', site: 'https://kam.eduaitutors.online', domain: 'kam.eduaitutors.online' },
     ],
   },
   {
@@ -118,17 +116,47 @@ const navLinks = [
     intro: {
       eyebrow: 'About Us',
       title: 'How we work with you',
-      text: 'Client engagements and partnerships, explained clearly.',
+      text: 'Pick the path that matches your relationship with KAM Global AI.',
+      cta: { label: 'Company overview', to: '/about' },
+    },
+    feature: {
+      eyebrow: 'Company',
+      title: 'One group. Clear accountability.',
+      text: 'Kuwait HQ, India delivery, and Philippines operations — one partner across technology, media, outsourcing and HR.',
       cta: { label: 'About the company', to: '/about' },
     },
+    quickLinks: [
+      { label: 'Leadership & teams', to: '/about#leadership' },
+      { label: 'Careers', to: '/careers' },
+      { label: 'Contact', to: '/contact' },
+    ],
     items: [
-      { name: 'For Clients', desc: 'How a client engagement is scoped and delivered', path: '/about#for-clients', icon: Building2 },
-      { name: 'For Partners', desc: 'How a partnership is reviewed and agreed', path: '/about#for-partners', icon: Handshake },
+      {
+        name: 'For Clients',
+        desc: 'How a client engagement is scoped and delivered',
+        path: '/about#for-clients',
+        icon: Building2,
+        points: ['Discovery & scope', 'Delivery reviews', 'Named owners'],
+      },
+      {
+        name: 'For Partners',
+        desc: 'How a partnership is reviewed and agreed',
+        path: '/about#for-partners',
+        icon: Handshake,
+        points: ['Channel fit', 'Delivery rules', 'Shared pipeline'],
+      },
     ],
   },
   { name: 'Resources', path: '/resources', mobileOnly: true },
   { name: 'Careers', path: '/careers', mobileOnly: true },
 ];
+
+const brandMark = (name) => {
+  const clean = String(name || '').replace(/[^A-Za-z0-9]/g, ' ').trim();
+  const parts = clean.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  return clean.slice(0, 2).toUpperCase() || 'AI';
+};
 
 const DropLinks = ({ items, onNavigate }) => (
   <ul className="sh-drop-list">
@@ -137,7 +165,9 @@ const DropLinks = ({ items, onNavigate }) => (
       return (
         <li key={item.name}>
           <Link to={item.path} className="sh-drop-link" onClick={onNavigate}>
-            <span className="sh-drop-icon" aria-hidden="true"><Icon size={16} strokeWidth={1.75} /></span>
+            <span className="sh-drop-icon" aria-hidden="true">
+              {Icon ? <Icon size={16} strokeWidth={1.75} /> : brandMark(item.name)}
+            </span>
             <span>
               <strong>
                 {item.name}
@@ -316,7 +346,7 @@ const Header = () => {
                       {hasMenu && (
                         <div
                           id={menuId}
-                          className="sh-mega"
+                          className={`sh-mega sh-mega--panel${link.servicesMenu ? ' is-services' : ''}${link.products ? ' is-products' : ''}${!link.servicesMenu && !link.products ? ' is-simple' : ''}`}
                           role="region"
                           aria-label={`${link.name} menu`}
                           inert={open ? undefined : ''}
@@ -438,8 +468,10 @@ const Header = () => {
                             <Link key={item.name} to={item.path} className="sh-drawer-item" onClick={closeAll}>
                               {item.logo ? (
                                 <img className="sh-drawer-logo" src={item.logo} alt="" />
-                              ) : (
+                              ) : Icon ? (
                                 <Icon size={16} aria-hidden="true" />
+                              ) : (
+                                <span className="sh-drawer-mark" aria-hidden="true">{brandMark(item.name)}</span>
                               )}
                               <span>
                                 <strong>

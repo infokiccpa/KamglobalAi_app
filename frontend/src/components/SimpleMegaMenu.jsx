@@ -1,67 +1,49 @@
-import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import MegaStagePanel from './mega-menu/MegaStagePanel';
 
 const SimpleMegaMenu = ({ link, onNavigate }) => {
-    const { intro, feature, items, more } = link;
-    const duo = items.length <= 2;
+    const { intro, feature, items, more, quickLinks } = link;
+
+    const stageItems = [
+        ...items.map((item) => ({
+            id: item.path || item.name,
+            title: item.name,
+            desc: item.desc || feature?.text || '',
+            path: item.path,
+            icon: item.icon,
+            badge: item.badge,
+            tags: item.points?.length
+                ? item.points
+                : (quickLinks || []).slice(0, 3).map((q) => q.label),
+            cta: { label: 'Open', to: item.path },
+            secondary: feature?.cta
+                ? { label: feature.cta.label, to: feature.cta.to }
+                : undefined,
+            onNavigate,
+        })),
+        ...(more
+            ? [
+                  {
+                      id: `more-${more.to}`,
+                      title: more.label,
+                      desc: `${more.total} total options across this menu.`,
+                      path: more.to,
+                      tags: more.names?.slice(0, 3) || [],
+                      cta: { label: more.label, to: more.to },
+                      secondary: feature?.cta
+                          ? { label: feature.cta.label, to: feature.cta.to }
+                          : undefined,
+                      onNavigate,
+                  },
+              ]
+            : []),
+    ];
 
     return (
-        <div className={`sh-container sh-simple-drop${duo ? ' sh-simple-drop--duo' : ''}`}>
-            <div className="sh-simple-toolbar">
-                <div className="sh-simple-toolbar-copy">
-                    {intro.eyebrow && <span className="sh-mega-eyebrow">{intro.eyebrow}</span>}
-                    <h3>{intro.title}</h3>
-                </div>
-                <div className="sh-simple-toolbar-actions">
-                    <Link to={intro.cta.to} className="sh-simple-link" onClick={onNavigate}>
-                        {intro.cta.label}
-                        <ArrowRight size={14} aria-hidden="true" />
-                    </Link>
-                    {feature?.cta && (
-                        <Link to={feature.cta.to} className="sh-simple-cta" onClick={onNavigate}>
-                            {feature.cta.label}
-                            <ArrowRight size={14} aria-hidden="true" />
-                        </Link>
-                    )}
-                </div>
-            </div>
-
-            <ul className={`sh-simple-grid${duo ? ' is-duo' : ''}`}>
-                {items.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                        <li key={item.path || item.name}>
-                            <Link to={item.path} className="sh-simple-card" onClick={onNavigate}>
-                                {Icon && (
-                                    <span className="sh-simple-icon" aria-hidden="true">
-                                        <Icon size={18} strokeWidth={1.75} />
-                                    </span>
-                                )}
-                                <span className="sh-simple-text">
-                                    <strong>
-                                        {item.name}
-                                        {item.badge && <span className="sh-badge">{item.badge}</span>}
-                                    </strong>
-                                    {item.desc && <small>{item.desc}</small>}
-                                </span>
-                                <ArrowUpRight size={15} className="sh-simple-arrow" aria-hidden="true" />
-                            </Link>
-                        </li>
-                    );
-                })}
-                {more && (
-                    <li>
-                        <Link to={more.to} className="sh-simple-card sh-simple-card--more" onClick={onNavigate}>
-                            <span className="sh-simple-text">
-                                <strong>{more.label}</strong>
-                                <small>{more.total} industries total</small>
-                            </span>
-                            <ArrowRight size={15} className="sh-simple-arrow" aria-hidden="true" />
-                        </Link>
-                    </li>
-                )}
-            </ul>
-        </div>
+        <MegaStagePanel
+            className="sh-panel--simple"
+            items={stageItems}
+            foot={{ label: intro.cta.label, to: intro.cta.to, onNavigate }}
+        />
     );
 };
 

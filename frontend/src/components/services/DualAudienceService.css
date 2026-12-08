@@ -1,0 +1,580 @@
+.das {
+    --das-navy: #0c213d;
+    --das-orange: #f7931a;
+    --das-muted: #5b6b82;
+    --das-line: #e2e8f0;
+    padding: 28px 0 56px;
+    background:
+        radial-gradient(ellipse 40% 30% at 100% 0%, rgba(247, 147, 26, 0.08), transparent 60%),
+        #f6f8fb;
+}
+
+.das-shell {
+    display: grid;
+    gap: 18px;
+}
+
+.das-hero {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    padding: 18px 20px;
+    border: 1px solid var(--das-line);
+    border-radius: 16px;
+    background: #fff;
+}
+
+.das-hero-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: rgba(247, 147, 26, 0.14);
+    color: #c56a12;
+}
+
+.das-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 4px;
+    color: #c56a12;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.das-kicker::before {
+    content: '';
+    width: 22px;
+    height: 2px;
+    border-radius: 2px;
+    background: #f7941d;
+}
+
+.das-hero h1 {
+    margin: 0;
+    color: var(--das-navy);
+    font-family: var(--font-display), sans-serif;
+    font-size: clamp(1.55rem, 2.6vw, 2.1rem);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 0.98;
+    text-transform: uppercase;
+}
+
+.das-hero h1 .rv-accent {
+    color: #f7941d;
+}
+
+.das-sub {
+    margin: 8px 0 0;
+    max-width: 62ch;
+    color: var(--das-muted);
+    font-size: 14.5px;
+    line-height: 1.55;
+}
+
+.das-lanes {
+    display: inline-grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 6px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid var(--das-line);
+}
+
+.das-lane {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--das-navy);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.das-lane.is-active {
+    background: var(--das-navy);
+    color: #fff;
+}
+
+.das-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.das-main,
+.das-side {
+    min-width: 0;
+}
+
+.das-main {
+    display: grid;
+    gap: 14px;
+}
+
+.das-panel {
+    padding: 18px 18px 16px;
+    border: 1px solid var(--das-line);
+    border-radius: 16px;
+    background: #fff;
+}
+
+.das-panel h2 {
+    margin: 0 0 10px;
+    color: var(--das-navy);
+    font-size: 1.05rem;
+    font-weight: 750;
+}
+
+.das-panel > p {
+    margin: 0;
+    color: var(--das-muted);
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.das-caps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.das-cap {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-height: 64px;
+    padding: 12px;
+    border: 1px solid var(--das-line);
+    border-radius: 12px;
+    background: #f8fafc;
+    color: var(--das-navy);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.35;
+    cursor: default;
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.das-cap svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: #c56a12;
+}
+
+.das-cap-tip {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 8px;
+    margin: 0;
+    max-height: 0;
+    overflow: hidden;
+    color: var(--das-muted);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    opacity: 0;
+    transition: max-height 0.2s ease, opacity 0.2s ease;
+}
+
+.das-cap:hover,
+.das-cap:focus-visible {
+    border-color: rgba(247, 147, 26, 0.5);
+    background: #fffaf3;
+    transform: translateY(-1px);
+    outline: none;
+    padding-bottom: 34px;
+}
+
+.das-cap:hover .das-cap-tip,
+.das-cap:focus-visible .das-cap-tip {
+    max-height: 40px;
+    opacity: 1;
+}
+
+.das-hint {
+    margin: 10px 0 0 !important;
+    font-size: 12.5px !important;
+}
+
+.das-benefits {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.das-benefits li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--das-navy);
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.das-benefits svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: #c56a12;
+}
+
+.das-siblings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.das-sib {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--das-line);
+    border-radius: 999px;
+    background: #f8fafc;
+    color: var(--das-navy);
+    font-size: 12.5px;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.das-sib:hover {
+    border-color: rgba(247, 147, 26, 0.45);
+    color: #c56a12;
+}
+
+.das-sib.is-active {
+    background: var(--das-navy);
+    border-color: var(--das-navy);
+    color: #fff;
+}
+
+.das-side {
+    position: sticky;
+    top: 96px;
+}
+
+.das-form-card {
+    overflow: hidden;
+    border: 1px solid var(--das-line);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 18px 40px -28px rgba(12, 33, 61, 0.45);
+}
+
+.das-form-head {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    padding: 16px 16px 14px;
+    background: linear-gradient(120deg, #183b65, #0c213d);
+    color: #fff;
+}
+
+.das-form-card--talent .das-form-head {
+    background: linear-gradient(120deg, #f9a53a, #f7931a);
+}
+
+.das-form-head-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.das-form-head strong,
+.das-form-head small {
+    display: block;
+}
+
+.das-form-head strong {
+    font-size: 14.5px;
+    line-height: 1.25;
+}
+
+.das-form-head small {
+    margin-top: 3px;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.das-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 16px;
+}
+
+.das-form label,
+.das-form fieldset {
+    display: grid;
+    gap: 6px;
+    color: var(--das-navy);
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.das-form label span,
+.das-form legend span {
+    color: #c56a12;
+}
+
+.das-form input,
+.das-form select,
+.das-form textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--das-line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--das-navy);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.das-form textarea {
+    min-height: 96px;
+    padding: 10px 12px;
+    resize: vertical;
+}
+
+.das-form-full {
+    grid-column: 1 / -1;
+}
+
+.das-hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.das-radios {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.das-radios label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--das-line);
+    border-radius: 999px;
+    background: #f8fafc;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.das-radios label.is-on {
+    border-color: rgba(247, 147, 26, 0.55);
+    background: #fff7ec;
+    color: #c56a12;
+}
+
+.das-radios input {
+    width: auto;
+    min-height: 0;
+    accent-color: var(--das-orange);
+}
+
+.das-consent {
+    display: flex !important;
+    align-items: flex-start;
+    gap: 8px;
+    font-weight: 500 !important;
+}
+
+.das-consent input {
+    width: auto;
+    min-height: 0;
+    margin-top: 3px;
+}
+
+.das-consent a {
+    color: #c56a12;
+}
+
+.das-form-note {
+    margin: 0;
+    color: var(--das-muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.45;
+}
+
+.das-status {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.das-status--success {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.das-status--error {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.das-status--loading {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.das-submit {
+    grid-column: 1 / -1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(105deg, #f9a53a, #f7931a);
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.das-submit:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.das-submit--talent {
+    background: linear-gradient(105deg, #183b65, #0c213d);
+}
+
+.das-secondary-link {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: var(--das-navy);
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.das-secondary-link:hover {
+    color: #c56a12;
+}
+
+.das-form-meta {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0 16px 16px;
+    list-style: none;
+    border-top: 1px solid var(--das-line);
+    padding-top: 12px;
+}
+
+.das-form-meta li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--das-muted);
+    font-size: 12.5px;
+    font-weight: 550;
+}
+
+.das-form-meta svg {
+    color: #c56a12;
+}
+
+.das-spin {
+    animation: das-spin 0.8s linear infinite;
+}
+
+@keyframes das-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (max-width: 980px) {
+    .das-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .das-side {
+        position: static;
+    }
+
+    .das-lanes {
+        width: 100%;
+    }
+}
+
+@media (max-width: 640px) {
+    .das-caps,
+    .das-form {
+        grid-template-columns: 1fr;
+    }
+
+    .das-hero {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (hover: none) {
+    .das-cap-tip {
+        position: static;
+        max-height: none;
+        margin-top: 4px;
+        opacity: 0.85;
+    }
+
+    .das-cap:hover,
+    .das-cap:focus-visible {
+        padding-bottom: 12px;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .das-cap,
+    .das-cap-tip,
+    .das-spin {
+        transition: none;
+        animation: none;
+    }
+}

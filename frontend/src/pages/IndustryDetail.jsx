@@ -10,9 +10,8 @@ import {
     ChipList,
     CtaBand,
     Notice,
-    RelatedLinks,
 } from '../components/page/PageKit';
-import { getIndustry, industries, INDUSTRY_APPROACH } from '../data/industries';
+import { getIndustry, INDUSTRY_APPROACH } from '../data/industries';
 import { findService } from '../data/serviceLinks';
 import { contactLink, discoveryLink } from '../data/links';
 import NotFound from './NotFound';
@@ -28,7 +27,6 @@ const IndustryDetail = () => {
         { label: 'Industries', to: '/industries' },
         { label: industry.name, to: `/industries/${industry.slug}` },
     ];
-    const others = industries.filter((i) => i.slug !== industry.slug);
     const cards = industry.cards.map((c) => ({
         ...c,
         to: c.to === '/contact' ? contactLink(subject) : c.to,
@@ -92,10 +90,6 @@ const IndustryDetail = () => {
                 cta={{ label: 'Book a Discovery Call', to: discoveryLink(subject) }}
             >
                 <Steps steps={INDUSTRY_APPROACH} label="Our approach" />
-                <RelatedLinks
-                    title="Other industries"
-                    links={others.slice(0, 5).map((i) => ({ label: i.name, to: `/industries/${i.slug}` }))}
-                />
             </Section>
 
             <CtaBand

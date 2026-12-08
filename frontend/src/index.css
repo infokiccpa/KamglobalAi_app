@@ -12,8 +12,22 @@
 :root {
     --font-body: 'Inter', system-ui, -apple-system, sans-serif;
     --font-heading: 'Outfit', var(--font-body);
-    --font-enterprise-heading: 'Barlow Condensed', 'Inter', system-ui, sans-serif;
+    --font-enterprise-heading: 'Tanker', var(--font-display), sans-serif;
     --font-display: 'Tanker', 'Outfit', var(--font-heading), sans-serif;
+    /* Pin-to-pin About “For Partners” / “How a partnership Starts” */
+    --kg-title: clamp(2.1rem, 3.8vw, 3.3rem);
+    --kg-title-weight: 400;
+    --kg-title-tracking: 0.01em;
+    --kg-title-leading: 0.92;
+    --kg-title-color: #0c213d;
+    --kg-title-accent: #f7941d;
+    --kg-eyebrow-size: 12px;
+    --kg-eyebrow-weight: 700;
+    --kg-eyebrow-tracking: 0.16em;
+    --kg-eyebrow-color: #c56a12;
+    --kg-eyebrow-dash: #f7941d;
+    --kg-eyebrow-dash-w: 26px;
+    --kg-eyebrow-dash-h: 2px;
     --brand-navy: #102747;
     --brand-navy-secondary: #183b65;
     --brand-orange: #f7931a;

@@ -19,11 +19,11 @@ const toWords = (text, accent) => [
 ];
 
 /** Heading whose words slide up from a mask when scrolled into view. */
-export const SplitText = ({ as: Tag = 'h2', text, accent, className, delay = 0, breakBeforeAccent = false }) => {
+export const SplitText = ({ as: Tag = 'h2', text, accent, className, delay = 0, breakBeforeAccent = true, id }) => {
     const words = toWords(text, accent);
 
     return (
-        <Tag className={className}>
+        <Tag id={id} className={className}>
             <motion.span
                 className="rv-words"
                 variants={wordsVariants}

@@ -1,50 +1,32 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown } from 'lucide-react';
-import { featuredServices } from '../../data/serviceCatalog';
-import ServiceItem from './ServiceItem';
+import { ArrowRight } from 'lucide-react';
 
-const MobileServicesMenu = ({ divisions, onNavigate }) => {
-    const [openId, setOpenId] = useState(null);
-
-    return (
-        <div className="sh-svc-mobile">
+const MobileServicesMenu = ({ divisions, onNavigate }) => (
+    <div className="sh-svc-mobile">
+        <ul className="sh-svc-mobile-list">
             {divisions.map((division) => {
                 const Icon = division.icon;
-                const open = openId === division.id;
-
                 return (
-                    <div key={division.id} className={`sh-svc-acc${open ? ' is-open' : ''}`}>
-                        <button
-                            type="button"
-                            className="sh-svc-acc-btn"
-                            aria-expanded={open}
-                            aria-controls={`svc-acc-${division.id}`}
-                            onClick={() => setOpenId(open ? null : division.id)}
+                    <li key={division.id}>
+                        <Link
+                            to={division.viewAllRoute}
+                            className="sh-svc-mobile-link"
+                            onClick={onNavigate}
                         >
-                            <Icon size={16} aria-hidden="true" />
-                            <span>{division.title}</span>
-                            <ChevronDown size={16} className="sh-caret" aria-hidden="true" />
-                        </button>
-                        <div id={`svc-acc-${division.id}`} className="sh-svc-acc-panel">
-                            <div className="sh-svc-acc-inner">
-                                <ul className="sh-svc-list">
-                                    {featuredServices(division).map((service) => (
-                                        <li key={service.id}>
-                                            <ServiceItem service={service} onNavigate={onNavigate} />
-                                        </li>
-                                    ))}
-                                </ul>
-                                <Link to={division.viewAllRoute} className="sh-svc-all" onClick={onNavigate}>
-                                    {division.viewAllLabel}
-                                </Link>
-                            </div>
-                        </div>
-                    </div>
+                            <span className="sh-svc-mobile-icon" aria-hidden="true">
+                                <Icon size={16} strokeWidth={1.9} />
+                            </span>
+                            <span className="sh-svc-mobile-text">
+                                <strong>{division.title}</strong>
+                                <small>{division.viewAllLabel}</small>
+                            </span>
+                            <ArrowRight size={15} aria-hidden="true" />
+                        </Link>
+                    </li>
                 );
             })}
-        </div>
-    );
-};
+        </ul>
+    </div>
+);
 
 export default MobileServicesMenu;

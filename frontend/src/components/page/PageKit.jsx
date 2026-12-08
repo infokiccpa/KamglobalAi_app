@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';  
 import { ArrowRight, ArrowUpRight, CheckCircle2, ChevronRight, Info, FileCheck2, Plus } from 'lucide-react';
+import { SplitText } from '../motion/Reveal';
 import './PageKit.css';
 
 const SITE_URL = 'https://kamglobalai.com';
@@ -15,6 +16,41 @@ const reveal = {
 };
 
 const isExternal = (to = '') => /^(https?:|mailto:|tel:)/.test(to);
+
+/** Navy title + orange trailing accent — same pattern as About “How a partnership Starts”. */
+export const resolveAccentTitle = (title, accent) => {
+    const full = String(title || '').trim();
+    if (!full) return { text: '', accent: undefined };
+    if (accent) return { text: full, accent: String(accent).trim() };
+    const words = full.split(/\s+/);
+    if (words.length < 2) return { text: full, accent: undefined };
+    return { text: words.slice(0, -1).join(' '), accent: words[words.length - 1] };
+};
+
+export const AccentTitle = ({
+    as = 'h2',
+    title,
+    accent,
+    id,
+    className = '',
+    breakBeforeAccent = true,
+}) => {
+    const parts = resolveAccentTitle(title, accent);
+    if (!parts.accent) {
+        const Tag = as;
+        return <Tag id={id} className={className || undefined}>{title}</Tag>;
+    }
+    return (
+        <SplitText
+            as={as}
+            id={id}
+            text={parts.text}
+            accent={parts.accent}
+            className={className || undefined}
+            breakBeforeAccent={breakBeforeAccent}
+        />
+    );
+};
 
 export const CtaLink = ({ to, children, variant = 'primary', className = '', arrow = true, ...rest }) => {
     const cls = `pg-btn pg-btn--${variant}${className ? ` ${className}` : ''}`;
@@ -80,19 +116,28 @@ export const Breadcrumbs = ({ crumbs }) => (
 export const PageHero = ({
     eyebrow,
     title,
+    accent,
     sub,
     body,
     primary,
     secondary,
     image,
     imageAlt = '',
+    bgImage,
     visual,
     crumbs,
     chips,
     note,
     compact = false,
 }) => (
-    <section className={`pg-hero${compact ? ' pg-hero--compact' : ''}${!image && !visual ? ' pg-hero--solo' : ''}`}>
+    <section
+        className={`pg-hero${compact ? ' pg-hero--compact' : ''}${!image && !visual ? ' pg-hero--solo' : ''}${bgImage ? ' pg-hero--photo' : ''}`}
+    >
+        {bgImage && (
+            <div className="pg-hero-bg" aria-hidden="true">
+                <img src={bgImage} alt="" loading="eager" decoding="async" />
+            </div>
+        )}
         <div className="container">
             {crumbs && <Breadcrumbs crumbs={crumbs} />}
             <div className="pg-hero-layout">
@@ -103,7 +148,7 @@ export const PageHero = ({
                     transition={{ duration: 0.55, ease: 'easeOut' }}
                 >
                     {eyebrow && <span className="pg-hero-eyebrow">{eyebrow}</span>}
-                    <h1>{title}</h1>
+                    <AccentTitle as="h1" title={title} accent={accent} breakBeforeAccent />
                     {sub && <p className="pg-hero-sub">{sub}</p>}
                     {body && <p className="pg-hero-body">{body}</p>}
                     {(primary || secondary) && (
@@ -143,6 +188,7 @@ export const Section = ({
     tone = 'cream',
     eyebrow,
     title,
+    accent,
     intro,
     align = 'center',
     cta,
@@ -150,6 +196,7 @@ export const Section = ({
     children,
     className = '',
     headingId,
+    breakBeforeAccent = true,
 }) => {
     const hId = headingId || (id ? `${id}-title` : undefined);
     return (
@@ -158,7 +205,15 @@ export const Section = ({
                 {(eyebrow || title || intro) && (
                     <motion.header className={`pg-section-head pg-section-head--${align}`} {...reveal}>
                         {eyebrow && <span className="pg-eyebrow">{eyebrow}</span>}
-                        {title && <h2 id={hId}>{title}</h2>}
+                        {title && (
+                            <AccentTitle
+                                as="h2"
+                                id={hId}
+                                title={title}
+                                accent={accent}
+                                breakBeforeAccent={breakBeforeAccent}
+                            />
+                        )}
                         {intro && <p>{intro}</p>}
                     </motion.header>
                 )}
@@ -243,13 +298,19 @@ export const Steps = ({ steps, label = 'Process steps' }) => (
     </ol>
 );
 
-export const Split = ({ id, tone = 'white', eyebrow, title, children, image, imageAlt = '', visual, reverse = false, cta, secondaryCta }) => (
+export const Split = ({ id, tone = 'white', eyebrow, title, accent, children, image, imageAlt = '', visual, reverse = false, cta, secondaryCta, breakBeforeAccent = true }) => (
     <section id={id} className={`pg-section pg-section--${tone}`} aria-labelledby={id ? `${id}-title` : undefined}>
         <div className="container">
             <div className={`pg-split${reverse ? ' pg-split--reverse' : ''}`}>
                 <motion.div className="pg-split-copy" {...reveal}>
                     {eyebrow && <span className="pg-eyebrow">{eyebrow}</span>}
-                    <h2 id={id ? `${id}-title` : undefined}>{title}</h2>
+                    <AccentTitle
+                        as="h2"
+                        id={id ? `${id}-title` : undefined}
+                        title={title}
+                        accent={accent}
+                        breakBeforeAccent={breakBeforeAccent}
+                    />
                     <div className="pg-split-text">{children}</div>
                     {(cta || secondaryCta) && (
                         <div className="pg-split-actions">
@@ -345,7 +406,7 @@ export const Notice = ({ children, title = 'Good to know' }) => (
     </aside>
 );
 
-export const CtaBand = ({ id, eyebrow, title, text, primary, secondary, tertiary, jobs = false }) => (
+export const CtaBand = ({ id, eyebrow, title, accent, text, primary, secondary, tertiary, jobs = false }) => (
     <section id={id} className="pg-cta-section" aria-labelledby={id ? `${id}-title` : 'pg-cta-title'}>
         <div className="container">
             <motion.div className="pg-cta" {...reveal}>
@@ -357,7 +418,12 @@ export const CtaBand = ({ id, eyebrow, title, text, primary, secondary, tertiary
                 </svg>
                 <div className="pg-cta-copy">
                     {eyebrow && <span className="pg-eyebrow pg-eyebrow--light">{eyebrow}</span>}
-                    <h2 id={id ? `${id}-title` : 'pg-cta-title'}>{title}</h2>
+                    <AccentTitle
+                        as="h2"
+                        id={id ? `${id}-title` : 'pg-cta-title'}
+                        title={title}
+                        accent={accent}
+                    />
                     {text && <p>{text}</p>}
                 </div>
                 <div className="pg-cta-actions">

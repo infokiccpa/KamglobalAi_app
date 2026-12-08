@@ -31,6 +31,7 @@ import {
     Sparkles,
 } from 'lucide-react';
 import { COMPANY, whatsappLink } from '../data/company';
+import { AccentTitle } from '../components/page/PageKit';
 import './LearnX.css';
 
 const pillars = [
@@ -205,7 +206,6 @@ const Eyebrow = ({ children, center, lines = true }) => (
     <div className={`lx-eyebrow${center ? ' lx-eyebrow-center' : ''}`}>
         {lines && <span className="lx-eyebrow-line" aria-hidden="true" />}
         <span>{children}</span>
-        {lines && <span className="lx-eyebrow-line" aria-hidden="true" />}
     </div>
 );
 
@@ -303,8 +303,12 @@ const LearnX = () => {
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.55 }}
                         >
-                            <Eyebrow lines={false}>LearnX.school · Connected School Platform</Eyebrow>
-                            <h1>One Connected Platform for Smarter Schools and Better Learning</h1>
+                            <Eyebrow>LearnX.school · Connected School Platform</Eyebrow>
+                            <AccentTitle
+                                as="h1"
+                                title="One Connected Platform for Smarter Schools and Better"
+                                accent="Learning"
+                            />
                             <p className="lx-hero-lead">
                                 Transform school administration, academic management and digital learning through a
                                 unified education management platform. LearnX.school brings together School ERP,
@@ -369,7 +373,7 @@ const LearnX = () => {
                     <div className="lx-what-grid">
                         <div>
                             <Eyebrow>Product Overview</Eyebrow>
-                            <h2>What is LearnX?</h2>
+                            <AccentTitle as="h2" title="What is" accent="LearnX?" />
                             <p>
                                 LearnX is an end-to-end, multi-tenant school management platform designed for modern
                                 Indian campuses. It brings your white-label school website, admin ERP, role-based
@@ -404,7 +408,7 @@ const LearnX = () => {
                 <div className="container">
                     <div className="lx-section-header">
                         <Eyebrow center>Problem → Solution</Eyebrow>
-                        <h2>From fragmented tools to one connected system</h2>
+                        <AccentTitle as="h2" title="From fragmented tools to one connected" accent="system" />
                     </div>
                     <div className="lx-ba-grid">
                         <div className="lx-ba-card lx-ba-before">
@@ -449,7 +453,7 @@ const LearnX = () => {
                 <div className="container">
                     <div className="lx-section-header">
                         <Eyebrow center>Product Pillars</Eyebrow>
-                        <h2>Five pillars that power every campus</h2>
+                        <AccentTitle as="h2" title="Five pillars that power every" accent="campus" />
                         <p>Everything your school needs — modular, connected, and ready for Indian boards.</p>
                     </div>
                     <div className="lx-pillars-grid">
@@ -480,7 +484,7 @@ const LearnX = () => {
                     <div className="lx-ai-grid">
                         <div>
                             <Eyebrow>Key Differentiator</Eyebrow>
-                            <h2>AI Academic Studio — built for classroom reality</h2>
+                            <AccentTitle as="h2" title="AI Academic Studio — built for classroom" accent="reality" />
                             <p className="lx-lead">
                                 Help teachers create board-aligned assessments and lessons faster — with full control
                                 to preview, edit, and regenerate every question.
@@ -522,7 +526,7 @@ const LearnX = () => {
                 <div className="container">
                     <div className="lx-section-header">
                         <Eyebrow center>Module Explorer</Eyebrow>
-                        <h2>Explore LearnX modules</h2>
+                        <AccentTitle as="h2" title="Explore LearnX" accent="modules" />
                         <p>Start with what you need today. Add more as your campus grows.</p>
                     </div>
                     <div className="lx-modules-grid">
@@ -546,7 +550,7 @@ const LearnX = () => {
                 <div className="container">
                     <div className="lx-section-header">
                         <Eyebrow center>Role-Based Experience</Eyebrow>
-                        <h2>Built for every role on campus</h2>
+                        <AccentTitle as="h2" title="Built for every role on" accent="campus" />
                         <p>One platform. The right permissions. Clear daily workflows.</p>
                     </div>
                     <div className="lx-role-tabs" role="tablist" aria-label="Campus roles">
@@ -581,7 +585,7 @@ const LearnX = () => {
                 <div className="container">
                     <div className="lx-section-header">
                         <Eyebrow center>How It Works</Eyebrow>
-                        <h2>Live in four practical steps</h2>
+                        <AccentTitle as="h2" title="Live in four practical" accent="steps" />
                     </div>
                     <div className="lx-steps-grid">
                         {steps.map((s) => (
@@ -601,7 +605,7 @@ const LearnX = () => {
                 <div className="container">
                     <div className="lx-section-header">
                         <Eyebrow center>Security &amp; Reliability</Eyebrow>
-                        <h2>Secure by design for multi-campus education groups</h2>
+                        <AccentTitle as="h2" title="Secure by design for multi-campus education" accent="groups" />
                     </div>
                     <div className="lx-security-grid">
                         {[
@@ -626,7 +630,7 @@ const LearnX = () => {
                 <div className="container">
                     <div className="lx-section-header">
                         <Eyebrow center>Why LearnX</Eyebrow>
-                        <h2>Why schools choose LearnX over patchwork tools</h2>
+                        <AccentTitle as="h2" title="Why schools choose LearnX over patchwork" accent="tools" />
                     </div>
                     <div className="lx-why-table-wrap">
                         <table className="lx-why-table">
@@ -667,7 +671,7 @@ const LearnX = () => {
                 <div className="container">
                     <div className="lx-section-header">
                         <Eyebrow center>Outcomes</Eyebrow>
-                        <h2>Outcomes schools care about</h2>
+                        <AccentTitle as="h2" title="Outcomes schools care" accent="about" />
                     </div>
                     <div className="lx-outcomes">
                         <div><strong>Fee recovery</strong><span>Clear dues + online payments</span></div>
@@ -682,7 +686,7 @@ const LearnX = () => {
                 <div className="container">
                     <div className="lx-section-header">
                         <Eyebrow center>FAQ</Eyebrow>
-                        <h2>Common questions</h2>
+                        <AccentTitle as="h2" title="Common" accent="questions" />
                     </div>
                     <div className="lx-faq-list">
                         {faqs.map((faq, i) => (
@@ -721,7 +725,7 @@ const LearnX = () => {
                     <div className="lx-demo-grid">
                         <div>
                             <Eyebrow lines={false}>Get Started</Eyebrow>
-                            <h2>Ready to run your school on one platform?</h2>
+                            <AccentTitle as="h2" title="Ready to run your school on one" accent="platform?" />
                             <p>
                                 Book a demo to see LearnX ERP, parent portals, and AI Academic Studio configured for
                                 your board and campus.

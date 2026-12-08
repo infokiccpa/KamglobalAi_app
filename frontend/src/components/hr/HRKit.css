@@ -67,6 +67,14 @@
     color: var(--hr-navy);
 }
 
+.hr-head h2 .rv-accent {
+    color: #f7941d;
+}
+
+.hr-head--light h2 .rv-accent {
+    color: #ffc37a;
+}
+
 .hr-head p {
     margin: 0;
     font-size: 1.0625rem;

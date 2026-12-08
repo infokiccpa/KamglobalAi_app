@@ -3,6 +3,8 @@ import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import './index.css'
 import './headingSheen.css'
+import './headingScale.css'
+import './eyebrowScale.css'
 
 import { HelmetProvider } from 'react-helmet-async';
 

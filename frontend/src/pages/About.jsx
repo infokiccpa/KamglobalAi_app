@@ -288,7 +288,7 @@ const commitments = [
 
 const marqueeWords = ['Kuwait · Strategy', 'India · Technology', 'Philippines · Operations', 'One accountable partner'];
 
-const SectionHead = ({ eyebrow, title, accent, children, center = false, light = false, breakAccent = false }) => (
+const SectionHead = ({ eyebrow, title, accent, children, center = false, light = false, breakAccent = true }) => (
     <div className={`ab-head${center ? ' ab-head--center' : ''}${light ? ' ab-head--light' : ''}`}>
         <Reveal y={12}>
             <span className="ab-eyebrow">{eyebrow}</span>
@@ -582,9 +582,12 @@ const About = () => {
                         transition={{ duration: 0.7 }}
                     >
                         <span className="ab-eyebrow">About KAM Global AI</span>
-                        <h1>
-                            One Partner for <span>Technology, Operations &amp; Workforce</span>
-                        </h1>
+                        <SplitText
+                            as="h1"
+                            text="One Partner for"
+                            accent="Technology, Operations & Workforce"
+                            className="ab-hero-title"
+                        />
                         <p className="ab-hero-lead">
                             Backed by KAM Group, Kuwait, we help businesses build technology, run daily operations and
                             hire the right people — with one team that starts from what you actually need.

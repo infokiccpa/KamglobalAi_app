@@ -18,6 +18,8 @@ import {
 import { Helmet } from 'react-helmet-async';
 import { useJobs } from '../lib/useJobs';
 import { formatDeadline } from '../lib/deadline';
+import { serviceCatalogue } from '../data/services/catalog';
+import { AccentTitle } from '../components/page/PageKit';
 import './Careers.css';
 
 const benefits = [
@@ -29,19 +31,10 @@ const benefits = [
     { icon: Award, title: 'KAM Group Legacy', desc: 'Join a team backed by KAM Group, Kuwait.' },
 ];
 
-// Sample roles are for local development only; production shows the empty state if the jobs API is unreachable.
-const fallbackJobs = import.meta.env.DEV
-    ? [
-        { title: 'AI Developer', team: 'Engineering', location: 'Bengaluru, India', id: '1', experience: '3+ Years', skills: ['Python', 'PyTorch', 'NLP'], serviceLine: 'it-technology' },
-        { title: 'Digital Marketing', team: 'Strategy', location: 'Bengaluru, India', id: '2', experience: '2+ Years', skills: ['SEO', 'SEM', 'Social Media'], serviceLine: 'ai-media-creative' },
-        { title: 'Full Stack Developer', team: 'Engineering', location: 'Bengaluru, India', experience: '5+ Years', id: '3', skills: ['React', 'Node.js', 'AWS'], serviceLine: 'it-technology' },
-        { title: 'Technical Support', team: 'Support', location: 'Bengaluru, India', id: '4', experience: '1+ Year', skills: ['Troubleshooting', 'CRM', 'Communication'], serviceLine: 'business-outsourcing' },
-    ]
-    : [];
-
 const toCareersJob = (job) => ({ ...job, team: job.department || job.category, skills: [] });
 
 const jumpLinks = [
+    { href: '#teams', label: 'Service Teams' },
     { href: '#jobs', label: 'Open Roles' },
     { href: '#what-to-expect', label: 'What to Expect' },
     { href: '#benefits', label: 'Benefits' },
@@ -49,13 +42,17 @@ const jumpLinks = [
     { href: '#talent', label: 'Apply' },
 ];
 
+const careerTeams = serviceCatalogue.map((division) => ({
+    id: division.id,
+    title: division.title,
+    desc: division.summary,
+    icon: division.icon,
+    to: `/services/${division.id}`,
+}));
+
 const serviceFilters = [
     { id: 'All', label: 'All services' },
-    { id: 'it-technology', label: 'IT & Technology' },
-    { id: 'ai-media-creative', label: 'AI Media & Creative' },
-    { id: 'business-outsourcing', label: 'Outsourcing Solutions' },
-    { id: 'hr-solutions', label: 'HR Solutions' },
-    { id: 'edtech', label: 'EdTech' },
+    ...careerTeams.map((team) => ({ id: team.id, label: team.title })),
 ];
 
 const serviceOf = (job) => {
@@ -94,10 +91,9 @@ const expectSteps = [
 ];
 
 const Eyebrow = ({ children, center, lines = true }) => (
-    <div className={`car-eyebrow${center ? ' car-eyebrow-center' : ''}`}>
+    <div className={`car-eyebrow${center ? ' car-eyebrow-center' : ''}${lines ? '' : ' car-eyebrow-nolines'}`}>
         {lines && <span className="car-eyebrow-line" aria-hidden="true" />}
         <span>{children}</span>
-        {lines && <span className="car-eyebrow-line" aria-hidden="true" />}
     </div>
 );
 
@@ -106,8 +102,12 @@ const Careers = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [activeService, setActiveService] = useState('All');
 
-    const { status, jobs: apiJobs } = useJobs('', fallbackJobs);
-    const jobs = useMemo(() => (status === 'ready' ? apiJobs.map(toCareersJob) : apiJobs), [status, apiJobs]);
+    // Real openings only — never inject sample/fake roles.
+    const { status, jobs: apiJobs } = useJobs('', []);
+    const jobs = useMemo(
+        () => (status === 'ready' || status === 'offline' ? apiJobs.map(toCareersJob) : apiJobs),
+        [status, apiJobs],
+    );
 
     const filteredJobs = useMemo(() => {
         return jobs.filter((job) => {
@@ -121,6 +121,16 @@ const Careers = () => {
     const handleApply = (job) => {
         if (job.applyTo) navigate(job.applyTo);
         else navigate('/apply-now', { state: { job } });
+    };
+
+    const openCountFor = (serviceId) => jobs.filter((job) => serviceOf(job) === serviceId).length;
+
+    const viewTeamRoles = (serviceId) => {
+        setActiveService(serviceId);
+        setSearchTerm('');
+        window.requestAnimationFrame(() => {
+            document.getElementById('jobs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
     };
 
     return (
@@ -141,8 +151,12 @@ const Careers = () => {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.6 }}
                     >
-                        <Eyebrow lines={false}>Careers</Eyebrow>
-                        <h1>Build Meaningful Work with KAM Global AI</h1>
+                        <Eyebrow>Careers</Eyebrow>
+                        <AccentTitle
+                            as="h1"
+                            title="Build Meaningful Work with"
+                            accent="KAM Global AI"
+                        />
                         <p>
                             Explore opportunities across technology, digital delivery, and business support. We are
                             interested in people who enjoy solving practical problems, collaborating across teams,
@@ -185,11 +199,65 @@ const Careers = () => {
                 </div>
             </section>
 
+            <section id="teams" className="car-teams" aria-labelledby="car-teams-title">
+                <div className="container">
+                    <div className="car-section-header car-section-header--left">
+                        <Eyebrow>Service Teams</Eyebrow>
+                        <AccentTitle
+                            as="h2"
+                            id="car-teams-title"
+                            title="Work across our"
+                            accent="services"
+                        />
+                        <p>
+                            Explore the same service lines you see on our services pages. Select a team to filter
+                            open roles, or open the service page to learn more.
+                        </p>
+                    </div>
+                    <ul className="car-teams-grid">
+                        {careerTeams.map((team) => {
+                            const Icon = team.icon;
+                            const count = openCountFor(team.id);
+                            return (
+                                <li key={team.id}>
+                                    <article className="car-team-card">
+                                        <div className="car-team-card-top">
+                                            <span className="car-team-icon" aria-hidden="true">
+                                                <Icon size={18} strokeWidth={1.75} />
+                                            </span>
+                                            <span className="car-team-count">
+                                                {count === 0
+                                                    ? 'No openings'
+                                                    : `${count} open ${count === 1 ? 'role' : 'roles'}`}
+                                            </span>
+                                        </div>
+                                        <h3>{team.title}</h3>
+                                        <p>{team.desc}</p>
+                                        <div className="car-team-actions">
+                                            <button
+                                                type="button"
+                                                className="car-team-btn"
+                                                onClick={() => viewTeamRoles(team.id)}
+                                            >
+                                                View roles <ArrowRight size={14} aria-hidden="true" />
+                                            </button>
+                                            <Link to={team.to} className="car-team-link">
+                                                Service page <ArrowRight size={13} aria-hidden="true" />
+                                            </Link>
+                                        </div>
+                                    </article>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </div>
+            </section>
+
             <section id="jobs" className="car-jobs">
                 <div className="container">
                     <div className="car-section-header car-section-header--left">
                         <Eyebrow>Open Positions</Eyebrow>
-                        <h2>Current Opportunities</h2>
+                        <AccentTitle as="h2" title="Current" accent="Opportunities" />
                         <p>Every open role is listed here, under the service it belongs to. Service pages do not repeat these openings.</p>
                     </div>
 
@@ -300,7 +368,11 @@ const Careers = () => {
                 <div className="container">
                     <div className="car-section-header">
                         <Eyebrow center>What to Expect</Eyebrow>
-                        <h2>A Clear and Respectful Recruitment Process</h2>
+                        <AccentTitle
+                            as="h2"
+                            title="A Clear and Respectful Recruitment"
+                            accent="Process"
+                        />
                         <p>
                             Our process typically includes application, screening, interviews, and — where needed —
                             a role-appropriate assessment. Timelines vary by role; we communicate through the approved
@@ -323,7 +395,7 @@ const Careers = () => {
                 <div className="container">
                     <div className="car-section-header">
                         <Eyebrow center>Why Join Us</Eyebrow>
-                        <h2>Benefits &amp; Perks</h2>
+                        <AccentTitle as="h2" title="Benefits &" accent="Perks" />
                         <p>We invest in our people with competitive rewards and a culture of continuous growth.</p>
                     </div>
 
@@ -359,7 +431,7 @@ const Careers = () => {
                             transition={{ duration: 0.45 }}
                         >
                             <Eyebrow>Our Culture</Eyebrow>
-                            <h2>Where Innovation Meets Impact</h2>
+                            <AccentTitle as="h2" title="Where Innovation Meets" accent="Impact" />
                             <p className="car-lead">
                                 We blend breakthrough research with real-world delivery — from AI assistants
                                 and enterprise platforms to the intelligent systems that power modern businesses.
@@ -401,7 +473,7 @@ const Careers = () => {
                         viewport={{ once: true }}
                         transition={{ duration: 0.45 }}
                     >
-                        <h2>Don&apos;t see the right role?</h2>
+                        <AccentTitle as="h2" title="Don't see the right" accent="role?" />
                         <p>Send a general application and we will contact you when a matching role opens.</p>
                         <div className="car-cta-actions">
                             <Link to="/apply-now" className="car-btn car-btn-primary">

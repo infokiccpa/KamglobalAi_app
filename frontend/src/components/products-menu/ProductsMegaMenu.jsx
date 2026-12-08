@@ -1,78 +1,43 @@
-import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import MegaStagePanel from '../mega-menu/MegaStagePanel';
+
+const brandMark = (name) => {
+    const clean = String(name || '').replace(/[^A-Za-z0-9]/g, ' ').trim();
+    const parts = clean.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return clean.slice(0, 2).toUpperCase() || 'AI';
+};
 
 const ProductsMegaMenu = ({ link, onNavigate }) => {
     const { intro, feature, items } = link;
 
+    const stageItems = items.map((item) => ({
+        id: item.path,
+        title: item.name,
+        desc: item.desc,
+        path: item.path,
+        mark: brandMark(item.name),
+        badge: item.badge,
+        tags: [item.badge, item.domain].filter(Boolean),
+        cta: { label: 'View product', to: item.path },
+        secondary: item.site
+            ? { label: item.domain, to: item.site, external: true }
+            : feature?.cta
+              ? { label: feature.cta.label, to: feature.cta.to }
+              : undefined,
+        onNavigate,
+    }));
+
     return (
-        <div className="sh-container sh-mega-inner sh-mega-inner--products sh-prod-mega">
-            <div className="sh-prod-toolbar">
-                <div className="sh-prod-toolbar-copy">
-                    <span className="sh-mega-eyebrow">{intro.eyebrow}</span>
-                    <h3 className="sh-mega-title">{intro.title}</h3>
-                </div>
-                <div className="sh-prod-toolbar-actions">
-                    <Link to={intro.cta.to} className="sh-prod-toolbar-link" onClick={onNavigate}>
-                        {intro.cta.label}
-                        <ArrowRight size={14} aria-hidden="true" />
-                    </Link>
-                    <Link to={feature.cta.to} className="sh-prod-toolbar-cta" onClick={onNavigate}>
-                        {feature.cta.label}
-                        <ArrowRight size={14} aria-hidden="true" />
-                    </Link>
-                </div>
-            </div>
-
-            <ul className="sh-prod-cards">
-                {items.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                        <li key={item.path} className={`sh-prod-card sh-prod--${item.theme}`}>
-                            <div className="sh-prod-window" aria-hidden="true">
-                                <div className="sh-prod-bar">
-                                    <i /><i /><i />
-                                    <em>{item.domain}</em>
-                                </div>
-                                <div className="sh-prod-preview">
-                                    {item.logo ? (
-                                        <img src={item.logo} alt="" className="sh-prod-preview-logo" />
-                                    ) : (
-                                        <span className="sh-prod-preview-icon">
-                                            <Icon size={28} strokeWidth={1.6} />
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-
-                            <div className="sh-prod-body">
-                                {!item.logo && (
-                                    <span className="sh-prod-icon" aria-hidden="true">
-                                        <Icon size={16} strokeWidth={1.75} />
-                                    </span>
-                                )}
-                                <div className="sh-prod-text">
-                                    <Link to={item.path} className="sh-prod-name" onClick={onNavigate}>
-                                        {item.name}
-                                        {item.badge && <span className="sh-prod-live">{item.badge}</span>}
-                                    </Link>
-                                    <p className="sh-prod-desc">{item.desc}</p>
-                                </div>
-                            </div>
-
-                            <a
-                                href={item.site}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="sh-prod-site"
-                            >
-                                {item.domain}
-                                <ArrowUpRight size={13} aria-hidden="true" />
-                            </a>
-                        </li>
-                    );
-                })}
-            </ul>
-        </div>
+        <MegaStagePanel
+            className="sh-panel--products"
+            items={stageItems}
+            foot={{ label: intro.cta.label, to: intro.cta.to, onNavigate }}
+            footSecondary={
+                feature?.cta
+                    ? { label: feature.cta.label, to: feature.cta.to, onNavigate }
+                    : undefined
+            }
+        />
     );
 };
 

@@ -1,13 +1,13 @@
 /* ==========================================================================
-   IndustriesCoverflow — Center-focus coverflow carousel
+   IndustriesCoverflow — Compact center-focus coverflow
    ========================================================================== */
 
 .icf {
     --icf-navy: #102747;
     --icf-orange: #f7931a;
     --icf-muted: #94a3b8;
-    --icf-card-w: min(520px, 58vw);
-    --icf-card-h: clamp(360px, 48vw, 460px);
+    --icf-card-w: min(380px, 46vw);
+    --icf-card-h: clamp(250px, 32vw, 300px);
     --icf-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
     position: relative;
@@ -16,23 +16,23 @@
 
 .icf-stage {
     position: relative;
-    height: calc(var(--icf-card-h) + 24px);
+    height: calc(var(--icf-card-h) + 16px);
     margin: 0 auto;
-    perspective: 1400px;
+    perspective: 1200px;
     transform-style: preserve-3d;
 }
 
 .icf-card {
     position: absolute;
-    top: 12px;
+    top: 8px;
     left: 50%;
     width: var(--icf-card-w);
     height: var(--icf-card-h);
     margin-left: calc(var(--icf-card-w) / -2);
-    border-radius: 22px;
+    border-radius: 16px;
     overflow: hidden;
     background: #0b1d36;
-    box-shadow: 0 18px 40px -28px rgba(16, 39, 71, 0.55);
+    box-shadow: 0 14px 32px -24px rgba(16, 39, 71, 0.55);
     transform-origin: center center;
     transition:
         transform 0.65s var(--icf-ease),
@@ -46,7 +46,7 @@
 }
 
 .icf-card.is-center {
-    box-shadow: 0 28px 60px -24px rgba(16, 39, 71, 0.65);
+    box-shadow: 0 20px 44px -22px rgba(16, 39, 71, 0.6);
     filter: saturate(1);
     cursor: default;
     opacity: 1;
@@ -98,43 +98,40 @@
     right: 0;
     bottom: 0;
     display: grid;
-    gap: 8px;
+    gap: 5px;
     justify-items: start;
-    padding: 22px 24px 24px;
+    padding: 16px 18px 18px;
     color: #fff;
 }
 
 .icf-icon {
     display: inline-grid;
     place-items: center;
-    width: 42px;
-    height: 42px;
-    margin-bottom: 4px;
-    border-radius: 12px;
+    width: 32px;
+    height: 32px;
+    margin-bottom: 2px;
+    border-radius: 9px;
     background: var(--icf-orange);
     color: #fff;
-    box-shadow: 0 10px 20px -12px rgba(247, 147, 26, 0.9);
+    box-shadow: 0 8px 16px -12px rgba(247, 147, 26, 0.9);
 }
 
 .icf-body h3 {
     margin: 0;
     font-family: var(--font-enterprise-heading, 'Barlow Condensed', 'Inter', sans-serif);
-    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+    font-size: clamp(1.1rem, 1.6vw, 1.35rem);
     font-weight: 700;
     letter-spacing: 0.01em;
-    line-height: 1.1;
+    line-height: 1.15;
     color: #fff;
 }
 
 .icf-body p {
     margin: 0;
     max-width: 34ch;
-    font-size: 14px;
-    line-height: 1.55;
+    font-size: 12.5px;
+    line-height: 1.45;
     color: rgba(255, 255, 255, 0.86);
-}
-
-.icf-card:not(.is-center) .icf-body p {
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -144,14 +141,14 @@
 .icf-cta {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    margin-top: 8px;
-    padding: 11px 18px;
+    gap: 5px;
+    margin-top: 6px;
+    padding: 8px 14px;
     border: 0;
     border-radius: 999px;
     background: var(--icf-orange);
     color: #fff;
-    font-size: 13.5px;
+    font-size: 12.5px;
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
@@ -161,7 +158,7 @@
 .icf-cta:hover,
 .icf-cta:focus-visible {
     background: #df7d09;
-    gap: 10px;
+    gap: 8px;
     outline: none;
 }
 
@@ -177,15 +174,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    margin-top: 22px;
+    gap: 10px;
+    margin-top: 14px;
 }
 
 .icf-arrow {
     display: inline-grid;
     place-items: center;
-    width: 42px;
-    height: 42px;
+    width: 36px;
+    height: 36px;
     border: 1px solid #e2e8f0;
     border-radius: 50%;
     background: #fff;
@@ -204,8 +201,8 @@
 
 @media (max-width: 900px) {
     .icf {
-        --icf-card-w: min(420px, 78vw);
-        --icf-card-h: clamp(340px, 70vw, 420px);
+        --icf-card-w: min(340px, 72vw);
+        --icf-card-h: clamp(240px, 58vw, 290px);
     }
 
     .icf-card[data-offset='2'],
@@ -217,8 +214,8 @@
 
 @media (max-width: 640px) {
     .icf {
-        --icf-card-w: min(100%, 92vw);
-        --icf-card-h: 390px;
+        --icf-card-w: min(100%, 88vw);
+        --icf-card-h: 280px;
     }
 
     .icf-stage {
@@ -233,7 +230,7 @@
     }
 
     .icf-body {
-        padding: 18px 18px 20px;
+        padding: 14px 14px 16px;
     }
 }
 

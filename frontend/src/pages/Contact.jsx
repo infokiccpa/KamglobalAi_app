@@ -258,7 +258,6 @@ const Eyebrow = ({ children, center, lines = true }) => (
     <div className={`con-eyebrow${center ? ' con-eyebrow-center' : ''}`}>
         {lines && <span className="con-eyebrow-line" aria-hidden="true" />}
         <span>{children}</span>
-        {lines && <span className="con-eyebrow-line" aria-hidden="true" />}
     </div>
 );
 
@@ -267,7 +266,7 @@ const SectionHeader = ({ eyebrow, title, accent, children }) => (
         <Reveal y={12}>
             <Eyebrow center>{eyebrow}</Eyebrow>
         </Reveal>
-        <SplitText text={title} accent={accent} />
+        <SplitText text={title} accent={accent} breakBeforeAccent />
         {children && (
             <Reveal delay={0.2} y={14}>
                 <p>{children}</p>
@@ -1549,7 +1548,7 @@ const Contact = () => {
                         <Reveal y={12}>
                             <Eyebrow>FAQ</Eyebrow>
                         </Reveal>
-                        <SplitText text="Common" accent="Questions" />
+                        <SplitText text="Common" accent="Questions" breakBeforeAccent />
                         <Reveal delay={0.2} y={14}>
                             <div className="con-faq-help">
                                 <MessageSquare size={18} aria-hidden="true" />

@@ -1,0 +1,139 @@
+/*
+ * Pin-to-pin with About “For Partners” → “How a partnership Starts”
+ * Thin Tanker, same size, uppercase, orange accent word.
+ */
+
+:root {
+    --kg-title: clamp(2.1rem, 3.8vw, 3.3rem);
+    --kg-title-weight: 400;
+    --kg-title-tracking: 0.01em;
+    --kg-title-leading: 0.92;
+    --kg-title-color: #0c213d;
+    --kg-title-accent: #f7941d;
+}
+
+/* All display titles sitewide */
+body .ab-title,
+body .ab-hero h1,
+body .hm-band-head h2,
+body .hm-band-head--compact h2,
+body .hm-who-head h2,
+body .hm-work-title,
+body .hm-talk-copy h2,
+body .hm-section-header h2,
+body .car-hero h1,
+body .car-section-header h2,
+body .car-culture-content h2,
+body .car-cta-card h2,
+body .lx-hero h1,
+body .lx-section-header h2,
+body .lx-what h2,
+body .lx-ai h2,
+body .lx-demo h2,
+body .lx-cta-card h2,
+body .pg-hero h1,
+body .pg-section-head h2,
+body .pg-split-copy h2,
+body .pg-cta .pg-cta-copy h2,
+body .dv-banner-copy h1,
+body .das-hero h1,
+body .svc-hero h1,
+body .hr-hero h1,
+body .hr-head h2,
+body .legal-header h1,
+body .pr-hero h1,
+body .pr-head h2,
+body .in-hero h1,
+body .in-hero-copy h1,
+body .in-head h2,
+body .con-hero h1,
+body .con-section-header h2,
+body .hx-title,
+body :is(h1, h2):has(.rv-word-inner),
+body :is(h1, h2):has(.rv-words) {
+    font-family: 'Tanker', var(--font-display), sans-serif !important;
+    font-size: var(--kg-title) !important;
+    font-weight: var(--kg-title-weight) !important;
+    letter-spacing: var(--kg-title-tracking) !important;
+    line-height: var(--kg-title-leading) !important;
+    text-transform: uppercase !important;
+    font-synthesis: none !important;
+}
+
+/* Word spans — same face/weight as title */
+body .ab-title .rv-word,
+body .ab-title .rv-word-inner,
+body .ab-hero h1 .rv-word,
+body .ab-hero h1 .rv-word-inner,
+body .hm-band-head h2 .rv-word,
+body .hm-band-head h2 .rv-word-inner,
+body .hm-who-head h2 .rv-word,
+body .hm-who-head h2 .rv-word-inner,
+body .hm-work-title .rv-word,
+body .hm-work-title .rv-word-inner,
+body .car-hero h1 .rv-word,
+body .car-hero h1 .rv-word-inner,
+body .car-section-header h2 .rv-word,
+body .car-section-header h2 .rv-word-inner,
+body .lx-hero h1 .rv-word,
+body .lx-hero h1 .rv-word-inner,
+body .lx-section-header h2 .rv-word,
+body .lx-section-header h2 .rv-word-inner,
+body .pg-hero h1 .rv-word,
+body .pg-hero h1 .rv-word-inner,
+body .pg-section-head h2 .rv-word,
+body .pg-section-head h2 .rv-word-inner,
+body .dv-banner-copy h1 .rv-word,
+body .dv-banner-copy h1 .rv-word-inner,
+body .das-hero h1 .rv-word,
+body .das-hero h1 .rv-word-inner,
+body .pr-hero h1 .rv-word,
+body .pr-hero h1 .rv-word-inner,
+body .pr-head h2 .rv-word,
+body .pr-head h2 .rv-word-inner,
+body .in-hero-copy h1 .rv-word,
+body .in-hero-copy h1 .rv-word-inner,
+body .in-head h2 .rv-word,
+body .in-head h2 .rv-word-inner,
+body .con-hero h1 .rv-word,
+body .con-hero h1 .rv-word-inner,
+body .con-section-header h2 .rv-word,
+body .con-section-header h2 .rv-word-inner,
+body .hr-hero h1 .rv-word,
+body .hr-hero h1 .rv-word-inner,
+body .hr-head h2 .rv-word,
+body .hr-head h2 .rv-word-inner,
+body .hx-title,
+body .hx-title-line,
+body .hx-title-mask,
+body .hx-title-mask > span,
+body .hx-title-mask > em,
+body :is(h1, h2) .rv-word,
+body :is(h1, h2) .rv-word-inner {
+    font-family: 'Tanker', var(--font-display), sans-serif !important;
+    font-weight: var(--kg-title-weight) !important;
+    font-synthesis: none !important;
+}
+
+/* Orange accent word — same as “Starts” */
+body :is(h1, h2) .rv-word-inner.rv-accent,
+body :is(h1, h2) .rv-accent,
+body .hm-title-accent,
+body .hx-title-accent,
+body .ab-title .rv-accent,
+body .pg-hero h1 .rv-accent,
+body .dv-banner-copy h1 .rv-accent {
+    color: var(--kg-title-accent) !important;
+    -webkit-text-fill-color: var(--kg-title-accent) !important;
+    background: none !important;
+    background-image: none !important;
+    animation: none !important;
+    -webkit-text-stroke: 0 !important;
+    text-shadow: none !important;
+}
+
+/* Hero accent keeps gradient fill but Tanker thin */
+body .hx-title-accent {
+    font-family: 'Tanker', var(--font-display), sans-serif !important;
+    font-weight: 400 !important;
+}

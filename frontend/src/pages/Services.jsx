@@ -13,6 +13,7 @@ import {
     Seo,
     Steps,
 } from '../components/page/PageKit';
+import ServiceStackExplorer from '../components/services/ServiceStackExplorer';
 import './ServicePages.css';
 
 const faqs = [
@@ -64,15 +65,23 @@ const Services = () => {
                     const haystack = `${division.title} ${category.title} ${category.summary} ${(category.capabilities || []).join(' ')} ${(category.groups || []).flatMap((g) => g.items).join(' ')}`.toLowerCase();
                     return haystack.includes(needle);
                 })
-                .map((category) => ({
-                    title: category.title,
-                    desc: category.summary,
-                    icon: category.icon || division.icon,
-                    tag: division.title,
-                    to: `/services/${division.id}/${category.id}`,
-                    cta: 'View service',
-                    points: (category.groups?.flatMap((g) => g.items) || category.capabilities).slice(0, 3),
-                }));
+                .map((category) => {
+                    const capabilities = category.groups?.flatMap((g) => g.items) || category.capabilities || [];
+                    return {
+                        key: `${division.id}/${category.id}`,
+                        title: category.title,
+                        desc: category.summary,
+                        icon: category.icon || division.icon,
+                        tag: division.title,
+                        to: `/services/${division.id}/${category.id}`,
+                        cta: 'Open service page',
+                        secondaryTo: contactLink(category.title, division.enquiryType),
+                        secondaryCta: 'Plan with KAM',
+                        points: capabilities.slice(0, 3),
+                        capabilities,
+                        note: category.note,
+                    };
+                });
         });
     }, [query, divisionFilter]);
 
@@ -102,10 +111,12 @@ const Services = () => {
             <PageHero
                 crumbs={[{ label: 'Home', to: '/' }, { label: 'Services' }]}
                 eyebrow="Services"
-                title="Enterprise Technology & Business Solutions"
+                title="Enterprise Technology & Business"
+                accent="Solutions"
                 sub="We help organizations build, modernize, operate, and scale their digital capabilities through technology engineering, creative services, business outsourcing, workforce solutions, and education technology."
                 primary={{ label: 'Discuss your project', to: contactLink('Enterprise Technology & Business Solutions', 'Technology Services') }}
                 secondary={{ label: 'Browse the catalogue', to: '#catalogue' }}
+                bgImage="/images/pages/pg-services-hero.jpg"
             />
 
             <Section id="audiences" tone="white" eyebrow="Who this is for" title="Three paths, kept separate" align="left">
@@ -175,11 +186,10 @@ const Services = () => {
                         </button>
                     ))}
                 </div>
-                {results.length ? (
-                    <CardGrid cols={3} items={results} />
-                ) : (
-                    <p className="sv-empty" role="status">No services match that search. Clear the words or choose another division.</p>
-                )}
+                <ServiceStackExplorer
+                    items={results}
+                    emptyLabel="No services match that search. Clear the words or choose another division."
+                />
             </Section>
 
             <Section id="approach" tone="soft" eyebrow="Delivery" title="How an engagement runs" align="left">
@@ -228,7 +238,7 @@ const Services = () => {
                 eyebrow="Next step"
                 title="Tell us which service you need"
                 text="The enquiry goes to the contact form. We reply after a person reviews it. Sending the form is the submission. Nothing is confirmed until we write back."
-                primary={{ label: 'Request a consultation', to: contactLink('Enterprise Technology & Business Solutions', 'Technology Services') }}
+                primary={{ label: 'Plan with KAM', to: contactLink('Enterprise Technology & Business Solutions', 'Technology Services') }}
                 secondary={{ label: 'Careers', to: '/careers' }}
             />
         </div>
