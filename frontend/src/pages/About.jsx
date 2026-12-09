@@ -66,48 +66,10 @@ const heroHubs = [
     { code: 'PH', country: 'Philippines', role: 'Operations & CX', timeZone: 'Asia/Manila' },
 ];
 
-const NOW_SERVING = ['TECHNOLOGY', 'AI MEDIA', 'HR & WORKFORCE', 'OUTSOURCING', 'EDTECH'];
-const FLAP_CHARS = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&:-';
+const NOW_SERVING = ['Technology', 'AI Media', 'HR & Workforce', 'Outsourcing', 'EdTech'];
 
 const hubTime = (timeZone, now) =>
     new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now);
-
-function FlapChar({ char, delay, instant }) {
-    const [shown, setShown] = useState(' ');
-
-    useEffect(() => {
-        let steps = instant ? 0 : 4 + Math.floor(Math.random() * 6);
-        let timer;
-        const tick = () => {
-            if (steps <= 0) {
-                setShown(char);
-                return;
-            }
-            steps -= 1;
-            setShown(FLAP_CHARS[1 + Math.floor(Math.random() * (FLAP_CHARS.length - 1))]);
-            timer = window.setTimeout(tick, 60);
-        };
-        timer = window.setTimeout(tick, instant ? 0 : delay);
-        return () => window.clearTimeout(timer);
-    }, [char, delay, instant]);
-
-    return (
-        <span className="ab-flap">
-            <span key={shown} className="ab-flap-ch">{shown}</span>
-        </span>
-    );
-}
-
-function FlapText({ text, length, delay = 0, instant, className }) {
-    const chars = text.toUpperCase().padEnd(length, ' ').slice(0, length).split('');
-    return (
-        <span className={`ab-flaps${className ? ` ${className}` : ''}`} aria-hidden="true">
-            {chars.map((c, i) => (
-                <FlapChar key={i} char={c} delay={delay + i * 40} instant={instant} />
-            ))}
-        </span>
-    );
-}
 
 function HeroBoard() {
     const reduceMotion = useReducedMotion();
@@ -122,51 +84,57 @@ function HeroBoard() {
 
     return (
         <div className="ab-board">
-            <span className="ab-board-rod ab-board-rod--l" aria-hidden="true" />
-            <span className="ab-board-rod ab-board-rod--r" aria-hidden="true" />
-
             <div className="ab-board-panel">
                 <div className="ab-board-head">
-                    <span className="ab-board-brand">
+                    <div className="ab-board-brand">
                         <img src="/logo.png?v=7" alt="Kam Global" width="558" height="320" />
-                    </span>
+                        <div>
+                            <strong>Global hubs</strong>
+                            <small>Live delivery network</small>
+                        </div>
+                    </div>
                     <span className="ab-board-live">
-                        <i aria-hidden="true" /> Delivery board
+                        <i aria-hidden="true" /> Live
                     </span>
                 </div>
 
-                <div className="ab-board-cols" aria-hidden="true">
-                    <span>Hub</span>
-                    <span>Local time</span>
-                </div>
-
-                <ul className="ab-board-rows">
+                <ol className="ab-board-rows">
                     {heroHubs.map((h, i) => {
                         const time = hubTime(h.timeZone, now);
                         return (
                             <li key={h.code} className="ab-board-row">
-                                <span className="sr-only">{`${h.country}: ${h.role}. Local time ${time}.`}</span>
-                                <Flag code={h.code} className="ab-board-flag" round />
-                                <span className="ab-board-hub">
-                                    <FlapText text={h.country} length={11} delay={200 + i * 260} instant={reduceMotion} />
-                                    <small aria-hidden="true">{h.role}</small>
+                                <span className="ab-board-rail" aria-hidden="true">
+                                    <span className="ab-board-dot" />
+                                    {i < heroHubs.length - 1 && <span className="ab-board-line" />}
                                 </span>
-                                <FlapText
-                                    text={time}
-                                    length={5}
-                                    delay={500 + i * 260}
-                                    instant={reduceMotion}
-                                    className="ab-flaps--time"
-                                />
+                                <Flag code={h.code} className="ab-board-flag" round />
+                                <div className="ab-board-hub">
+                                    <strong>{h.country}</strong>
+                                    <small>{h.role}</small>
+                                </div>
+                                <time className="ab-board-clock" dateTime={time} aria-label={`${h.country} local time ${time}`}>
+                                    <span>{time}</span>
+                                    <em>Local</em>
+                                </time>
                             </li>
                         );
                     })}
-                </ul>
+                </ol>
 
                 <div className="ab-board-now">
-                    <span className="ab-board-now-label">Now serving</span>
-                    <span className="sr-only">Technology, HR &amp; Workforce, Outsourcing and EdTech</span>
-                    <FlapText text={NOW_SERVING[serving]} length={14} delay={900} instant={reduceMotion} className="ab-flaps--accent" />
+                    <span className="ab-board-now-label">Focus now</span>
+                    <AnimatePresence mode="wait">
+                        <motion.span
+                            key={NOW_SERVING[serving]}
+                            className="ab-board-now-value"
+                            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
+                            transition={{ duration: 0.28 }}
+                        >
+                            {NOW_SERVING[serving]}
+                        </motion.span>
+                    </AnimatePresence>
                 </div>
             </div>
 
@@ -220,10 +188,11 @@ const hubs = [
         tag: 'Technology Engine',
         title: 'India',
         icon: Cpu,
-        desc: 'Software, AI, data, cloud, infrastructure, QA, and IT support.',
+        desc: 'Software, AI, data, cloud, infrastructure, QA, IT support, and employer HR services.',
         points: indiaHighlights,
         office: indiaOffice,
         link: { label: 'IT & Technology', to: '/services/it-technology' },
+        linkSecondary: { label: 'HR Solutions', to: '/services/hr-solutions' },
     },
     {
         code: 'PH',
@@ -288,7 +257,7 @@ const commitments = [
 
 const marqueeWords = ['Kuwait · Strategy', 'India · Technology', 'Philippines · Operations', 'One accountable partner'];
 
-const SectionHead = ({ eyebrow, title, accent, children, center = false, light = false, breakAccent = true }) => (
+const SectionHead = ({ eyebrow, title, accent, children, center = false, light = false, breakAccent = false }) => (
     <div className={`ab-head${center ? ' ab-head--center' : ''}${light ? ' ab-head--light' : ''}`}>
         <Reveal y={12}>
             <span className="ab-eyebrow">{eyebrow}</span>
@@ -642,23 +611,42 @@ const About = () => {
                 </div>
             </nav>
 
-            {/* Who we are + our story */}
+            {/* Who we are + our story — image left / copy right */}
             <section id="who-we-are" className="ab-section">
-                <div className="container ab-story">
+                <div className="container ab-story ab-story--flip">
+                    <Reveal className="ab-story-visual" delay={0.08} x={-28}>
+                        <figure>
+                            <img
+                                src="/images/about-story.webp"
+                                alt="KamGlobal AI team — Kuwait and India partnership"
+                                loading="lazy"
+                            />
+                            <figcaption>
+                                <span className="ab-dot" aria-hidden="true" />
+                                Strategy from Kuwait. Engineering from India.
+                            </figcaption>
+                        </figure>
+                        <div className="ab-story-stamp" aria-hidden="true">
+                            <strong>2026</strong>
+                            <span>Founded</span>
+                        </div>
+                    </Reveal>
+
                     <div className="ab-story-copy">
                         <SectionHead
                             eyebrow="Who We Are"
                             title="Technology and Operations with a"
                             accent="Business-First Mindset"
+                            breakAccent={false}
                         />
-                        <Reveal delay={0.1}>
+                        <Reveal delay={0.1} x={28}>
                             <p className="ab-lead">
                                 KAM Global AI brings together technology services, digital product experience, and a
                                 developing global outsourcing proposition. We focus on understanding the challenge,
                                 setting a clear scope, and establishing practical delivery expectations.
                             </p>
                         </Reveal>
-                        <Reveal delay={0.15} className="ab-story-block">
+                        <Reveal delay={0.15} className="ab-story-block" x={28}>
                             <h3>Our Story — Architecting the Future</h3>
                             <p>
                                 Founded in 2026, KAM Global AI is a technology and workforce services company headquartered in Kuwait,
@@ -688,24 +676,6 @@ const About = () => {
                             ))}
                         </motion.ul>
                     </div>
-
-                    <Reveal className="ab-story-visual" delay={0.1}>
-                        <figure>
-                            <img
-                                src="/images/about-story.webp"
-                                alt="KamGlobal AI team — Kuwait and India partnership"
-                                loading="lazy"
-                            />
-                            <figcaption>
-                                <span className="ab-dot" aria-hidden="true" />
-                                Strategy from Kuwait. Engineering from India.
-                            </figcaption>
-                        </figure>
-                        <div className="ab-story-stamp" aria-hidden="true">
-                            <strong>2026</strong>
-                            <span>Founded</span>
-                        </div>
-                    </Reveal>
                 </div>
             </section>
 
@@ -773,7 +743,6 @@ const About = () => {
                         title="Kuwait Strategy,"
                         accent="India & Philippines Execution"
                         center
-                        breakAccent
                     >
                         Regional trust and governance from Kuwait, technology delivery from India, and business
                         operations, customer experience, sales support, BPO, and RPO capabilities associated with the
@@ -827,6 +796,11 @@ const About = () => {
                                             {hub.link && (
                                                 <Link to={hub.link.to} className="ab-gm-hub-link">
                                                     {hub.link.label} <ArrowRight size={14} aria-hidden="true" />
+                                                </Link>
+                                            )}
+                                            {hub.linkSecondary && (
+                                                <Link to={hub.linkSecondary.to} className="ab-gm-hub-link">
+                                                    {hub.linkSecondary.label} <ArrowRight size={14} aria-hidden="true" />
                                                 </Link>
                                             )}
                                         </div>

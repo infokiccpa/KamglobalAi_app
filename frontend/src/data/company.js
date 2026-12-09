@@ -3,14 +3,14 @@ export const COMPANY = {
     legalName: 'Kam Global for Digital AI Media Solutions Pvt. Ltd.',
     backing: 'Backed by KAM Group, Kuwait',
     email: 'info@kamglobalai.com',
-    phone: '+91 9187227446',
-    tel: '+919187227446',
-    whatsapp: '919187227446',
+    phone: '+91 9900007072',
+    tel: '+919900007072',
+    whatsapp: '919900007072',
     kuwaitPhone: '+965 22289927',
     kuwaitTel: '+96522289927',
     kuwaitWhatsapp: '96522289927',
     phones: [
-        { phone: '+91 9187227446', tel: '+919187227446' },
+        { phone: '+91 9900007072', tel: '+919900007072' },
     ],
     social: [
         {
@@ -35,6 +35,29 @@ const DEFAULT_WHATSAPP_MESSAGE = 'Hello, I am contacting KAM Global AI from the 
 
 export const whatsappLink = (message, number = COMPANY.whatsapp) =>
     `https://wa.me/${number}?text=${encodeURIComponent(message || DEFAULT_WHATSAPP_MESSAGE)}`;
+
+/** Assist / WhatsApp routing — India delivery vs World (GCC & global HQ line) */
+export const WA_OFFICES = [
+    {
+        id: 'india',
+        label: 'India',
+        note: 'Delivery · Asia & beyond',
+        phone: COMPANY.phone,
+        whatsapp: COMPANY.whatsapp,
+        regions: ['india', 'asia', 'in'],
+    },
+    {
+        id: 'world',
+        label: 'World',
+        note: 'HQ · GCC & global',
+        phone: COMPANY.kuwaitPhone,
+        whatsapp: COMPANY.kuwaitWhatsapp,
+        regions: ['world', 'gcc', 'kuwait', 'middle east', 'global', 'europe', 'africa', 'americas'],
+    },
+];
+
+export const getWaOffice = (regionId = 'world') =>
+    WA_OFFICES.find((office) => office.id === regionId) || WA_OFFICES[1];
 
 export const ISO_27001 = {
     standard: 'ISO/IEC 27001:2022',

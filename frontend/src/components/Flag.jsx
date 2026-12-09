@@ -18,6 +18,21 @@ const star = (cx, cy, r, points = 5) => {
     return pts.join(' ');
 };
 
+const ashokaSpokes = Array.from({ length: 24 }, (_, i) => {
+    const a = ((i * 15) - 90) * (Math.PI / 180);
+    return {
+        x1: Number((15 + Math.cos(a) * 0.45).toFixed(2)),
+        y1: Number((10 + Math.sin(a) * 0.45).toFixed(2)),
+        x2: Number((15 + Math.cos(a) * 2.55).toFixed(2)),
+        y2: Number((10 + Math.sin(a) * 2.55).toFixed(2)),
+    };
+});
+
+/** Prefer official raster art when available (India Tiranga with Ashoka Chakra). */
+const FLAG_PHOTOS = {
+    IN: '/images/flags/in.png',
+};
+
 const FLAGS = {
     KW: (
         <>
@@ -58,43 +73,30 @@ const FLAGS = {
             <rect width="7.5" height="20" fill="#ff0000" />
         </>
     ),
-    US: (
+    OM: (
         <>
-            <rect width="30" height="20" fill="#fff" />
-            {Array.from({ length: 7 }, (_, i) => (
-                <rect key={i} y={(i * 40) / 13} width="30" height={20 / 13} fill="#b22234" />
-            ))}
-            <rect width="13" height={(20 / 13) * 7} fill="#3c3b6e" />
-            <g fill="#fff">
-                {Array.from({ length: 20 }, (_, i) => {
-                    const cx = 1.2 + (i % 5) * 2.4 + (Math.floor(i / 5) % 2) * 1.2;
-                    const cy = 1.3 + Math.floor(i / 5) * 2.4;
-                    return <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="0.45" />;
-                })}
-            </g>
-        </>
-    ),
-    VN: (
-        <>
-            <rect width="30" height="20" fill="#da251d" />
-            <polygon points={star(15, 10, 5.2)} fill="#ff0" />
-        </>
-    ),
-    ID: (
-        <>
-            <rect width="30" height="10" fill="#ce1126" />
-            <rect y="10" width="30" height="10" fill="#fff" />
+            <rect width="30" height="6.67" fill="#fff" />
+            <rect y="6.67" width="30" height="6.67" fill="#db161b" />
+            <rect y="13.33" width="30" height="6.67" fill="#008000" />
+            <rect width="9" height="20" fill="#db161b" />
         </>
     ),
     KE: (
         <>
             <rect width="30" height="20" fill="#fff" />
-            <rect width="30" height="5.6" fill="#000" />
-            <rect y="7.2" width="30" height="5.6" fill="#bb0000" />
-            <rect y="14.4" width="30" height="5.6" fill="#006600" />
-            <ellipse cx="15" cy="10" rx="3.2" ry="4.4" fill="#fff" />
-            <ellipse cx="15" cy="10" rx="2.2" ry="3.4" fill="#bb0000" />
-            <ellipse cx="15" cy="10" rx="1.1" ry="2.2" fill="#000" />
+            <rect width="30" height="6" fill="#000" />
+            <rect y="7" width="30" height="6" fill="#bb0000" />
+            <rect y="14" width="30" height="6" fill="#006600" />
+            <ellipse cx="15" cy="10" rx="4" ry="5.5" fill="#fff" />
+            <ellipse cx="15" cy="10" rx="2.2" ry="4.2" fill="#000" />
+            <ellipse cx="15" cy="10" rx="0.9" ry="2.4" fill="#bb0000" />
+        </>
+    ),
+    NG: (
+        <>
+            <rect width="10" height="20" fill="#008751" />
+            <rect x="10" width="10" height="20" fill="#fff" />
+            <rect x="20" width="10" height="20" fill="#008751" />
         </>
     ),
     GH: (
@@ -121,11 +123,14 @@ const FLAGS = {
     ),
     IN: (
         <>
-            <rect width="30" height="6.67" fill="#ff9933" />
+            <rect width="30" height="6.67" fill="#FF9933" />
             <rect y="6.67" width="30" height="6.67" fill="#fff" />
             <rect y="13.33" width="30" height="6.67" fill="#138808" />
-            <circle cx="15" cy="10" r="2.6" fill="none" stroke="#000080" strokeWidth="0.55" />
-            <circle cx="15" cy="10" r="0.5" fill="#000080" />
+            <circle cx="15" cy="10" r="2.7" fill="none" stroke="#000080" strokeWidth="0.5" />
+            <circle cx="15" cy="10" r="0.4" fill="#000080" />
+            {ashokaSpokes.map((s, i) => (
+                <line key={i} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke="#000080" strokeWidth="0.32" strokeLinecap="round" />
+            ))}
         </>
     ),
     PH: (
@@ -141,16 +146,45 @@ const FLAGS = {
             </g>
         </>
     ),
+    ID: (
+        <>
+            <rect width="30" height="10" fill="#ff0000" />
+            <rect y="10" width="30" height="10" fill="#fff" />
+        </>
+    ),
+    VN: (
+        <>
+            <rect width="30" height="20" fill="#da251d" />
+            <polygon points={star(15, 10, 5.2)} fill="#ffff00" />
+        </>
+    ),
 };
 
 const Flag = ({ code, className = '', round = false }) => {
+    const photo = FLAG_PHOTOS[code];
+    const cls = `kx-flag${photo ? ' kx-flag--photo' : ''}${round ? ' kx-flag--round' : ''} ${className}`.trim();
+
+    if (photo) {
+        return (
+            <img
+                className={cls}
+                src={photo}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                loading="lazy"
+                decoding="async"
+            />
+        );
+    }
+
     const art = FLAGS[code];
     if (!art) return null;
     return (
         <svg
-            className={`kx-flag${round ? ' kx-flag--round' : ''} ${className}`.trim()}
+            className={cls}
             viewBox="0 0 30 20"
-            preserveAspectRatio={round ? 'xMinYMid slice' : undefined}
+            preserveAspectRatio={round ? 'xMidYMid slice' : 'xMidYMid meet'}
             aria-hidden="true"
             focusable="false"
         >

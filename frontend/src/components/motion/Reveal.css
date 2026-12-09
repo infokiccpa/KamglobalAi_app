@@ -5,9 +5,36 @@
 .rv-word {
     display: inline-block;
     overflow: hidden;
-    vertical-align: top;
+    vertical-align: baseline;
     padding-bottom: 0.1em;
     margin-bottom: -0.1em;
+}
+
+/* Prefer one-line accent titles, but allow wrap in constrained heroes */
+h1 .rv-words,
+h2 .rv-words {
+    white-space: nowrap;
+}
+
+.pg-hero-copy h1 .rv-words,
+.in-hero-copy h1 .rv-words,
+.das-hero h1 .rv-words,
+.ab-story-copy .ab-title .rv-words,
+.ab-head .ab-title .rv-words {
+    white-space: normal;
+}
+
+h1 .rv-words br,
+h2 .rv-words br,
+h3 .rv-words br {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    h1 .rv-words,
+    h2 .rv-words {
+        white-space: normal;
+    }
 }
 
 .rv-word-inner {

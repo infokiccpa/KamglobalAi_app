@@ -4,21 +4,32 @@
 }
 
 @font-face {
+    font-family: 'Teko';
+    src: url('/fonts/Teko-Variable.ttf') format('truetype');
+    font-weight: 300 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
     font-family: 'Tanker';
     src: url('/fonts/Tanker-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
     font-display: swap;
 }
 
 :root {
     --font-body: 'Inter', system-ui, -apple-system, sans-serif;
     --font-heading: 'Outfit', var(--font-body);
-    --font-enterprise-heading: 'Tanker', var(--font-display), sans-serif;
-    --font-display: 'Tanker', 'Outfit', var(--font-heading), sans-serif;
-    /* Pin-to-pin About “For Partners” / “How a partnership Starts” */
+    --font-enterprise-heading: 'Teko', 'Tanker', sans-serif;
+    --font-display: 'Teko', 'Tanker', 'Outfit', var(--font-heading), sans-serif;
+    /* Thin condensed titles (Teko Light — Tanker has no thin cut) */
     --kg-title: clamp(2.1rem, 3.8vw, 3.3rem);
-    --kg-title-weight: 400;
-    --kg-title-tracking: 0.01em;
-    --kg-title-leading: 0.92;
+    --kg-title-weight: 300;
+    --kg-title-tracking: 0.02em;
+    --kg-title-leading: 0.95;
+    --kg-title-word: 0.08em;
     --kg-title-color: #0c213d;
     --kg-title-accent: #f7941d;
     --kg-eyebrow-size: 12px;
@@ -164,22 +175,25 @@ body::before {
     }
 }
 
-h1 {
-    font-size: 3.5rem;
-    letter-spacing: -0.02em;
-}
-
+/* Display titles — thin condensed (Teko Light 300) */
+h1,
 h2 {
-    font-size: 2.75rem;
-    letter-spacing: -0.01em;
+    font-family: 'Teko', 'Tanker', sans-serif;
+    font-size: var(--kg-title, clamp(2.1rem, 3.8vw, 3.3rem));
+    font-weight: 300;
+    letter-spacing: var(--kg-title-tracking, 0.02em);
+    word-spacing: var(--kg-title-word, 0.08em);
+    line-height: var(--kg-title-leading, 0.95);
+    text-transform: uppercase;
+    color: var(--kg-title-color, #0c213d);
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
 }
 
 h3 {
     font-size: 1.75rem;
 }
 
-h1,
-h2,
 h3,
 h4,
 h5,
@@ -392,8 +406,18 @@ img {
     box-shadow: 0 0 0 1px rgba(12, 33, 61, 0.1), 0 4px 10px -4px rgba(12, 33, 61, 0.35);
 }
 
+.kx-flag--photo {
+    object-fit: cover;
+    object-position: center;
+}
+
 .kx-flag--round {
     width: 28px;
     height: 28px;
     border-radius: 50%;
+    overflow: hidden;
+    object-fit: cover;
+    object-position: center;
+    transform: none !important;
+    rotate: none !important;
 }

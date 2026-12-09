@@ -88,7 +88,7 @@ const FlowCard = ({ item, index, activeIndex, onSelect }) => {
                     </>
                 ) : item.title}
             </h3>
-            <AnimatePresence mode="wait">
+                    <AnimatePresence mode="wait">
                 {isCenter && (
                     <motion.div
                         key={`${item.key}-body`}
@@ -98,21 +98,13 @@ const FlowCard = ({ item, index, activeIndex, onSelect }) => {
                         exit={{ opacity: 0, y: -8 }}
                         transition={MOVE}
                     >
-                        {item.desc && <p>{item.desc}</p>}
-                        {item.points?.length > 0 && (
-                            <ul>
-                                {item.points.slice(0, 3).map((point, i) => (
-                                    <motion.li
-                                        key={point}
-                                        initial={{ opacity: 0, x: -8 }}
-                                        animate={{ opacity: 1, x: 0 }}
-                                        transition={{ ...MOVE, delay: i * 0.04 }}
-                                    >
-                                        {point}
-                                    </motion.li>
-                                ))}
-                            </ul>
-                        )}
+                        {item.teaser ? (
+                            <p>{item.teaser}</p>
+                        ) : item.desc ? (
+                            <p className="sv-flow-card-teaser">
+                                {item.desc.length > 96 ? `${item.desc.slice(0, 93).trim()}…` : item.desc}
+                            </p>
+                        ) : null}
                         {openTo && (
                             <motion.div
                                 initial={{ opacity: 0, y: 6 }}
@@ -265,6 +257,22 @@ const ServiceStackExplorer = ({ items = [], emptyLabel = 'No services match that
                                                             <li key={cap}>
                                                                 <CheckCircle2 size={15} aria-hidden="true" />
                                                                 <span>{cap}</span>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                </div>
+                                            )}
+
+                                            {!selected.capabilities?.length && selected.points?.length > 0 && (
+                                                <div className="sv-flow-detail-block">
+                                                    <div className="sv-flow-detail-block-head">
+                                                        <h4>Highlights</h4>
+                                                    </div>
+                                                    <ul>
+                                                        {selected.points.map((point) => (
+                                                            <li key={point}>
+                                                                <CheckCircle2 size={15} aria-hidden="true" />
+                                                                <span>{point}</span>
                                                             </li>
                                                         ))}
                                                     </ul>

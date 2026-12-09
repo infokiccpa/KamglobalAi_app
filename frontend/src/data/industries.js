@@ -26,13 +26,15 @@ export const industries = [
         icon: GraduationCap,
         image: '/images/pages/pg-ind-education.webp',
         alt: 'Teacher guiding students using tablets while an administrator reviews a platform dashboard',
+        contextImage: '/images/hero-generated/hx-svc-edtech.jpg',
+        contextAlt: 'Education technology team collaborating on a digital learning platform',
         cardDesc: 'Digital learning, school operations and education technology workflows.',
         seo: {
             title: 'Education & EdTech Technology & Outsourcing | KAM Global AI',
             description: 'Support digital learning, school operations, and education technology workflows.',
         },
         hero: {
-            title: 'Support Digital Learning, School Operations, and Education Technology Workflows',
+            title: 'Support Digital Learning & School Operations Workflows',
             sub: 'Technology and operational support shaped around education & edtech workflows.',
         },
         context: 'Potential needs include school ERP and LMS development, platform enhancements, integrations, support operations, content workflows, and learner or customer administration. Any student-data processing is scoped with appropriate privacy and security controls.',
@@ -40,9 +42,9 @@ export const industries = [
         cards: [
             { title: 'School Management & Learning Platforms', desc: 'Discuss ERP, LMS, and digital learning requirements.', to: '/products', cta: 'Explore our education products' },
             { title: 'Product Engineering', desc: 'Explore platform features, integrations, QA, and maintenance.', to: '/services/it-technology/software-engineering', cta: 'Explore relevant services' },
-            { title: 'Education Operations', desc: 'Discuss non-academic administration and support workflows.', to: '/services/business-outsourcing/customer-support', cta: 'Explore relevant services' },
+            { title: 'Education Hiring Support', desc: 'Discuss non-academic staffing and recruitment coordination for schools.', to: '/services/hr-solutions/recruitment', cta: 'Explore HR services' },
         ],
-        services: ['custom-development', 'customer-experience', 'digital-marketing-creative'],
+        services: ['custom-development', 'customer-experience', 'digital-marketing-creative', 'recruitment'],
         products: true,
     },
     {
@@ -51,6 +53,8 @@ export const industries = [
         icon: HeartPulse,
         image: '/images/pages/pg-ind-healthcare.webp',
         alt: 'Patient-services coordinator with a headset reviewing a scheduling calendar in a clinic office',
+        contextImage: '/images/pages/pg-svc-industry-ops.webp',
+        contextAlt: 'Operations specialist coordinating non-clinical healthcare workflows on dual monitors',
         cardDesc: 'Technology and non-clinical operational support for healthcare organisations.',
         seo: {
             title: 'Healthcare & HealthTech Technology & Outsourcing | KAM Global AI',
@@ -66,9 +70,9 @@ export const industries = [
         cards: [
             { title: 'Healthcare Technology', desc: 'Discuss software, integration, testing, and platform needs.', to: '/services/it-technology/software-engineering', cta: 'Explore relevant services' },
             { title: 'Administrative Workflows', desc: 'Review scheduling, documentation, and non-clinical process requirements.', to: '/services/business-outsourcing', cta: 'Explore relevant services' },
-            { title: 'Privacy & Controls', desc: 'Define access, data minimisation, retention, and escalation requirements.', to: '/contact', cta: 'Talk to our team' },
+            { title: 'Non-Clinical Staffing', desc: 'Discuss recruitment and contract staffing for administrative roles.', to: '/services/hr-solutions/recruitment', cta: 'Explore HR services' },
         ],
-        services: ['custom-development', 'industry-operations', 'customer-experience'],
+        services: ['custom-development', 'industry-operations', 'customer-experience', 'recruitment'],
     },
     {
         slug: 'fintech',
@@ -76,6 +80,8 @@ export const industries = [
         icon: Landmark,
         image: '/images/pages/pg-ind-fintech.webp',
         alt: 'FinTech team reviewing an abstract mobile banking interface and secure transaction flow',
+        contextImage: '/images/pages/pg-svc-cloud.webp',
+        contextAlt: 'Secure cloud and controls review for banking and finance systems',
         cardDesc: 'Secure digital workflows with clear controls and accountability.',
         seo: {
             title: 'Banking, Finance & FinTech Technology & Outsourcing | KAM Global AI',
@@ -93,7 +99,7 @@ export const industries = [
             { title: 'Data & Reporting', desc: 'Explore reporting workflows and data quality requirements.', to: '/services/it-technology/database-engineering', cta: 'Explore relevant services' },
             { title: 'Operational Support', desc: 'Scope administrative processes with appropriate controls.', to: '/contact', cta: 'Talk to our team' },
         ],
-        services: ['custom-development', 'ai-automation', 'business-process-outsourcing'],
+        services: ['custom-development', 'ai-automation', 'business-process-outsourcing', 'recruitment'],
     },
     {
         slug: 'retail-ecommerce',
@@ -101,6 +107,8 @@ export const industries = [
         icon: ShoppingCart,
         image: '/images/pages/pg-ind-retail.webp',
         alt: 'E-commerce team packing orders while a colleague manages an online product catalogue',
+        contextImage: '/images/pages/pg-svc-marketing.webp',
+        contextAlt: 'Retail campaign and catalogue team coordinating commerce workflows',
         cardDesc: 'Digital commerce and the operations around it.',
         seo: {
             title: 'Retail & E-commerce Technology & Outsourcing | KAM Global AI',
@@ -117,7 +125,7 @@ export const industries = [
             { title: 'Customer Operations', desc: 'Scope order-related support and customer communication.', to: '/services/business-outsourcing/customer-support', cta: 'Explore relevant services' },
             { title: 'Catalogue & Campaign Support', desc: 'Coordinate product information, content, and routine updates.', to: '/contact', cta: 'Talk to our team' },
         ],
-        services: ['custom-development', 'customer-experience', 'digital-marketing-creative'],
+        services: ['custom-development', 'customer-experience', 'digital-marketing-creative', 'payroll'],
     },
     {
         slug: 'real-estate',
@@ -125,6 +133,8 @@ export const industries = [
         icon: Building2,
         image: '/images/pages/pg-ind-real-estate.webp',
         alt: 'Property coordinator reviewing listing cards and a map beside an architectural model',
+        contextImage: '/images/pages/pg-svc-sales.webp',
+        contextAlt: 'Property lead and appointment coordination on a CRM dashboard',
         cardDesc: 'Digital tools connected to day-to-day property operations.',
         seo: {
             title: 'Real Estate & Property Management Technology & Outsourcing | KAM Global AI',
@@ -142,7 +152,7 @@ export const industries = [
             { title: 'Lead & Appointment Support', desc: 'Define qualification criteria, routing, and scheduling workflows.', to: '/services/business-outsourcing/sales-support', cta: 'Explore relevant services' },
             { title: 'Back-Office Administration', desc: 'Scope document coordination and record updates.', to: '/contact', cta: 'Talk to our team' },
         ],
-        services: ['sales-lead-generation', 'industry-operations', 'virtual-assistance'],
+        services: ['sales-lead-generation', 'industry-operations', 'virtual-assistance', 'recruitment'],
     },
     {
         slug: 'hospitality-travel',
@@ -150,6 +160,8 @@ export const industries = [
         icon: Hotel,
         image: '/images/pages/pg-ind-hospitality.webp',
         alt: 'Guest-services agent with a headset at a reservation desk in a hotel lobby',
+        contextImage: '/images/pages/pg-svc-cx.webp',
+        contextAlt: 'Guest experience team handling bookings and customer communication',
         cardDesc: 'Guest journeys and the operations behind them.',
         seo: {
             title: 'Hospitality & Travel Technology & Outsourcing | KAM Global AI',
@@ -166,7 +178,7 @@ export const industries = [
             { title: 'Booking Administration', desc: 'Discuss non-advisory scheduling and administrative workflows.', to: '/services/business-outsourcing', cta: 'Explore relevant services' },
             { title: 'Digital Operations', desc: 'Support websites, content, CRM, and customer journey tools.', to: '/contact', cta: 'Talk to our team' },
         ],
-        services: ['customer-experience', 'industry-operations', 'digital-marketing-creative'],
+        services: ['customer-experience', 'industry-operations', 'digital-marketing-creative', 'recruitment'],
     },
     {
         slug: 'manufacturing',
@@ -174,6 +186,8 @@ export const industries = [
         icon: Factory,
         image: '/images/pages/pg-ind-manufacturing.webp',
         alt: 'Production engineer in a safety vest reviewing a dashboard on a tablet on a factory floor',
+        contextImage: '/images/pages/pg-svc-ai-data.webp',
+        contextAlt: 'Industrial data and reporting dashboards for manufacturing operations',
         cardDesc: 'Digital and operational support for industrial businesses.',
         seo: {
             title: 'Manufacturing & Industrial Technology & Outsourcing | KAM Global AI',
@@ -191,7 +205,7 @@ export const industries = [
             { title: 'Data & Reporting', desc: 'Explore data quality, reporting, and operational dashboards.', to: '/services/it-technology/database-engineering', cta: 'Explore relevant services' },
             { title: 'IT & Support', desc: 'Scope infrastructure, service desk, and testing requirements.', to: '/services/it-technology/managed-support', cta: 'Talk to our team' },
         ],
-        services: ['custom-development', 'ai-automation', 'cloud-devops'],
+        services: ['custom-development', 'ai-automation', 'cloud-devops', 'contract-staffing'],
     },
     {
         slug: 'logistics',
@@ -199,6 +213,8 @@ export const industries = [
         icon: Truck,
         image: '/images/pages/pg-ind-logistics.webp',
         alt: 'Logistics dispatcher monitoring route maps with a warehouse visible behind a glass wall',
+        contextImage: '/images/pages/pg-svc-bpo.webp',
+        contextAlt: 'Back-office coordination for logistics tracking and partner support',
         cardDesc: 'The systems and processes that keep work moving.',
         seo: {
             title: 'Logistics & Supply Chain Technology & Outsourcing | KAM Global AI',
@@ -215,7 +231,7 @@ export const industries = [
             { title: 'Customer & Partner Support', desc: 'Define status communications, escalation, and service hours.', to: '/services/business-outsourcing/customer-support', cta: 'Explore relevant services' },
             { title: 'Data & Administration', desc: 'Scope record processing and reporting workflows.', to: '/services/business-outsourcing/bpo', cta: 'Talk to our team' },
         ],
-        services: ['custom-development', 'customer-experience', 'business-process-outsourcing'],
+        services: ['custom-development', 'customer-experience', 'business-process-outsourcing', 'recruitment'],
     },
     {
         slug: 'technology-saas',
@@ -223,6 +239,8 @@ export const industries = [
         icon: Rocket,
         image: '/images/pages/pg-ind-saas.webp',
         alt: 'SaaS product team discussing a release roadmap in front of dashboards',
+        contextImage: '/images/pages/pg-svc-software.webp',
+        contextAlt: 'Software engineers pairing on product features and release workflows',
         cardDesc: 'Product delivery and customer operations that evolve with you.',
         seo: {
             title: 'Technology & SaaS Technology & Outsourcing | KAM Global AI',
@@ -239,7 +257,7 @@ export const industries = [
             { title: 'Cloud & QA', desc: 'Explore deployment workflows, testing, and reliability needs.', to: '/services/it-technology/devops', cta: 'Explore relevant services' },
             { title: 'Customer & Sales Operations', desc: 'Scope technical support, customer success, and CRM processes.', to: '/services/business-outsourcing/customer-support', cta: 'Talk to our team' },
         ],
-        services: ['custom-development', 'cloud-devops', 'customer-experience', 'sales-lead-generation'],
+        services: ['custom-development', 'cloud-devops', 'customer-experience', 'recruitment'],
     },
     {
         slug: 'professional-services',
@@ -247,6 +265,8 @@ export const industries = [
         icon: Briefcase,
         image: '/images/pages/pg-ind-professional.webp',
         alt: 'Consultants reviewing documents and a project timeline in a conference room',
+        contextImage: '/images/pages/pg-svc-va.webp',
+        contextAlt: 'Virtual assistant coordinating documents and CRM for consulting teams',
         cardDesc: 'Free specialist teams to focus on high-value client work.',
         seo: {
             title: 'Professional & Consulting Services Technology & Outsourcing | KAM Global AI',
@@ -261,9 +281,9 @@ export const industries = [
         cards: [
             { title: 'Internal Digital Tools', desc: 'Discuss workflow apps, portals, and integrations.', to: '/services/it-technology/software-engineering', cta: 'Explore relevant services' },
             { title: 'Business Support', desc: 'Scope scheduling, document administration, and CRM upkeep.', to: '/services/business-outsourcing/virtual-assistance', cta: 'Explore relevant services' },
-            { title: 'Lead & Client Coordination', desc: 'Define enquiry handling and follow-up workflows.', to: '/services/business-outsourcing/sales-support', cta: 'Talk to our team' },
+            { title: 'Hiring & Workforce', desc: 'Discuss recruitment, staffing and payroll administration for your firm.', to: '/services/hr-solutions', cta: 'Explore HR services' },
         ],
-        services: ['virtual-assistance', 'business-process-outsourcing', 'sales-lead-generation'],
+        services: ['virtual-assistance', 'business-process-outsourcing', 'sales-lead-generation', 'recruitment', 'payroll'],
     },
 ];
 

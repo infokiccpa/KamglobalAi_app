@@ -18,6 +18,7 @@ import {
     Code2,
     Globe2,
     UserPlus,
+    UserSearch,
     GraduationCap,
     Handshake,
     MessageSquare,
@@ -40,19 +41,17 @@ import { OFFICE_LOCATIONS, getOfficeLocationsJsonLd } from '../config/officeLoca
 import { COMPANY, whatsappLink } from '../data/company';
 import { ENQUIRY_TYPES } from '../data/links';
 import Flag from '../components/Flag';
+import EnquiryTypesCoverflow from '../components/EnquiryTypesCoverflow';
 import { Reveal, SplitText } from '../components/motion/Reveal';
 import {
     EASE_OUT,
     VIEWPORT,
     fadeUpItem,
     staggerParent,
-    trackPointer,
     trackTilt,
     resetTilt,
 } from '../components/motion/motionPresets';
 import './Contact.css';
-
-const MotionLink = motion.create(Link);
 
 const WhatsAppIcon = ({ size = 16 }) => (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -110,8 +109,9 @@ const useNow = (intervalMs = 30000) => {
 const enquiryCards = [
     { icon: Code2, title: 'Clients: technology', desc: 'Software, cloud, quality, security and support for your organisation.', type: 'Technology Services' },
     { icon: Globe2, title: 'Clients: outsourcing', desc: 'IT and software, AI outsourcing, AI media, customer support, sales, and back office.', type: 'Global Outsourcing' },
-    { icon: UserPlus, title: 'Clients: hiring', desc: 'Tell us the roles, skills and locations you need filled.', type: 'Request Talent' },
-    { icon: GraduationCap, title: 'Clients: product demo', desc: 'LearnX.school, EduAiTutors, or the AI-Powered LMS.', type: 'Product Demo' },
+    { icon: UserSearch, title: 'Clients: HR Solutions', desc: 'Recruitment, contract staffing, payroll administration and HR systems for employers.', type: 'HR & Workforce' },
+    { icon: UserPlus, title: 'Clients: hiring request', desc: 'Tell us the roles, skills and locations you need filled.', type: 'Request Talent' },
+    { icon: GraduationCap, title: 'Clients: product demo', desc: 'LearnX.school, EduAiTutors, AI-Powered LMS, or Kam Global HR.', type: 'Product Demo' },
     { icon: Handshake, title: 'Partners', desc: 'A delivery or commercial partnership. This is not a job application.', type: 'Partnership' },
     { icon: Briefcase, title: 'Job seekers', desc: 'Open roles and applications. Do not use the client enquiry for a job.', type: 'Careers', link: '/careers' },
     { icon: MessageSquare, title: 'General enquiry', desc: 'Anything that does not fit the paths above.', type: 'General Enquiry' },
@@ -201,6 +201,7 @@ const subjectGroups = [
             'LearnX',
             'EduAiTutors',
             'AI-Powered LMS',
+            'Kam Global HR',
             'Partnership',
             'Careers',
             'Other',
@@ -241,17 +242,10 @@ const nextSteps = [
 
 const REQUIRED_FIELDS = ['name', 'email', 'enquiryType', 'subject', 'message', 'consent'];
 
-const GLOBE_MERIDIANS = [15, 45, 75, 105, 135, 165];
-const GLOBE_LATITUDES = [
-    { s: 0, c: 1 },
-    { s: 0.574, c: 0.819 },
-    { s: -0.574, c: 0.819 },
-    { s: 0.906, c: 0.423 },
-    { s: -0.906, c: 0.423 },
-];
+/* Pin % coords for earth-globe.jpg (Indian Ocean–centered Eastern Hemisphere) */
 const GLOBE_PINS = [
-    { code: 'KW', label: 'Kuwait HQ', x: 38, y: 37 },
-    { code: 'IN', label: 'Bengaluru', x: 63, y: 60 },
+    { code: 'KW', label: 'Kuwait HQ', x: 39, y: 36 },
+    { code: 'IN', label: 'Bengaluru', x: 54, y: 48 },
 ];
 
 const Eyebrow = ({ children, center, lines = true }) => (
@@ -266,7 +260,7 @@ const SectionHeader = ({ eyebrow, title, accent, children }) => (
         <Reveal y={12}>
             <Eyebrow center>{eyebrow}</Eyebrow>
         </Reveal>
-        <SplitText text={title} accent={accent} breakBeforeAccent />
+        <SplitText text={title} accent={accent} />
         {children && (
             <Reveal delay={0.2} y={14}>
                 <p>{children}</p>
@@ -636,27 +630,20 @@ const HeroGlobe = ({ offices, now }) => (
                 <span className="con-orbit-item is-2"><Phone size={16} /></span>
                 <span className="con-orbit-item is-3"><MessageSquare size={16} /></span>
             </span>
-            <div className="con-globe" aria-hidden="true">
-                <span className="con-globe-disc" />
-                <div className="con-globe-axis">
-                    <div className="con-globe-spin">
-                        {GLOBE_MERIDIANS.map((deg) => (
-                            <span key={deg} className="con-globe-mer" style={{ '--a': `${deg}deg` }} />
-                        ))}
-                        {GLOBE_LATITUDES.map(({ s, c }) => (
-                            <span
-                                key={s}
-                                className={`con-globe-lat${s === 0 ? ' is-equator' : ''}`}
-                                style={{ '--s': s, '--c': c }}
-                            />
-                        ))}
-                    </div>
-                </div>
+            <div className="con-globe con-globe--photo" aria-hidden="true">
+                <img
+                    className="con-globe-photo"
+                    src="/images/contact/earth-globe.jpg"
+                    alt=""
+                    width={640}
+                    height={640}
+                    draggable={false}
+                />
                 <span className="con-globe-shine" />
             </div>
             <div className="con-globe-overlay" aria-hidden="true">
                 <svg className="con-globe-arc" viewBox="0 0 100 100">
-                    <path id="con-arc-path" d="M38 37 Q 62 24 63 60" />
+                    <path id="con-arc-path" d="M39 36 Q 48 30 54 48" />
                     <circle r="1.4" className="con-globe-arc-dot">
                         <animateMotion dur="3.2s" repeatCount="indefinite">
                             <mpath href="#con-arc-path" />
@@ -1008,7 +995,7 @@ const Contact = () => {
             href: `tel:${item.tel}`,
         })),
         { key: 'quick-kw', icon: Phone, label: 'Kuwait', value: OFFICE_CONTACT.KW.phone, href: `tel:${OFFICE_CONTACT.KW.tel}` },
-        { key: 'quick-kw-wa', icon: WhatsAppIcon, label: 'WhatsApp Kuwait', value: OFFICE_CONTACT.KW.phone, href: whatsappLink(undefined, OFFICE_CONTACT.KW.whatsapp), external: true },
+        { key: 'quick-world-wa', icon: WhatsAppIcon, label: 'WhatsApp World', value: OFFICE_CONTACT.KW.phone, href: whatsappLink(undefined, OFFICE_CONTACT.KW.whatsapp), external: true },
         { key: 'quick-in-wa', icon: WhatsAppIcon, label: 'WhatsApp India', value: OFFICE_CONTACT.IN.phone, href: whatsappLink(undefined, OFFICE_CONTACT.IN.whatsapp), external: true },
         { key: 'quick-li', icon: Linkedin, label: 'LinkedIn', value: 'Follow our updates', href: LINKEDIN_URL, external: true },
     ];
@@ -1039,7 +1026,7 @@ const Contact = () => {
                         >
                             <span className="con-hero-kicker-dot" aria-hidden="true" /> Contact Us
                         </motion.span>
-                        <SplitText as="h1" text="Let's Talk About" accent="What You Need" breakBeforeAccent />
+                        <SplitText as="h1" text="Let's Talk About" accent="What You Need" />
                         <Reveal delay={0.2} y={12}>
                             <TopicRotator />
                         </Reveal>
@@ -1128,62 +1115,12 @@ const Contact = () => {
                         Route enquiries so the right team can review them.
                     </SectionHeader>
 
-                    <motion.div className="con-types-grid" {...gridMotion(0.06)}>
-                        {enquiryCards.map((item, i) => {
-                            const selected = !item.link && formData.enquiryType === item.type;
-                            const inner = (
-                                <>
-                                    <span className="con-type-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                                    <span className="con-type-top">
-                                        <span className="con-type-icon" aria-hidden="true">
-                                            <item.icon size={20} strokeWidth={1.75} />
-                                        </span>
-                                        {selected && (
-                                            <span className="con-type-selected">
-                                                <Check size={12} strokeWidth={3} aria-hidden="true" /> Selected
-                                            </span>
-                                        )}
-                                    </span>
-                                    <h3>{item.title}</h3>
-                                    <p>{item.desc}</p>
-                                    <span className="con-type-link">
-                                        {item.link ? 'View careers' : 'Choose this enquiry'} <ArrowRight size={14} aria-hidden="true" />
-                                    </span>
-                                </>
-                            );
-                            return item.link ? (
-                                <MotionLink
-                                    key={item.title}
-                                    to={item.link}
-                                    className="con-type-card rv-spot"
-                                    variants={fadeUpItem}
-                                    onPointerMove={trackPointer}
-                                >
-                                    {inner}
-                                </MotionLink>
-                            ) : (
-                                <motion.button
-                                    type="button"
-                                    key={item.title}
-                                    className={`con-type-card rv-spot${selected ? ' is-selected' : ''}`}
-                                    aria-pressed={selected}
-                                    variants={fadeUpItem}
-                                    onPointerMove={trackPointer}
-                                    onClick={() => selectEnquiryType(item.type)}
-                                >
-                                    {inner}
-                                </motion.button>
-                            );
-                        })}
-                        <motion.a href="#form" className="con-type-card con-type-card--cta" variants={fadeUpItem}>
-                            <span className="con-type-icon" aria-hidden="true"><Send size={20} /></span>
-                            <h3>Not sure which fits?</h3>
-                            <p>Go straight to the form and describe what you need.</p>
-                            <span className="con-type-link">
-                                Open the form <ArrowRight size={14} aria-hidden="true" />
-                            </span>
-                        </motion.a>
-                    </motion.div>
+                    <EnquiryTypesCoverflow
+                        items={enquiryCards}
+                        selectedType={formData.enquiryType}
+                        onSelect={selectEnquiryType}
+                        helpHref="#form"
+                    />
                 </div>
             </section>
 
@@ -1548,7 +1485,7 @@ const Contact = () => {
                         <Reveal y={12}>
                             <Eyebrow>FAQ</Eyebrow>
                         </Reveal>
-                        <SplitText text="Common" accent="Questions" breakBeforeAccent />
+                        <SplitText text="Common" accent="Questions" />
                         <Reveal delay={0.2} y={14}>
                             <div className="con-faq-help">
                                 <MessageSquare size={18} aria-hidden="true" />

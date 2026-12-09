@@ -42,9 +42,17 @@ const jumpLinks = [
     { href: '#talent', label: 'Apply' },
 ];
 
+const TEAM_LABELS = {
+    'it-technology': 'IT & Technology',
+    'ai-media-creative': 'AI Media',
+    'business-outsourcing': 'Outsourcing',
+    'hr-solutions': 'HR Solutions',
+    edtech: 'EdTech',
+};
+
 const careerTeams = serviceCatalogue.map((division) => ({
     id: division.id,
-    title: division.title,
+    title: TEAM_LABELS[division.id] || division.title,
     desc: division.summary,
     icon: division.icon,
     to: `/services/${division.id}`,
@@ -144,23 +152,34 @@ const Careers = () => {
             </Helmet>
 
             <section className="car-hero">
+                <div className="car-hero-media" aria-hidden="true">
+                    <img
+                        src="/images/careers/careers-hero-bg.jpg"
+                        alt=""
+                        width="1920"
+                        height="1080"
+                        fetchpriority="high"
+                    />
+                    <span className="car-hero-shade" />
+                </div>
+
                 <div className="container car-hero-layout">
                     <motion.div
                         className="car-hero-copy"
-                        initial={{ opacity: 0, y: 24 }}
+                        initial={{ opacity: 0, y: 22 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6 }}
+                        transition={{ duration: 0.55 }}
                     >
-                        <Eyebrow>Careers</Eyebrow>
+                        <Eyebrow lines={false}>Careers</Eyebrow>
                         <AccentTitle
                             as="h1"
                             title="Build Meaningful Work with"
                             accent="KAM Global AI"
+                            breakBeforeAccent={false}
                         />
                         <p>
-                            Explore opportunities across technology, digital delivery, and business support. We are
-                            interested in people who enjoy solving practical problems, collaborating across teams,
-                            and delivering work with clear expectations.
+                            Opportunities across technology, digital delivery, HR, and business support — for people
+                            who solve practical problems and ship with clear expectations.
                         </p>
                         <div className="car-hero-actions">
                             <a href="#jobs" className="car-btn car-btn-primary">
@@ -170,33 +189,45 @@ const Careers = () => {
                                 General application
                             </Link>
                         </div>
+                        <ul className="car-hero-meta">
+                            <li><MapPin size={15} aria-hidden="true" /> Bengaluru &amp; Kuwait</li>
+                            <li><Laptop size={15} aria-hidden="true" /> Hybrid &amp; remote-friendly</li>
+                            <li><Users size={15} aria-hidden="true" /> Five service divisions</li>
+                        </ul>
                     </motion.div>
+
                     <motion.aside
-                        className="car-hero-panel"
-                        initial={{ opacity: 0, y: 24 }}
+                        className="car-hero-stat"
+                        initial={{ opacity: 0, y: 22 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: 0.08 }}
+                        transition={{ duration: 0.55, delay: 0.08 }}
                     >
                         <p className="car-hero-count">
                             <strong>{status === 'loading' ? '–' : jobs.length}</strong>
                             <span>{jobs.length === 1 ? 'Open role' : 'Open roles'}</span>
                         </p>
-                        <ul>
-                            <li><MapPin size={16} aria-hidden="true" /> Bengaluru and Kuwait</li>
-                            <li><Laptop size={16} aria-hidden="true" /> Hybrid and remote-friendly options</li>
-                            <li><Mail size={16} aria-hidden="true" /> No matching role? Send a general application</li>
-                        </ul>
+                        <p className="car-hero-stat-note">
+                            {jobs.length === 0
+                                ? 'No live openings right now — send a general application and we will keep your profile.'
+                                : 'Browse roles below, or apply generally if nothing matches yet.'}
+                        </p>
+                        <Link to="/apply-now" className="car-hero-stat-link">
+                            <Mail size={15} aria-hidden="true" />
+                            Send general application
+                            <ArrowRight size={14} aria-hidden="true" />
+                        </Link>
                     </motion.aside>
                 </div>
-                <div className="container">
-                    <nav className="car-jump-nav" aria-label="Page sections">
+
+                <nav className="car-jump-nav" aria-label="Page sections">
+                    <div className="container car-jump-nav-inner">
                         {jumpLinks.map((link) => (
                             <a key={link.href} href={link.href} className="car-jump-link">
                                 {link.label}
                             </a>
                         ))}
-                    </nav>
-                </div>
+                    </div>
+                </nav>
             </section>
 
             <section id="teams" className="car-teams" aria-labelledby="car-teams-title">
@@ -208,6 +239,7 @@ const Careers = () => {
                             id="car-teams-title"
                             title="Work across our"
                             accent="services"
+                            breakBeforeAccent={false}
                         />
                         <p>
                             Explore the same service lines you see on our services pages. Select a team to filter
@@ -220,19 +252,23 @@ const Careers = () => {
                             const count = openCountFor(team.id);
                             return (
                                 <li key={team.id}>
-                                    <article className="car-team-card">
-                                        <div className="car-team-card-top">
+                                    <article className={`car-team-card${count === 0 ? ' is-empty' : ''}`}>
+                                        <div className="car-team-card-main">
                                             <span className="car-team-icon" aria-hidden="true">
                                                 <Icon size={18} strokeWidth={1.75} />
                                             </span>
-                                            <span className="car-team-count">
-                                                {count === 0
-                                                    ? 'No openings'
-                                                    : `${count} open ${count === 1 ? 'role' : 'roles'}`}
-                                            </span>
+                                            <div className="car-team-copy">
+                                                <div className="car-team-card-head">
+                                                    <h3>{team.title}</h3>
+                                                    <span className={`car-team-count${count > 0 ? ' is-live' : ''}`}>
+                                                        {count === 0
+                                                            ? 'No openings'
+                                                            : `${count} open`}
+                                                    </span>
+                                                </div>
+                                                <p>{team.desc}</p>
+                                            </div>
                                         </div>
-                                        <h3>{team.title}</h3>
-                                        <p>{team.desc}</p>
                                         <div className="car-team-actions">
                                             <button
                                                 type="button"
@@ -257,7 +293,7 @@ const Careers = () => {
                 <div className="container">
                     <div className="car-section-header car-section-header--left">
                         <Eyebrow>Open Positions</Eyebrow>
-                        <AccentTitle as="h2" title="Current" accent="Opportunities" />
+                        <AccentTitle as="h2" title="Current" accent="Opportunities" breakBeforeAccent={false} />
                         <p>Every open role is listed here, under the service it belongs to. Service pages do not repeat these openings.</p>
                     </div>
 
@@ -372,6 +408,7 @@ const Careers = () => {
                             as="h2"
                             title="A Clear and Respectful Recruitment"
                             accent="Process"
+                            breakBeforeAccent={false}
                         />
                         <p>
                             Our process typically includes application, screening, interviews, and — where needed —
@@ -395,7 +432,7 @@ const Careers = () => {
                 <div className="container">
                     <div className="car-section-header">
                         <Eyebrow center>Why Join Us</Eyebrow>
-                        <AccentTitle as="h2" title="Benefits &" accent="Perks" />
+                        <AccentTitle as="h2" title="Benefits &" accent="Perks" breakBeforeAccent={false} />
                         <p>We invest in our people with competitive rewards and a culture of continuous growth.</p>
                     </div>
 
@@ -431,7 +468,7 @@ const Careers = () => {
                             transition={{ duration: 0.45 }}
                         >
                             <Eyebrow>Our Culture</Eyebrow>
-                            <AccentTitle as="h2" title="Where Innovation Meets" accent="Impact" />
+                            <AccentTitle as="h2" title="Where Innovation Meets" accent="Impact" breakBeforeAccent={false} />
                             <p className="car-lead">
                                 We blend breakthrough research with real-world delivery — from AI assistants
                                 and enterprise platforms to the intelligent systems that power modern businesses.
@@ -473,7 +510,7 @@ const Careers = () => {
                         viewport={{ once: true }}
                         transition={{ duration: 0.45 }}
                     >
-                        <AccentTitle as="h2" title="Don't see the right" accent="role?" />
+                        <AccentTitle as="h2" title="Don't see the right" accent="role?" breakBeforeAccent={false} />
                         <p>Send a general application and we will contact you when a matching role opens.</p>
                         <div className="car-cta-actions">
                             <Link to="/apply-now" className="car-btn car-btn-primary">

@@ -9,6 +9,9 @@ import CookieConsent from './components/CookieConsent';
 import MetaPixel from './components/MetaPixel';
 import Gtm from './components/Gtm';
 import { legacyServiceTarget } from './data/services/legacyPaths';
+/* Load last so thin Teko titles win over page CSS */
+import './headingScale.css';
+import './eyebrowScale.css';
 
 const About = lazy(() => import('./pages/About'));
 const Services = lazy(() => import('./pages/Services'));

@@ -1,203 +1,73 @@
-/* Title sheen: navy on light surfaces, blue→white on dark surfaces. */
+/*
+ * Sheen disabled for display titles — solid thin Tanker only
+ * (sheen gradients made heroes look heavy / faux-bold)
+ */
 
-@keyframes kg-heading-sheen {
-    0%,
-    22% { background-position: 100% 0; }
-    48%,
-    100% { background-position: 0% 0; }
-}
-
-/* Light surfaces — navy base with soft sweep */
 body .pg-hero h1,
 body .legal-header h1,
 body .sidebar-job-card h1,
 body .hr-head:not(.hr-head--light) h2,
 body .pg-section-head h2,
 body .pg-split-copy h2,
-body :is(h1, h2) .rv-word-inner:not(.rv-accent) {
-    color: transparent;
-    background-image: linear-gradient(
-        105deg,
-        #0c213d 0%,
-        #0c213d 42%,
-        #4d6d92 49%,
-        #f7b15a 51%,
-        #0c213d 58%,
-        #0c213d 100%
-    );
-    background-size: 240% 100%;
-    background-position: 100% 0;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: kg-heading-sheen 8s ease-in-out infinite;
-}
-
-/* Home headings: solid fill only — no sheen border on Built / Delivery / etc. */
-body .hm-who-head h2,
-body .hm-who-head h2 span,
-body .hm-who-head :is(h1, h2) .rv-word-inner:not(.rv-accent),
-body .hm-band-head h2,
-body .hm-band-head h2 span,
-body .hm-band-head :is(h1, h2) .rv-word-inner:not(.rv-accent),
-body .hm-work-title,
-body .hm-work-title span,
-body .hm-work-title .rv-word-inner:not(.rv-accent) {
-    animation: none !important;
-    color: #0c213d !important;
-    background: none !important;
-    background-image: none !important;
-    -webkit-background-clip: initial !important;
-    background-clip: initial !important;
-    -webkit-text-fill-color: #0c213d !important;
-    -webkit-text-stroke: 0 !important;
-    text-shadow: none !important;
-}
-
-body .hm-who-head :is(h1, h2) .rv-word-inner.rv-accent,
-body .hm-band-head :is(h1, h2) .rv-word-inner.rv-accent,
-body .hm-work-title .rv-word-inner.rv-accent,
-body .hm-who-head h2 .rv-accent,
-body .hm-band-head h2 .rv-accent,
-body .hm-who-head h2 .hm-title-accent,
-body .hm-band-head h2 .hm-title-accent {
-    animation: none !important;
-    color: #f7941d !important;
-    background: none !important;
-    background-image: none !important;
-    -webkit-text-fill-color: #f7941d !important;
-    -webkit-text-stroke: 0 !important;
-    text-shadow: none !important;
-}
-
-/* Careers hero sits on a white card — solid navy, never fade to white */
+body .con-hero h1,
+body .hx-title,
+body .ab-title,
+body .lx-hero h1,
 body .car-hero h1,
-body .car-hero h1 span,
-body .car-hero h1 .rv-word-inner:not(.rv-accent) {
+body :is(h1, h2) .rv-word-inner:not(.rv-accent),
+body :is(h1, h2) .rv-word-inner.rv-accent,
+body .hx-title-mask > span,
+body .hx-title-mask > em,
+body .hx-title-accent {
     animation: none !important;
-    color: #0c213d !important;
     background: none !important;
     background-image: none !important;
     -webkit-background-clip: initial !important;
     background-clip: initial !important;
-    -webkit-text-fill-color: #0c213d !important;
     -webkit-text-stroke: 0 !important;
+    text-shadow: none !important;
 }
 
-body .car-hero h1 .rv-word-inner.rv-accent,
-body .car-hero h1 .rv-accent {
+body :is(h1, h2) .rv-word-inner:not(.rv-accent),
+body .hx-title-mask > span:not(.hx-title-accent) {
+    color: #0c213d !important;
+    -webkit-text-fill-color: #0c213d !important;
+}
+
+body :is(h1, h2) .rv-word-inner.rv-accent,
+body .hx-title-accent,
+body .hm-title-accent {
     color: #f7941d !important;
     -webkit-text-fill-color: #f7941d !important;
-    background: none !important;
-    background-image: none !important;
-    animation: none !important;
 }
 
-/* LearnX hero is on white — thin navy sheen (same motion as other light titles) */
-body .lx-hero h1 .rv-word-inner:not(.rv-accent) {
-    color: transparent;
-    background-image: linear-gradient(
-        105deg,
-        #0c213d 0%,
-        #0c213d 42%,
-        #4d6d92 49%,
-        #f7b15a 51%,
-        #0c213d 58%,
-        #0c213d 100%
-    );
-    background-size: 240% 100%;
-    background-position: 100% 0;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: kg-heading-sheen 8s ease-in-out infinite;
-}
-
-/* Dark / navy surfaces — blue → white so titles stay readable */
+/* Dark surfaces keep white navy-words (not light About hero) */
 body .dv-banner-copy h1 .rv-word-inner:not(.rv-accent),
-body .ab-hero h1 .rv-word-inner:not(.rv-accent),
 body .svc-hero h1 .rv-word-inner:not(.rv-accent),
 body .hr-hero h1 .hr-word,
 body .hr-hero h1 .rv-word-inner:not(.rv-accent),
 body .pg-section--navy .pg-section-head h2 .rv-word-inner:not(.rv-accent),
 body .pg-section--navy .pg-split-copy h2 .rv-word-inner:not(.rv-accent),
-body .pg-section--navy :is(h1, h2) .rv-word-inner:not(.rv-accent),
-body .ab-head--light :is(h1, h2) .rv-word-inner:not(.rv-accent) {
-    color: transparent;
-    background-image: linear-gradient(
-        105deg,
-        #6ea3d8 0%,
-        #ffffff 38%,
-        #d7e8f8 48%,
-        #ffffff 58%,
-        #8eb6de 100%
-    );
-    background-size: 220% 100%;
-    background-position: 100% 0;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: kg-heading-sheen 8s ease-in-out infinite;
+body .ab-head--light :is(h1, h2) .rv-word-inner:not(.rv-accent),
+body .hm-talk-copy h2,
+body .hm-talk-copy h2 .rv-word-inner:not(.rv-accent),
+body .hm-cta h2,
+body .hm-cta h2 .rv-word-inner:not(.rv-accent),
+body .in-cta h2,
+body .in-page .in-cta h2,
+body .in-cta h2 .rv-word-inner:not(.rv-accent),
+body .car-hero h1,
+body .car-hero h1 .rv-word-inner:not(.rv-accent),
+body .pg-cta h2,
+body .pg-cta .pg-cta-copy h2,
+body .pg-cta .pg-cta-copy h2 .rv-word-inner:not(.rv-accent) {
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
 }
 
-/* Accent words stay solid orange — no sheen stroke / outline */
-body :is(h1, h2) .rv-word-inner.rv-accent,
-body .hm-who-head h2 .rv-accent,
-body .hm-band-head h2 .rv-accent,
-body .hm-title-accent {
-    animation: none !important;
+body .pg-cta .pg-cta-copy h2 .rv-word-inner.rv-accent,
+body .in-cta h2 .rv-accent,
+body .hm-cta h2 .rv-accent {
     color: #f7941d !important;
-    background: none !important;
-    background-image: none !important;
     -webkit-text-fill-color: #f7941d !important;
-    -webkit-text-stroke: 0 !important;
-    text-shadow: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    body .pg-hero h1,
-    body .legal-header h1,
-    body .sidebar-job-card h1,
-    body .hr-head:not(.hr-head--light) h2,
-    body .pg-section-head h2,
-    body .pg-split-copy h2,
-    body :is(h1, h2) .rv-word-inner:not(.rv-accent) {
-        animation: none;
-        color: #0c213d;
-        background: none;
-        -webkit-text-fill-color: #0c213d;
-    }
-
-    body .dv-banner-copy h1 .rv-word-inner:not(.rv-accent),
-    body .ab-hero h1 .rv-word-inner:not(.rv-accent),
-    body .svc-hero h1 .rv-word-inner:not(.rv-accent),
-    body .hr-hero h1 .hr-word,
-    body .hr-hero h1 .rv-word-inner:not(.rv-accent),
-    body .pg-section--navy .pg-section-head h2 .rv-word-inner:not(.rv-accent),
-    body .pg-section--navy .pg-split-copy h2 .rv-word-inner:not(.rv-accent),
-    body .pg-section--navy :is(h1, h2) .rv-word-inner:not(.rv-accent),
-    body .ab-head--light :is(h1, h2) .rv-word-inner:not(.rv-accent) {
-        animation: none;
-        color: #fff;
-        background: none;
-        -webkit-text-fill-color: #fff;
-    }
-
-    body .lx-hero h1 .rv-word-inner:not(.rv-accent) {
-        animation: none;
-        color: #0c213d;
-        background: none;
-        -webkit-text-fill-color: #0c213d;
-    }
-
-    body .car-hero h1 .rv-word-inner:not(.rv-accent) {
-        color: #0c213d;
-        -webkit-text-fill-color: #0c213d;
-    }
-
-    body .ab-head--light :is(h1, h2) .rv-word-inner.rv-accent,
-    body :is(h1, h2) .rv-word-inner.rv-accent {
-        color: #f7941d;
-        -webkit-text-fill-color: #f7941d;
-    }
 }

@@ -27,37 +27,42 @@ const DIVISION_META = [
     {
         id: 'it-technology',
         title: 'IT & Technology',
+        kind: 'Build & run systems',
         icon: Code2,
-        src: '/images/hero-generated/hx-svc-it.jpg',
-        alt: 'Hand arranging IT blocks with code, cloud, chip, and monitor icons',
+        src: '/images/hero-generated/hx-svc-it.jpg?v=3',
+        alt: 'Engineer working on software and network systems at a desk',
     },
     {
         id: 'ai-media-creative',
-        title: 'AI Media & Creative',
+        title: 'AI Media',
+        kind: 'Brand, video & content',
         icon: Clapperboard,
-        src: '/images/hero-generated/hx-svc-media.jpg',
-        alt: 'Creative desk with camera, play, and design tool icons on wooden blocks',
+        src: '/images/hero-generated/hx-svc-media.jpg?v=3',
+        alt: 'Creative professional reviewing visual assets on a design monitor',
     },
     {
         id: 'business-outsourcing',
         title: 'Outsourcing',
+        kind: 'Support & back office',
         icon: Headset,
-        src: '/images/hero-generated/hx-svc-outsourcing.jpg',
-        alt: 'Hand arranging outsourcing blocks with headset, globe, and team icons',
+        src: '/images/hero-generated/hx-svc-outsourcing.jpg?v=3',
+        alt: 'Customer support team working with headsets in a delivery centre',
     },
     {
         id: 'hr-solutions',
         title: 'HR Solutions',
+        kind: 'Hire, staff & payroll',
         icon: UserSearch,
-        src: '/images/hero-generated/hx-svc-hr.jpg',
-        alt: 'Hand selecting a talent block from a row of wooden people icons',
+        src: '/images/hero-generated/hx-svc-hr.jpg?v=3',
+        alt: 'HR interview and hiring conversation in a modern office',
     },
     {
         id: 'edtech',
-        title: 'EdTech Products',
+        title: 'EdTech',
+        kind: 'Learning platforms',
         icon: BookOpen,
-        src: '/images/hero-generated/hx-svc-edtech.jpg',
-        alt: 'Hand arranging EdTech blocks with book, graduation cap, and learning icons',
+        src: '/images/hero-generated/hx-svc-edtech.jpg?v=3',
+        alt: 'Teacher and students using tablets for digital learning in a classroom',
     },
 ];
 
@@ -83,12 +88,20 @@ const entrance = (reduced, delay) => (
 );
 
 const TITLE_LINES = [
-    { key: 'biz', nodes: [{ text: 'Empowering Businesses.' }] },
+    {
+        key: 'biz',
+        words: [
+            { text: 'Empowering' },
+            { text: 'Businesses.' },
+        ],
+    },
     {
         key: 'talent',
-        nodes: [
-            { text: 'Connecting Talent. ' },
-            { text: 'Driving Innovation.', accent: true },
+        words: [
+            { text: 'Connecting' },
+            { text: 'Talent.' },
+            { text: 'Driving', accent: true },
+            { text: 'Innovation.', accent: true },
         ],
     },
 ];
@@ -143,13 +156,13 @@ const HeroShowcase = () => {
                                     className="hx-title-line"
                                     variants={reduced ? undefined : titleLine}
                                 >
-                                    {line.nodes.map((node) => (
-                                        <span key={node.text} className="hx-title-mask">
+                                    {line.words.map((word, wi) => (
+                                        <span key={`${line.key}-${wi}`} className="hx-title-mask">
                                             <motion.span
-                                                className={node.accent ? 'hx-title-accent' : undefined}
+                                                className={word.accent ? 'hx-title-accent' : undefined}
                                                 variants={reduced ? undefined : titleWord}
                                             >
-                                                {node.text}
+                                                {word.text}
                                             </motion.span>
                                         </span>
                                     ))}
@@ -163,18 +176,9 @@ const HeroShowcase = () => {
 
                         <motion.div className="hx-description" {...entrance(reduced, 0.5)}>
                             <p>
-                                Kam Global AI is an international technology and business solutions
-                                company, headquartered in Kuwait, with operations in India and a growing
-                                global network.
-                            </p>
-                            <p>
-                                We empower businesses and educational institutions through our five core
-                                business divisions:{' '}
-                                <Link to="/services/it-technology">IT &amp; Technology Solutions and Services</Link>,{' '}
-                                <Link to="/services/ai-media-creative">AI Media &amp; Creative Solutions</Link>,{' '}
-                                <Link to="/services/business-outsourcing">Outsourcing Solutions</Link>,{' '}
-                                <Link to="/services/hr-solutions">HR Solutions</Link>, and{' '}
-                                <Link to="/services/edtech">EdTech Products &amp; Solutions</Link>.
+                                A global solutions partner headquartered in Kuwait, with India as our
+                                delivery engine. Technology, media, outsourcing, HR and EdTech under one
+                                team.
                             </p>
                         </motion.div>
                     </div>
@@ -224,22 +228,25 @@ const HeroShowcase = () => {
                                         onFocus={() => setActiveId(item.id)}
                                         aria-describedby="hx-division-preview"
                                     >
-                                        <span className="hx-division-media">
-                                            <img
-                                                src={item.src}
-                                                alt={item.alt}
-                                                width={640}
-                                                height={480}
-                                                loading="lazy"
-                                                decoding="async"
-                                            />
-                                        </span>
-                                        <span className="hx-division-meta">
+                                        <img
+                                            className="hx-division-photo"
+                                            src={item.src}
+                                            alt={item.alt}
+                                            width={640}
+                                            height={480}
+                                            loading="lazy"
+                                            decoding="async"
+                                        />
+                                        <span className="hx-division-shade" aria-hidden="true" />
+                                        <span className="hx-division-body">
                                             <span className="hx-division-icon" aria-hidden="true">
                                                 <Icon size={15} strokeWidth={2.2} />
                                             </span>
-                                            <span className="hx-division-title">{item.title}</span>
-                                            <ArrowUpRight className="hx-division-arrow" size={14} strokeWidth={2.2} aria-hidden="true" />
+                                            <span className="hx-division-text">
+                                                <span className="hx-division-title">{item.title}</span>
+                                                <span className="hx-division-kind">{item.kind}</span>
+                                            </span>
+                                            <ArrowUpRight className="hx-division-arrow" size={15} strokeWidth={2.2} aria-hidden="true" />
                                         </span>
                                     </Link>
                                 </motion.div>

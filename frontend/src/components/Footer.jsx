@@ -92,6 +92,7 @@ const companyGroups = [
         links: [
             { label: 'Products', to: '/products' },
             { label: 'LearnX', to: '/products/learnx' },
+            { label: 'Kam Global HR', to: '/products/kam-global-hr' },
             { label: 'Resources', to: '/resources' },
             { label: 'Case Studies', to: '/resources/case-studies' },
         ],

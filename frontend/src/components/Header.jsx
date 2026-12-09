@@ -76,8 +76,8 @@ const navLinks = [
     path: '/products',
     intro: {
       eyebrow: 'Digital Products',
-      title: 'Our education platforms',
-      text: 'Live products for schools, coaching institutes and learners.',
+      title: 'Platforms we operate',
+      text: 'Live products for education, workforce staffing, payroll and HR operations.',
       cta: { label: 'All products', to: '/products' },
     },
     products: true,
@@ -90,6 +90,7 @@ const navLinks = [
       { name: 'LearnX', desc: 'School ERP + LMS + AI Studio', path: '/products/learnx', badge: 'Live', theme: 'learnx', site: 'https://learnx.school', domain: 'learnx.school' },
       { name: 'EduAiTutors', desc: 'NEET & JEE coaching', path: '/products/eduaitutors', badge: 'Live', theme: 'edu', site: 'https://eduaitutors.com', domain: 'eduaitutors.com' },
       { name: 'AI-Powered LMS', desc: 'Pre-KG to Grade 12', path: '/products/ai-powered-lms', badge: 'Live', theme: 'lms', site: 'https://kam.eduaitutors.online', domain: 'kam.eduaitutors.online' },
+      { name: 'Kam Global HR', desc: 'Staffing, payroll & HRMS', path: '/products/kam-global-hr', badge: 'Live', theme: 'hr', site: 'https://kamglobalhr.com', domain: 'kamglobalhr.com' },
     ],
   },
   {

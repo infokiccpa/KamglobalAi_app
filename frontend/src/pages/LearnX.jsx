@@ -68,16 +68,16 @@ const pillars = [
 ];
 
 const qpSteps = [
-    'Name the paper — title, academic year, paper type',
-    'Select board — CBSE, ICSE, IGCSE, or State Boards',
-    'Choose grade & subject',
-    'Pick chapters & sub-topics for the current year',
-    'Set difficulty & Bloom’s levels',
-    'Configure question distribution by assessment type',
-    'Upload reference papers or question banks',
-    'Preview & edit — regenerate one question or the full paper',
-    'Brand & export — logo, header, date, duration, print-ready PDF',
-    'Insights & bank — frequency cues and reusable question banks',
+    { title: 'Name the paper', detail: 'Title, year, paper type' },
+    { title: 'Select the board', detail: 'CBSE, ICSE, IGCSE, State' },
+    { title: 'Grade & subject', detail: 'Class and subject lock-in' },
+    { title: 'Chapters & topics', detail: 'Current-year syllabus map' },
+    { title: 'Difficulty & Bloom’s', detail: 'Level mix per section' },
+    { title: 'Question mix', detail: 'By assessment type' },
+    { title: 'Reference banks', detail: 'Upload papers or banks' },
+    { title: 'Preview & edit', detail: 'Regenerate one or all' },
+    { title: 'Brand & export', detail: 'Print-ready PDF' },
+    { title: 'Insights & bank', detail: 'Reuse and frequency cues' },
 ];
 
 const modules = [
@@ -309,12 +309,16 @@ const LearnX = () => {
                                 title="One Connected Platform for Smarter Schools and Better"
                                 accent="Learning"
                             />
-                            <p className="lx-hero-lead">
-                                Transform school administration, academic management and digital learning through a
-                                unified education management platform. LearnX.school brings together School ERP,
-                                Learning Management System and intelligent digital capabilities to help educational
-                                institutions manage operations, connect stakeholders and improve the education experience.
-                            </p>
+                            <div className="lx-hero-lead">
+                                <p>
+                                    Transform school administration, academics and digital learning on one education
+                                    management platform.
+                                </p>
+                                <p>
+                                    School ERP, LMS and digital tools help institutions run operations and improve the
+                                    learning experience.
+                                </p>
+                            </div>
                             <div className="lx-hero-actions">
                                 <a href="#demo" className="lx-btn lx-btn-primary">
                                     Request a Demo <ArrowRight size={16} />
@@ -371,25 +375,20 @@ const LearnX = () => {
             <section id="what" className="lx-what">
                 <div className="container">
                     <div className="lx-what-grid">
-                        <div>
+                        <div className="lx-what-copy">
                             <Eyebrow>Product Overview</Eyebrow>
                             <AccentTitle as="h2" title="What is" accent="LearnX?" />
                             <p>
-                                LearnX is an end-to-end, multi-tenant school management platform designed for modern
-                                Indian campuses. It brings your white-label school website, admin ERP, role-based
-                                portals, LMS, and AI Academic Studio into one secure ecosystem — so every stakeholder
-                                works from the same source of truth.
+                                LearnX is a multi-tenant school platform for modern Indian campuses — website, ERP,
+                                portals, LMS and AI Academic Studio in one system.
                             </p>
                             <p>
-                                Instead of juggling separate tools for fees, attendance, transport, exams, and parent
-                                communication, schools enable only the modules they need and grow into more as they
-                                scale. Whether you run one campus or a multi-branch group, LearnX keeps processes
-                                consistent while isolating each school’s data with strong role-based access.
+                                Enable the modules you need for fees, attendance, transport and exams, then add more as
+                                you grow across one campus or many branches.
                             </p>
                             <p>
-                                Built around real Indian academic workflows — unit tests, board exams, PTMs, report
-                                cards, and board-aligned assessments — LearnX helps management, teachers, parents, and
-                                students stay aligned every day.
+                                Built for Indian workflows — unit tests, board exams, PTMs and report cards — so every
+                                stakeholder stays aligned.
                             </p>
                         </div>
                         <div className="lx-what-visual">
@@ -454,7 +453,7 @@ const LearnX = () => {
                     <div className="lx-section-header">
                         <Eyebrow center>Product Pillars</Eyebrow>
                         <AccentTitle as="h2" title="Five pillars that power every" accent="campus" />
-                        <p>Everything your school needs — modular, connected, and ready for Indian boards.</p>
+                        <p>Modular, connected, and ready for Indian boards.</p>
                     </div>
                     <div className="lx-pillars-grid">
                         {pillars.map((p, i) => (
@@ -482,33 +481,44 @@ const LearnX = () => {
             <section id="ai-studio" className="lx-ai">
                 <div className="container">
                     <div className="lx-ai-grid">
-                        <div>
+                        <div className="lx-ai-copy">
                             <Eyebrow>Key Differentiator</Eyebrow>
-                            <AccentTitle as="h2" title="AI Academic Studio — built for classroom" accent="reality" />
+                            <AccentTitle
+                                as="h2"
+                                title="AI Academic Studio — built for classroom"
+                                accent="reality"
+                                breakBeforeAccent={false}
+                            />
                             <p className="lx-lead">
-                                Help teachers create board-aligned assessments and lessons faster — with full control
-                                to preview, edit, and regenerate every question.
+                                Board-aligned papers, lesson PPTs, evaluation support and proctoring-ready flows for
+                                CBSE, ICSE, IGCSE and State Board classrooms — with preview, edit and regenerate on
+                                every question.
                             </p>
-                            <p>
-                                Supports Question Paper Generation, Lesson PPT Generation, Answer Sheet Evaluation
-                                support, and proctoring-ready workflows for CBSE, ICSE, IGCSE, and State Board classrooms.
-                            </p>
-                            <h3 className="lx-ai-steps-title">AI Question Paper Generator — workflow</h3>
-                            <ol className="lx-ai-steps">
-                                {qpSteps.map((step, i) => (
-                                    <li key={step}>
-                                        <span>{i + 1}</span>
-                                        {step}
-                                    </li>
-                                ))}
-                            </ol>
-                            <p className="lx-ai-note">
-                                <strong>Teacher-only:</strong> Answer keys stay on-screen for teachers — not
-                                downloadable as a student-facing file.
-                            </p>
-                            <a href="#demo" className="lx-btn lx-btn-primary">
-                                See AI Academic Studio in a Demo <ArrowRight size={16} />
-                            </a>
+                            <div className="lx-ai-workflow">
+                                <div className="lx-ai-workflow-head">
+                                    <h3 className="lx-ai-steps-title">Question paper workflow</h3>
+                                    <span>10 steps</span>
+                                </div>
+                                <ol className="lx-ai-steps">
+                                    {qpSteps.map((step, i) => (
+                                        <li key={step.title}>
+                                            <span aria-hidden="true">{i + 1}</span>
+                                            <div>
+                                                <strong>{step.title}</strong>
+                                                <em>{step.detail}</em>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ol>
+                            </div>
+                            <div className="lx-ai-footer">
+                                <p className="lx-ai-note">
+                                    <strong>Teacher-only:</strong> Answer keys stay on-screen — not a student download.
+                                </p>
+                                <a href="#demo" className="lx-btn lx-btn-primary">
+                                    See AI Academic Studio in a Demo <ArrowRight size={16} />
+                                </a>
+                            </div>
                         </div>
                         <div className="lx-ai-visual">
                             <img
@@ -529,19 +539,19 @@ const LearnX = () => {
                         <AccentTitle as="h2" title="Explore LearnX" accent="modules" />
                         <p>Start with what you need today. Add more as your campus grows.</p>
                     </div>
-                    <div className="lx-modules-grid">
+                    <ul className="lx-modules-grid">
                         {modules.map((m) => (
-                            <div key={m.title} className="lx-module-card">
+                            <li key={m.title} className="lx-module-card">
                                 <span className="lx-module-icon" aria-hidden="true">
-                                    <m.icon size={18} strokeWidth={1.75} />
+                                    <m.icon size={17} strokeWidth={1.75} />
                                 </span>
-                                <div>
-                                    <h3>{m.title}</h3>
-                                    <p>{m.desc}</p>
-                                </div>
-                            </div>
+                                <p className="lx-module-line">
+                                    <strong>{m.title}</strong>
+                                    <span>{m.desc}</span>
+                                </p>
+                            </li>
                         ))}
-                    </div>
+                    </ul>
                 </div>
             </section>
 

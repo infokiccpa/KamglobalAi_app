@@ -53,8 +53,9 @@ const IndustryDetail = () => {
                 tone="cream"
                 eyebrow="Industry Context"
                 title="Start with the Workflow and Its Constraints"
-                image={industry.image}
-                imageAlt=""
+                image={industry.contextImage || industry.image}
+                imageAlt={industry.contextAlt || ''}
+                reverse
                 cta={{ label: 'Discuss a Requirement', to: contactLink(subject) }}
             >
                 <p>

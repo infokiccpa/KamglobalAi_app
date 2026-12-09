@@ -26,7 +26,7 @@ export const divisionHeroes = {
     'it-technology': {
         tagline: 'Software, cloud, AI and support — scoped clearly before delivery starts.',
         image: '/images/hero-generated/hx-svc-it.jpg',
-        alt: 'Technology team working with software and cloud systems',
+        alt: 'Engineer working on software and network systems at a desk',
         highlights: [
             { icon: Code2, label: 'Build Reliable Software' },
             { icon: Cloud, label: 'Scale On The Cloud' },
@@ -37,7 +37,7 @@ export const divisionHeroes = {
     'ai-media-creative': {
         tagline: 'Brand, video, content and campaigns — reviewed by people before delivery.',
         image: '/images/hero-generated/hx-svc-media.jpg',
-        alt: 'Creative desk with media and design tools',
+        alt: 'Creative professional reviewing visual assets on a design monitor',
         highlights: [
             { icon: PenTool, label: 'Strengthen Your Brand' },
             { icon: Video, label: 'Produce Clear Media' },
@@ -48,7 +48,7 @@ export const divisionHeroes = {
     'business-outsourcing': {
         tagline: 'Customer support, sales and back-office capacity with clear ownership.',
         image: '/images/hero-generated/hx-svc-outsourcing.jpg',
-        alt: 'Operations team supporting global delivery',
+        alt: 'Customer support team working with headsets in a delivery centre',
         highlights: [
             { icon: Headset, label: 'Support Your Customers' },
             { icon: TrendingUp, label: 'Grow Sales Pipelines' },
@@ -70,7 +70,7 @@ export const divisionHeroes = {
     edtech: {
         tagline: 'Learning platforms and education products for schools and institutions.',
         image: '/images/hero-generated/hx-svc-edtech.jpg',
-        alt: 'Education technology and digital learning tools',
+        alt: 'Teacher and students using tablets for digital learning in a classroom',
         highlights: [
             { icon: School, label: 'Run School Systems' },
             { icon: BookOpen, label: 'Deliver Digital Learning' },

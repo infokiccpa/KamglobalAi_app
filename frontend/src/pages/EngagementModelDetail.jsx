@@ -10,11 +10,23 @@ import './EngagementModelDetail.css';
 
 const SIDE_LABEL = { client: 'You', kam: 'KAM Global AI', shared: 'Together' };
 
+const easeOut = [0.22, 1, 0.36, 1];
+
 const reveal = {
-    initial: { opacity: 0, y: 18 },
+    initial: { opacity: 0, y: 20 },
     whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, margin: '-60px' },
-    transition: { duration: 0.45, ease: 'easeOut' },
+    viewport: { once: true, margin: '-70px' },
+    transition: { duration: 0.5, ease: easeOut },
+};
+
+const staggerParent = {
+    hidden: {},
+    show: { transition: { staggerChildren: 0.1, delayChildren: 0.05 } },
+};
+
+const staggerItem = {
+    hidden: { opacity: 0, y: 18, scale: 0.97 },
+    show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.45, ease: easeOut } },
 };
 
 const AtAGlance = ({ model }) => {
@@ -25,7 +37,13 @@ const AtAGlance = ({ model }) => {
         { icon: Gauge, label: 'Engagement shape', value: model.compare.shape },
     ];
     return (
-        <div className="em-glance">
+        <motion.div
+            className="em-glance"
+            initial={{ opacity: 0, y: 24, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.55, delay: 0.12, ease: easeOut }}
+            whileHover={{ y: -4 }}
+        >
             <div className="em-glance-head">
                 <span className="em-glance-icon" aria-hidden="true"><Icon size={20} /></span>
                 <span>
@@ -34,37 +52,53 @@ const AtAGlance = ({ model }) => {
                 </span>
             </div>
             <dl className="em-glance-rows">
-                {rows.map((r) => (
-                    <div key={r.label} className="em-glance-row">
+                {rows.map((r, i) => (
+                    <motion.div
+                        key={r.label}
+                        className="em-glance-row"
+                        initial={{ opacity: 0, x: 12 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.4, delay: 0.28 + i * 0.08, ease: easeOut }}
+                    >
                         <dt><r.icon size={15} aria-hidden="true" /> {r.label}</dt>
                         <dd>{r.value}</dd>
-                    </div>
+                    </motion.div>
                 ))}
             </dl>
-        </div>
+        </motion.div>
     );
 };
 
 const RoleFlow = ({ nodes }) => (
-    <ol className="em-flow">
+    <motion.ol
+        className="em-flow"
+        variants={staggerParent}
+        initial="hidden"
+        whileInView="show"
+        viewport={{ once: true, margin: '-60px' }}
+    >
         {nodes.map((n, i) => (
             <Fragment key={n.label}>
                 <motion.li
                     className={`em-flow-node em-flow-node--${n.side || 'shared'}`}
-                    {...reveal}
-                    transition={{ ...reveal.transition, delay: i * 0.08 }}
+                    variants={staggerItem}
+                    whileHover={{ y: -5, transition: { duration: 0.2 } }}
                 >
+                    <span className="em-flow-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                     <span className="em-flow-side">{SIDE_LABEL[n.side] || SIDE_LABEL.shared}</span>
                     <span className="em-flow-icon" aria-hidden="true"><n.icon size={20} strokeWidth={1.75} /></span>
                     <strong>{n.label}</strong>
                     <span className="em-flow-sub">{n.sub}</span>
                 </motion.li>
                 {i < nodes.length - 1 && (
-                    <li className="em-flow-arrow" aria-hidden="true"><ArrowRight size={18} /></li>
+                    <motion.li className="em-flow-arrow" aria-hidden="true" variants={staggerItem}>
+                        <span className="em-flow-arrow-line" />
+                        <ArrowRight size={16} />
+                    </motion.li>
                 )}
             </Fragment>
         ))}
-    </ol>
+    </motion.ol>
 );
 
 const EngagementModelDetail = () => {
@@ -79,9 +113,10 @@ const EngagementModelDetail = () => {
         { label: model.name, to: `/engagement-models/${model.slug}` },
     ];
     const alternatives = (model.related || []).map(getEngagementModel).filter(Boolean);
+    const isProject = model.slug === 'project-outsourcing';
 
     return (
-        <div className="pg-page em-page" key={model.slug}>
+        <div className={`pg-page em-page${isProject ? ' em-page--project' : ''}`} key={model.slug}>
             <Seo title={model.seo.title} description={model.seo.description} path={`/engagement-models/${model.slug}`} crumbs={crumbs} />
 
             <PageHero
@@ -115,11 +150,17 @@ const EngagementModelDetail = () => {
                     <motion.div className="em-fit-col" {...reveal}>
                         <h3>Good fit when</h3>
                         <ul className="em-fit-list">
-                            {model.fit.map((f) => (
-                                <li key={f}>
+                            {model.fit.map((f, i) => (
+                                <motion.li
+                                    key={f}
+                                    initial={{ opacity: 0, x: -10 }}
+                                    whileInView={{ opacity: 1, x: 0 }}
+                                    viewport={{ once: true }}
+                                    transition={{ duration: 0.35, delay: i * 0.06, ease: easeOut }}
+                                >
                                     <CheckCircle2 size={18} aria-hidden="true" />
                                     <span>{f}</span>
-                                </li>
+                                </motion.li>
                             ))}
                         </ul>
                     </motion.div>
@@ -155,14 +196,24 @@ const EngagementModelDetail = () => {
                 title="Agreed Before Work Starts"
                 intro="Before mobilisation, we clarify and document:"
             >
-                <ol className="em-define">
+                <motion.ol
+                    className="em-define"
+                    variants={staggerParent}
+                    initial="hidden"
+                    whileInView="show"
+                    viewport={{ once: true, margin: '-50px' }}
+                >
                     {model.define.map((d, i) => (
-                        <motion.li key={d} {...reveal} transition={{ ...reveal.transition, delay: Math.min(i, 7) * 0.04 }}>
+                        <motion.li
+                            key={d}
+                            variants={staggerItem}
+                            whileHover={{ y: -3, transition: { duration: 0.18 } }}
+                        >
                             <span className="em-define-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                             <span>{d}</span>
                         </motion.li>
                     ))}
-                </ol>
+                </motion.ol>
             </Section>
 
             <Section

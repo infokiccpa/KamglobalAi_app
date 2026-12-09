@@ -113,6 +113,7 @@ const ServiceCategory = () => {
                         title={page.overviewTitle || category.title}
                         image={page.splitImage || page.image}
                         imageAlt={page.splitImageAlt || page.imageAlt || ''}
+                        reverse
                         cta={{ label: page.overviewCta || page.ctaLabel || 'Discuss your project', to: enquire }}
                     >
                         {(Array.isArray(page.intro) ? page.intro : [page.intro]).map((paragraph) => (
@@ -150,7 +151,6 @@ const ServiceCategory = () => {
                         title={page.midTitle || category.title}
                         image={page.midImage || page.splitImage || page.image}
                         imageAlt={page.midImageAlt || page.splitImageAlt || page.imageAlt || ''}
-                        reverse
                         cta={{ label: page.ctaLabel || 'Discuss your project', to: enquire }}
                     >
                         {(Array.isArray(page.midBody) ? page.midBody : [page.midBody]).filter(Boolean).map((paragraph) => (

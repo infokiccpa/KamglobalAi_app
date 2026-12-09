@@ -84,6 +84,15 @@ const products = [
         to: '/products/ai-powered-lms',
         icon: Brain,
     },
+    {
+        theme: 'hr',
+        badge: 'Live',
+        title: 'Kam Global HR',
+        tag: 'Staffing · Payroll · HRMS',
+        desc: 'Recruitment, staffing and payroll with HRMS and ATS visibility.',
+        to: '/products/kam-global-hr',
+        icon: Users,
+    },
 ];
 
 const industries = [
@@ -319,8 +328,9 @@ const WhoWeAreSection = () => {
                         <AccentTitle
                             as="h2"
                             id="hm-who-title"
-                            title="Technology, Talent, Operations and"
-                            accent="Media"
+                            className="hm-who-title"
+                            title="Technology, Talent, Operations"
+                            accent={'and\u00A0Media'}
                         />
                         <p className="hm-who-lead">
                             One global partner for technology, creative, outsourcing, HR and EdTech — backed by
@@ -395,12 +405,18 @@ const ProcessJourney = () => (
             {processSteps.map((step, index) => {
                 const Icon = step.icon;
                 return (
-                    <motion.li key={step.title} className="hm-work-step" variants={fadeUpItem}>
-                        <span className="hm-work-step-index" aria-hidden="true">
-                            {String(index + 1).padStart(2, '0')}
-                        </span>
-                        <span className="hm-work-step-icon" aria-hidden="true">
-                            <Icon size={18} strokeWidth={2} />
+                    <motion.li
+                        key={step.title}
+                        className="hm-work-step"
+                        variants={fadeUpItem}
+                    >
+                        <span className="hm-work-step-head">
+                            <span className="hm-work-step-icon" aria-hidden="true">
+                                <Icon size={17} strokeWidth={2} />
+                            </span>
+                            <span className="hm-work-step-index" aria-hidden="true">
+                                {String(index + 1).padStart(2, '0')}
+                            </span>
                         </span>
                         <h3>{step.title}</h3>
                         <p>{step.desc}</p>
@@ -492,9 +508,11 @@ const ProductShowcase = () => (
                             </span>
                             <span className="hm-prod-live">{product.badge}</span>
                         </span>
-                        <h3>{product.title}</h3>
-                        <span className="hm-prod-tag">{product.tag}</span>
-                        <p>{product.desc}</p>
+                        <div className="hm-prod-body">
+                            <h3>{product.title}</h3>
+                            <span className="hm-prod-tag">{product.tag}</span>
+                            <p>{product.desc}</p>
+                        </div>
                         <span className="hm-prod-link">
                             View product <ArrowRight size={14} aria-hidden="true" />
                         </span>
@@ -615,11 +633,12 @@ const Home = () => {
                             <AccentTitle
                                 as="h2"
                                 id="hm-products-title"
-                                title="Education products, clearly"
-                                accent="built"
+                                className="hm-products-title"
+                                title="Four live products."
+                                accent="Clearly built."
                             />
                             <p className="hm-band-lead">
-                                Three live products for schools, coaching institutes and learners.
+                                Education platforms plus workforce software for staffing and payroll.
                             </p>
                         </header>
                     </Reveal>
@@ -646,7 +665,7 @@ const Home = () => {
                                 accent="delivery."
                             />
                             <p className="hm-band-lead">
-                                From discovery to delivery — we agree the scope first, then execute with regular reviews.
+                                We agree the scope first, then execute with regular reviews.
                             </p>
                         </header>
                     </Reveal>
@@ -662,22 +681,25 @@ const Home = () => {
             {/* 11. Why */}
             <section className="hm-why" id="why-us" aria-labelledby="hm-why-title">
                 <div className="container">
-                    <div className="hm-wy">
-                        <Reveal className="hm-wy-intro" y={18}>
-                            <header className="hm-band-head hm-band-head--compact">
-                                <p className="hm-who-kicker">Why KAM Global AI</p>
-                                <AccentTitle
-                                    as="h2"
-                                    id="hm-why-title"
-                                    title="Global capability. Local trust. Proven"
-                                    accent="execution."
-                                />
-                                <p className="hm-band-lead">
-                                    One accountable partner across technology, AI media, operations and HR —
-                                    regional trust with cost-efficient, high-quality delivery.
-                                </p>
-                            </header>
+                    <Reveal y={18}>
+                        <header className="hm-band-head hm-band-head--compact hm-wy-head">
+                            <p className="hm-who-kicker">Why KAM Global AI</p>
+                            <AccentTitle
+                                as="h2"
+                                id="hm-why-title"
+                                className="hm-why-title"
+                                title="Global capability. Local trust."
+                                accent="Proven delivery."
+                            />
+                            <p className="hm-band-lead">
+                                One accountable partner across technology, AI media, operations and HR —
+                                regional trust with cost-efficient delivery.
+                            </p>
+                        </header>
+                    </Reveal>
 
+                    <div className="hm-wy">
+                        <Reveal className="hm-wy-visual" y={16}>
                             <figure className="hm-wy-photo">
                                 <img
                                     src="/office_team_collab.webp"
@@ -745,10 +767,11 @@ const Home = () => {
             <section className="hm-presence" id="global-presence">
                 <div className="container">
                     <Reveal y={24}>
-                        <header className="hm-band-head">
+                        <header className="hm-band-head hm-presence-head">
                             <p className="hm-who-kicker">Global Presence</p>
                             <AccentTitle
                                 as="h2"
+                                className="hm-presence-title"
                                 title="Three hubs. Nine countries. One delivery"
                                 accent="standard."
                             />

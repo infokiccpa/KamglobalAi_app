@@ -48,40 +48,66 @@
     margin-bottom: 10px;
 }
 
-/* Hero */
+/* Hero — full-bleed photo + overlay */
 .car-hero {
     position: relative;
     isolation: isolate;
-    padding: 132px 0 0;
-    background: url('/images/careers/careers-hero-bg.jpg') center / cover no-repeat;
-    border-bottom: 1px solid var(--car-border);
+    display: flex;
+    flex-direction: column;
+    min-height: min(88vh, 760px);
+    padding: 120px 0 0;
+    color: #fff;
+    overflow: hidden;
+}
+
+.car-hero-media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+}
+
+.car-hero-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 35%;
+}
+
+.car-hero-shade {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(105deg, rgba(7, 17, 31, 0.92) 0%, rgba(8, 26, 49, 0.78) 48%, rgba(8, 26, 49, 0.42) 100%),
+        linear-gradient(180deg, rgba(7, 17, 31, 0.35) 0%, transparent 35%, rgba(7, 17, 31, 0.88) 100%);
 }
 
 .car-hero-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
-    gap: 28px;
-    align-items: start;
-    padding-bottom: 28px;
+    grid-template-columns: minmax(0, 1.25fr) minmax(240px, 0.75fr);
+    gap: clamp(24px, 4vw, 48px);
+    align-items: end;
+    flex: 1;
+    padding-bottom: 36px;
 }
 
 .car-hero-copy {
-    max-width: 680px;
-    padding: 28px 30px;
-    background: #fff;
-    border: 1px solid var(--car-border);
-    border-radius: 20px;
-    box-shadow: 0 18px 40px -28px rgba(12, 33, 61, 0.35);
+    max-width: 640px;
+}
+
+.car-hero .car-eyebrow {
+    color: #ffc45c;
+    margin-bottom: 12px;
 }
 
 .car-hero h1 {
-    font-family: var(--font-display), var(--font-heading);
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.12;
-    margin-bottom: 14px;
+    font-family: 'Teko', 'Tanker', sans-serif;
+    font-size: var(--kg-title, clamp(2.1rem, 3.8vw, 3.3rem));
+    font-weight: 300;
+    letter-spacing: 0.02em;
+    line-height: 0.95;
+    margin: 0 0 16px;
     text-transform: uppercase;
+    color: #fff;
 }
 
 .car-title-accent,
@@ -92,29 +118,79 @@
     color: var(--car-orange);
 }
 
-.car-hero p {
-    font-size: 16px;
-    line-height: 1.75;
-    color: var(--car-muted);
-    margin-bottom: 28px;
+.car-hero-copy > p {
+    max-width: 46ch;
+    margin: 0 0 22px;
+    font-size: 1.02rem;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.78);
 }
 
 .car-hero-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+    margin-bottom: 22px;
 }
 
-.car-hero-panel {
-    max-width: 280px;
-    width: 100%;
-    height: fit-content;
-    align-self: start;
-    padding: 16px 16px 14px;
-    background: #fff;
-    border: 1px solid var(--car-border);
-    border-radius: 16px;
-    box-shadow: 0 14px 32px -24px rgba(12, 33, 61, 0.35);
+.car-hero .car-btn-primary {
+    background: var(--car-orange);
+    color: #fff;
+    border-color: var(--car-orange);
+}
+
+.car-hero .car-btn-primary:hover {
+    background: #e07d0b;
+    border-color: #e07d0b;
+}
+
+.car-hero .car-btn-ghost {
+    background: transparent;
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+.car-hero .car-btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #fff;
+}
+
+.car-hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.car-hero-meta li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.car-hero-meta svg {
+    color: #ffc45c;
+}
+
+.car-hero-stat {
+    justify-self: end;
+    width: min(100%, 280px);
+    padding: 22px 22px 18px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.55);
 }
 
 .car-hero-count {
@@ -123,85 +199,95 @@
     gap: 10px;
     margin: 0 0 12px;
     padding-bottom: 12px;
-    border-bottom: 1px solid var(--car-border);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .car-hero-count strong {
-    font-family: var(--font-display);
-    font-size: 2.4rem;
-    font-weight: 400;
+    font-family: 'Teko', 'Tanker', sans-serif;
+    font-size: 3.4rem;
+    font-weight: 300;
     line-height: 0.85;
-    color: var(--car-navy);
+    letter-spacing: 0.02em;
+    color: #fff;
 }
 
 .car-hero-count span {
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--car-muted);
+    color: rgba(255, 255, 255, 0.62);
 }
 
-.car-hero-panel ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
+.car-hero-stat-note {
+    margin: 0 0 14px;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.car-hero-stat-link {
+    display: inline-flex;
+    align-items: center;
     gap: 8px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #ffc45c;
+    text-decoration: none;
 }
 
-.car-hero-panel li {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    font-size: 13px;
-    line-height: 1.4;
-    font-weight: 400;
-}
-
-.car-hero-panel svg {
-    flex-shrink: 0;
-    margin-top: 2px;
-    color: var(--car-orange);
+.car-hero-stat-link:hover {
+    color: #fff;
 }
 
 .car-jump-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 22px;
-    margin: 0 0 18px;
-    padding: 14px 18px;
-    border: 1px solid var(--car-border);
-    border-radius: 14px;
-    background: #fff;
-    box-shadow: 0 12px 28px -24px rgba(12, 33, 61, 0.3);
+    margin-top: auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(7, 17, 31, 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.car-jump-nav-inner {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
 }
 
 .car-jump-link {
-    padding: 6px 0;
-    font-size: 12px;
+    display: grid;
+    place-items: center;
+    padding: 16px 8px;
+    font-size: 0.68rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--car-muted);
+    text-align: center;
+    color: rgba(255, 255, 255, 0.7);
     text-decoration: none;
-    transition: color 0.2s ease;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.car-jump-link:last-child {
+    border-right: 0;
 }
 
 .car-jump-link:hover {
-    color: var(--car-orange);
+    color: #ffc45c;
+    background: rgba(255, 255, 255, 0.04);
 }
 
 .car-section-header--left {
     text-align: left;
     margin-left: 0;
-    max-width: 640px;
+    max-width: min(100%, 52rem);
 }
 
 /* Section header */
 .car-section-header {
     text-align: center;
-    max-width: 560px;
+    max-width: min(100%, 48rem);
     margin: 0 auto 36px;
 }
 
@@ -413,76 +499,97 @@
 #benefits,
 #culture,
 #talent { scroll-margin-top: 120px; }
-/* Service team cards — same spirit as services page cards */
+/* Service team cards — clean filter strip */
 .car-teams {
-    padding: 52px 0;
+    padding: 48px 0;
     background: #f6f8fb;
     border-bottom: 1px solid var(--car-border);
 }
 
 .car-teams-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
     margin: 0;
     padding: 0;
     list-style: none;
+    align-items: stretch;
 }
 
 .car-teams-grid > li {
     min-width: 0;
+    display: flex;
 }
 
 .car-team-card {
-    display: grid;
-    gap: 8px;
-    align-content: start;
-    padding: 14px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    padding: 14px;
     border: 1px solid rgba(12, 33, 61, 0.08);
     border-radius: 14px;
-    background: linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%);
-    box-shadow: 0 8px 20px -18px rgba(12, 33, 61, 0.35);
-    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    background: #fff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .car-team-card:hover {
-    border-color: rgba(247, 148, 29, 0.5);
-    transform: translateY(-2px);
-    box-shadow: 0 14px 28px -16px rgba(12, 33, 61, 0.38);
+    border-color: rgba(247, 148, 29, 0.4);
+    box-shadow: 0 12px 28px -20px rgba(12, 33, 61, 0.35);
 }
 
-.car-team-card-top {
+.car-team-card-main {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    min-width: 0;
+}
+
+.car-team-copy {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+
+.car-team-card-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
+    min-width: 0;
 }
 
 .car-team-icon {
     display: grid;
     place-items: center;
-    width: 34px;
-    height: 34px;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
     border-radius: 10px;
-    background: rgba(247, 148, 29, 0.14);
+    background: rgba(247, 148, 29, 0.12);
     color: #c56a12;
 }
 
 .car-team-card h3 {
     margin: 0;
+    min-width: 0;
     color: var(--car-navy);
-    font-family: var(--font-display), sans-serif;
-    font-size: clamp(1.15rem, 1.6vw, 1.35rem);
-    font-weight: 400;
-    letter-spacing: 0.01em;
-    line-height: 1;
-    text-transform: uppercase;
+    font-family: var(--font-body), system-ui, sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    text-transform: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.car-team-card > p {
+.car-team-card p {
     margin: 0;
-    color: var(--car-muted);
-    font-size: 12.5px;
+    color: #5b6b80;
+    font-size: 0.76rem;
     line-height: 1.4;
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -492,48 +599,53 @@
 
 .car-team-count {
     display: inline-flex;
-    width: fit-content;
-    padding: 3px 9px;
+    flex-shrink: 0;
+    padding: 3px 8px;
     border-radius: 999px;
-    background: rgba(12, 33, 61, 0.05);
-    color: var(--car-navy);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.02em;
+    background: rgba(12, 33, 61, 0.06);
+    color: #5b6b80;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.car-team-count.is-live {
+    background: rgba(247, 148, 29, 0.14);
+    color: #c56a12;
 }
 
 .car-team-actions {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 8px 12px;
-    margin-top: 2px;
-    padding-top: 8px;
-    border-top: 1px solid rgba(12, 33, 61, 0.06);
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid rgba(12, 33, 61, 0.07);
 }
 
 .car-team-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    min-height: 34px;
-    padding: 0 14px;
+    gap: 5px;
+    min-height: 30px;
+    padding: 0 11px;
     border: 0;
     border-radius: 999px;
     background: var(--car-navy);
     color: #fff;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.06em;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition: background 0.2s ease;
 }
 
 .car-team-btn:hover {
     background: #c56a12;
-    transform: translateY(-1px);
 }
 
 .car-team-link {
@@ -541,9 +653,10 @@
     align-items: center;
     gap: 4px;
     color: var(--car-navy);
-    font-size: 12px;
-    font-weight: 500;
+    font-size: 0.76rem;
+    font-weight: 600;
     text-decoration: none;
+    white-space: nowrap;
 }
 
 .car-team-link:hover {
@@ -923,6 +1036,23 @@
         grid-template-columns: 1fr;
     }
 
+    .car-hero-stat {
+        justify-self: start;
+        width: min(100%, 360px);
+    }
+
+    .car-jump-nav-inner {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .car-jump-link:nth-child(3n) {
+        border-right: 0;
+    }
+
+    .car-jump-link:nth-child(n + 4) {
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
     .car-path li::before {
         top: 22px;
         left: 21px;
@@ -947,6 +1077,12 @@
 
     .car-culture-visual {
         order: -1;
+    }
+}
+
+@media (max-width: 1200px) {
+    .car-teams-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
@@ -987,12 +1123,37 @@
 
 @media (max-width: 640px) {
     .car-hero {
+        min-height: auto;
         padding: 104px 0 0;
+    }
+
+    .car-hero-layout {
+        padding-bottom: 24px;
     }
 
     .car-hero-actions,
     .car-hero-actions .car-btn {
         width: 100%;
+    }
+
+    .car-hero-stat {
+        width: 100%;
+    }
+
+    .car-jump-nav-inner {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .car-jump-link:nth-child(3n) {
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .car-jump-link:nth-child(2n) {
+        border-right: 0;
+    }
+
+    .car-jump-link:nth-child(n + 3) {
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .car-cta-actions {
@@ -1008,34 +1169,50 @@
     }
 }
 
-.car-hero h1,
 .car-section-header h2,
 .car-culture-content h2,
 .car-talent-card h2,
 .car-cta-card h2 {
-    font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: 0.01em;
-    line-height: 0.92;
+    font-family: 'Teko', 'Tanker', sans-serif;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+    line-height: 1;
     text-transform: uppercase;
+    font-size: var(--kg-title);
+    color: var(--kg-title-color, #0c213d);
 }
 
-.car-hero h1 {
-    font-size: clamp(2.4rem, 4.6vw, 4rem);
+.car-section-header h2 .rv-words,
+.car-culture-content h2 .rv-words,
+.car-cta-card h2 .rv-words,
+.car-hero h1 .rv-words {
+    display: inline;
+    white-space: normal;
 }
 
-.car-section-header h2,
-.car-culture-content h2,
-.car-talent-card h2,
-.car-cta-card h2 {
-    font-size: clamp(2.1rem, 3.8vw, 3.3rem);
+.car-section-header h2 .rv-word,
+.car-culture-content h2 .rv-word,
+.car-cta-card h2 .rv-word,
+.car-hero h1 .rv-word {
+    display: inline;
+}
+
+.car-hero h1,
+.car-hero h1 .rv-word-inner:not(.rv-accent) {
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+}
+
+.car-hero h1 .rv-accent,
+.car-hero h1 .rv-word-inner.rv-accent {
+    color: var(--car-orange) !important;
+    -webkit-text-fill-color: var(--car-orange) !important;
 }
 
 .car-cta-card h2 {
     color: #fff;
 }
 
-.car-hero p,
 .car-section-header p {
     font-size: 17.5px;
     line-height: 1.75;

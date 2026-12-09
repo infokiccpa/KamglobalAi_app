@@ -33,7 +33,7 @@ const experienceOptions = [
 
 const CapabilityCard = ({ label }) => (
     <article className="das-cap" tabIndex={0}>
-        <CheckCircle2 size={16} aria-hidden="true" />
+        <CheckCircle2 size={14} aria-hidden="true" />
         <span>{label}</span>
         <p className="das-cap-tip">Can be scoped into a written proposal for this service.</p>
     </article>
@@ -113,28 +113,28 @@ const BusinessForm = ({ subject, enquiryType }) => {
                 <input value={form.website} onChange={(e) => setField('website', e.target.value)} tabIndex={-1} autoComplete="off" />
             </label>
             <label>
-                Company Name <span>*</span>
+                <span className="das-label">Company Name <span className="das-req">*</span></span>
                 <input required value={form.company} onChange={(e) => setField('company', e.target.value)} />
             </label>
             <label>
-                Contact Person <span>*</span>
+                <span className="das-label">Contact Person <span className="das-req">*</span></span>
                 <input required value={form.name} onChange={(e) => setField('name', e.target.value)} />
             </label>
             <label>
-                Designation
+                <span className="das-label">Designation</span>
                 <input value={form.designation} onChange={(e) => setField('designation', e.target.value)} />
             </label>
             <label>
-                Corporate Email <span>*</span>
+                <span className="das-label">Corporate Email <span className="das-req">*</span></span>
                 <input required type="email" value={form.email} onChange={(e) => setField('email', e.target.value)} />
             </label>
             <label>
-                Phone <span>*</span>
+                <span className="das-label">Phone <span className="das-req">*</span></span>
                 <input required value={form.phone} onChange={(e) => setField('phone', e.target.value)} />
             </label>
             <label className="das-form-full">
-                Requirements <span>*</span>
-                <textarea required rows={4} value={form.message} onChange={(e) => setField('message', e.target.value)} />
+                <span className="das-label">Requirements <span className="das-req">*</span></span>
+                <textarea required rows={3} value={form.message} onChange={(e) => setField('message', e.target.value)} />
             </label>
             <fieldset className="das-form-full">
                 <legend>Preferred contact method</legend>
@@ -211,19 +211,19 @@ const TalentForm = ({ categoryTitle, divisionTitle }) => {
     return (
         <form className="das-form" onSubmit={onSubmit}>
             <label>
-                Full Name <span>*</span>
+                <span className="das-label">Full Name <span className="das-req">*</span></span>
                 <input required value={form.name} onChange={(e) => setField('name', e.target.value)} />
             </label>
             <label>
-                Email Address <span>*</span>
+                <span className="das-label">Email Address <span className="das-req">*</span></span>
                 <input required type="email" value={form.email} onChange={(e) => setField('email', e.target.value)} />
             </label>
             <label>
-                Phone / WhatsApp <span>*</span>
+                <span className="das-label">Phone / WhatsApp <span className="das-req">*</span></span>
                 <input required value={form.phone} onChange={(e) => setField('phone', e.target.value)} />
             </label>
             <label>
-                Total Experience <span>*</span>
+                <span className="das-label">Total Experience <span className="das-req">*</span></span>
                 <select required value={form.experience} onChange={(e) => setField('experience', e.target.value)}>
                     <option value="">Select experience</option>
                     {experienceOptions.map((option) => (
@@ -232,11 +232,11 @@ const TalentForm = ({ categoryTitle, divisionTitle }) => {
                 </select>
             </label>
             <label>
-                Current Location <span>*</span>
+                <span className="das-label">Current Location <span className="das-req">*</span></span>
                 <input required value={form.location} onChange={(e) => setField('location', e.target.value)} placeholder="City / Country" />
             </label>
             <label className="das-form-full">
-                Preferred Opportunity <span>*</span>
+                <span className="das-label">Preferred Opportunity <span className="das-req">*</span></span>
                 <input required value={form.preferredRole} onChange={(e) => setField('preferredRole', e.target.value)} />
             </label>
             <p className="das-form-note das-form-full">

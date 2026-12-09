@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { motion, AnimatePresence, MotionConfig, useScroll, useTransform, useSpring } from 'framer-motion';
+import { motion, AnimatePresence, MotionConfig, useScroll, useSpring } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, CalendarCheck, Layers, MapPin, ShieldAlert, Sparkles, Workflow } from 'lucide-react';
 import { Seo, Breadcrumbs } from '../components/page/PageKit';
@@ -20,6 +20,10 @@ const SERVICE_SHORT = {
     'virtual-assistance': 'Virtual Assistance',
     'digital-marketing-creative': 'Marketing & Creative',
     'industry-operations': 'Industry Operations',
+    recruitment: 'Recruitment',
+    'contract-staffing': 'Staffing',
+    payroll: 'Payroll',
+    hrms: 'HRMS',
 };
 
 const serviceName = (slug) => findService(slug)?.name ?? SERVICE_SHORT[slug] ?? slug;
@@ -46,79 +50,76 @@ const Eyebrow = ({ children, center }) => (
 );
 
 /* ---------------- Hero ---------------- */
-const HeroVisual = () => {
-    const ref = useRef(null);
-    const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-    const imgY = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
-    const imgScale = useTransform(scrollYProgress, [0, 1], [1.08, 1.2]);
-
-    return (
-        <div className="in-hero-visual" ref={ref}>
-            <div className="in-orbit" aria-hidden="true">
-                <span className="in-orbit-ring in-orbit-ring--outer" />
-                <span className="in-orbit-ring in-orbit-ring--inner" />
-                <div className="in-orbit-spin">
-                    {ORBIT.map((ind, i) => {
-                        const Icon = ind.icon;
-                        return (
-                            <span key={ind.slug} className="in-orbit-node" style={{ '--a': `${(360 / ORBIT.length) * i}deg` }}>
-                                <span className="in-orbit-chip">
-                                    <Icon size={18} />
-                                </span>
+const HeroVisual = () => (
+    <div className="in-hero-visual">
+        <div className="in-orbit" aria-hidden="true">
+            <span className="in-orbit-ring in-orbit-ring--outer" />
+            <span className="in-orbit-ring in-orbit-ring--inner" />
+            <div className="in-orbit-spin">
+                {ORBIT.map((ind, i) => {
+                    const Icon = ind.icon;
+                    return (
+                        <span
+                            key={ind.slug}
+                            className="in-orbit-node"
+                            style={{ '--a': `${(360 / ORBIT.length) * i}deg` }}
+                        >
+                            <span className="in-orbit-chip">
+                                <Icon size={16} />
                             </span>
-                        );
-                    })}
-                </div>
+                        </span>
+                    );
+                })}
             </div>
-
-            <motion.div
-                className="in-hero-frame"
-                initial={{ opacity: 0, clipPath: 'inset(12% 12% 12% 12% round 32px)' }}
-                animate={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 32px)' }}
-                transition={{ duration: 1.1, ease: EASE_OUT, delay: 0.15 }}
-            >
-                <motion.img
-                    src="/images/pages/pg-svc-industry-ops.webp"
-                    alt="Operations coordinator reviewing workflows with healthcare, warehouse and retail settings in the background"
-                    style={{ y: imgY, scale: imgScale }}
-                    width="640"
-                    height="720"
-                    fetchpriority="high"
-                />
-                <span className="in-hero-frame-shade" aria-hidden="true" />
-                <div className="in-hero-frame-caption">
-                    <Workflow size={16} aria-hidden="true" />
-                    <span>Workflow first, then the right service fit</span>
-                </div>
-            </motion.div>
-
-            <motion.div
-                className="in-hero-float in-hero-float--a"
-                initial={{ opacity: 0, x: -24 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.7, delay: 0.7, ease: EASE_OUT }}
-            >
-                <span className="in-hero-float-icon"><Layers size={16} aria-hidden="true" /></span>
-                <span>
-                    <strong>{industries.length} sectors</strong>
-                    <small>with dedicated pages</small>
-                </span>
-            </motion.div>
-            <motion.div
-                className="in-hero-float in-hero-float--b"
-                initial={{ opacity: 0, x: 24 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.7, delay: 0.9, ease: EASE_OUT }}
-            >
-                <span className="in-hero-float-icon in-hero-float-icon--navy"><MapPin size={16} aria-hidden="true" /></span>
-                <span>
-                    <strong>Kuwait &amp; India</strong>
-                    <small>delivery offices</small>
-                </span>
-            </motion.div>
         </div>
-    );
-};
+
+        <motion.div
+            className="in-hero-frame"
+            initial={{ opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.75, ease: EASE_OUT, delay: 0.12 }}
+        >
+            <img
+                src="/images/pages/industries-hero.jpg"
+                alt="Team reviewing global industry operations on a digital world map"
+                width="800"
+                height="800"
+                fetchpriority="high"
+            />
+            <span className="in-hero-frame-shade" aria-hidden="true" />
+            <div className="in-hero-frame-caption">
+                <Workflow size={15} aria-hidden="true" />
+                <span>Workflow first, then the right service fit</span>
+            </div>
+        </motion.div>
+
+        <motion.div
+            className="in-hero-float in-hero-float--a"
+            initial={{ opacity: 0, x: -16 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.55, delay: 0.4, ease: EASE_OUT }}
+        >
+            <span className="in-hero-float-icon"><Layers size={15} aria-hidden="true" /></span>
+            <span>
+                <strong>{industries.length} sectors</strong>
+                <small>with dedicated pages</small>
+            </span>
+        </motion.div>
+
+        <motion.div
+            className="in-hero-float in-hero-float--b"
+            initial={{ opacity: 0, x: 16 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.55, delay: 0.52, ease: EASE_OUT }}
+        >
+            <span className="in-hero-float-icon in-hero-float-icon--navy"><MapPin size={15} aria-hidden="true" /></span>
+            <span>
+                <strong>Kuwait &amp; India</strong>
+                <small>delivery offices</small>
+            </span>
+        </motion.div>
+    </div>
+);
 
 /* ---------------- Marquee ---------------- */
 const IndustryMarquee = () => (
@@ -382,7 +383,7 @@ const Industries = () => {
                             >
                                 <Sparkles size={14} aria-hidden="true" /> Industries
                             </motion.span>
-                            <SplitText as="h1" text="Capabilities for Different" accent="Business Contexts" breakBeforeAccent />
+                            <SplitText as="h1" text="Capabilities for Different" accent="Business Contexts" />
                             <Reveal delay={0.25} y={14}>
                                 <p className="in-hero-sub">Technology and operational support shaped around the workflows of your sector.</p>
                                 <p className="in-hero-lead">
@@ -395,8 +396,8 @@ const Industries = () => {
                                 <Link to={contactLink('Industry Solutions')} className="in-btn in-btn--primary">
                                     Discuss Your Industry Requirement <ArrowRight size={16} aria-hidden="true" />
                                 </Link>
-                                <Link to="/services/business-outsourcing" className="in-btn in-btn--ghost">
-                                    Outsourcing Solutions <ArrowRight size={16} aria-hidden="true" />
+                                <Link to="/services" className="in-btn in-btn--ghost">
+                                    Browse five divisions <ArrowRight size={16} aria-hidden="true" />
                                 </Link>
                             </Reveal>
                         </div>
@@ -412,7 +413,7 @@ const Industries = () => {
                     <div className="container">
                         <div className="in-head">
                             <Reveal y={12}><Eyebrow>Sectors</Eyebrow></Reveal>
-                            <SplitText text="Explore by" accent="Industry" breakBeforeAccent />
+                            <SplitText text="Explore by" accent="Industry" />
                             <Reveal delay={0.15} y={14}>
                                 <p>
                                     Each page describes potential applications of our capabilities. Specific fit is confirmed for
@@ -429,7 +430,7 @@ const Industries = () => {
                     <div className="container">
                         <div className="in-head in-head--center">
                             <Reveal y={12}><Eyebrow center>Capability Map</Eyebrow></Reveal>
-                            <SplitText text="Where Our Services" accent="Typically Fit" breakBeforeAccent />
+                            <SplitText text="Where Our Services" accent="Typically Fit" />
                             <Reveal delay={0.15} y={14}>
                                 <p>
                                     The service lines most often discussed for each sector. Select an industry or a service to
@@ -448,7 +449,7 @@ const Industries = () => {
                     <div className="container in-approach-grid">
                         <div className="in-approach-intro">
                             <Reveal y={12}><Eyebrow>Our Approach</Eyebrow></Reveal>
-                            <SplitText text="Scope the Work, Controls," accent="and Expectations" breakBeforeAccent />
+                            <SplitText text="Scope the Work, Controls," accent="and Expectations" />
                             <Reveal delay={0.15} y={14}>
                                 <p>
                                     We review the business objective, users, systems, process owners, data sensitivity, service

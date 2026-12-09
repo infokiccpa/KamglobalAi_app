@@ -21,8 +21,23 @@
     color: var(--con-navy);
 }
 
-.contact-page .con-type-card--cta h3 {
+.contact-page .con-type-card--cta h3,
+.contact-page .etf-card h3 {
     color: #fff;
+}
+
+.contact-page .etf-card p {
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.contact-page .etf-card .etf-link {
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.contact-page .etf-card.is-center .etf-link,
+.contact-page .etf-card:hover .etf-link,
+.contact-page .etf-card--cta .etf-link {
+    color: #ffc37a;
 }
 
 .con-eyebrow {
@@ -204,11 +219,14 @@
 }
 
 .con-hero h1 {
-    font-family: var(--font-heading);
-    font-size: clamp(2.3rem, 5vw, 3.6rem);
-    font-weight: 800;
-    letter-spacing: -0.035em;
-    line-height: 1.06;
+    font-family: 'Teko', 'Tanker', sans-serif;
+    font-size: var(--kg-title);
+    font-weight: var(--kg-title-weight, 300);
+    letter-spacing: var(--kg-title-tracking, 0.02em);
+    word-spacing: var(--kg-title-word, 0.08em);
+    line-height: var(--kg-title-leading, 0.95);
+    text-transform: uppercase;
+    color: var(--kg-title-color, #0c213d);
     margin: 0 0 20px;
 }
 
@@ -334,11 +352,13 @@
 
 .con-section-header h2,
 .con-faq-intro h2 {
-    font-family: var(--font-heading);
-    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.12;
+    font-family: 'Tanker', var(--font-display), sans-serif;
+    font-size: var(--kg-title);
+    font-weight: var(--kg-title-weight, 400);
+    letter-spacing: var(--kg-title-tracking, 0.01em);
+    line-height: var(--kg-title-leading, 0.92);
+    text-transform: uppercase;
+    color: var(--kg-title-color, var(--con-navy));
     margin: 0 0 14px;
 }
 
@@ -349,11 +369,19 @@
     margin: 0;
 }
 
-/* Enquiry types */
+/* Enquiry types — compact coverflow (see EnquiryTypesCoverflow.css) */
+.con-types {
+    padding-top: 56px;
+    padding-bottom: 56px;
+    overflow: hidden;
+}
+
+.con-types .con-section-header {
+    margin-bottom: 28px;
+}
+
 .con-types-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
+    display: none;
 }
 
 .con-type-card {
@@ -639,10 +667,13 @@
 }
 
 .con-form-head h2 {
-    font-family: var(--font-heading);
-    font-size: clamp(1.6rem, 2.6vw, 2rem);
-    font-weight: 800;
-    letter-spacing: -0.025em;
+    font-family: 'Tanker', var(--font-display), sans-serif;
+    font-size: var(--kg-title);
+    font-weight: var(--kg-title-weight, 400);
+    letter-spacing: var(--kg-title-tracking, 0.01em);
+    line-height: var(--kg-title-leading, 0.92);
+    text-transform: uppercase;
+    color: var(--kg-title-color, var(--con-navy));
     margin: 0;
 }
 
@@ -1358,6 +1389,24 @@
     transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.con-globe--photo {
+    overflow: hidden;
+    border-radius: 50%;
+    background: transparent;
+    border: 0;
+    box-shadow: 0 28px 50px -28px rgba(12, 33, 61, 0.35);
+}
+
+.con-globe-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 52% 48%;
+    border-radius: 50%;
+    transform: scale(1.02);
+}
+
 .con-globe-disc {
     position: absolute;
     inset: 0;
@@ -1415,15 +1464,20 @@
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.7), transparent 38%);
+    background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.22), transparent 40%);
     transform: translateZ(1px);
     pointer-events: none;
+}
+
+.con-globe--photo .con-globe-shine {
+    box-shadow: none;
+    background: radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.18), transparent 38%);
 }
 
 .con-globe-overlay {
     position: absolute;
     inset: calc(50% - var(--R));
-    z-index: 2;
+    z-index: 4;
     pointer-events: none;
 }
 
@@ -1457,8 +1511,10 @@
 
 .con-pin {
     position: absolute;
+    z-index: 5;
     width: 0;
     height: 0;
+    transform: translate(-50%, -50%);
 }
 
 .con-pin-dot {
@@ -1499,8 +1555,8 @@
 
 .con-pin-label {
     position: absolute;
-    left: -14px;
-    bottom: 16px;
+    left: 50%;
+    bottom: calc(100% + 10px);
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -1512,11 +1568,20 @@
     font-weight: 700;
     white-space: nowrap;
     box-shadow: 0 12px 24px -12px rgba(8, 26, 49, 0.8);
+    transform: translateX(-50%);
+}
+
+.con-pin.is-kw .con-pin-label {
+    left: 0;
+    transform: translateX(-10%);
 }
 
 .con-pin.is-in .con-pin-label {
+    left: auto;
+    right: 0;
     bottom: auto;
-    top: 16px;
+    top: calc(100% + 10px);
+    transform: translateX(10%);
 }
 
 .con-pin .con-pin-flag {
@@ -1596,8 +1661,10 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    max-width: 100%;
     font-size: 12px;
     text-decoration: none;
+    white-space: nowrap;
 }
 
 .con-clock-phone {
@@ -1622,8 +1689,8 @@
 
 .con-visual-clock {
     position: absolute;
-    z-index: 4;
-    width: 214px;
+    z-index: 3;
+    width: 232px;
     animation: con-float 6s ease-in-out infinite;
 }
 
@@ -2483,7 +2550,7 @@
 @media (prefers-reduced-motion: reduce) {
     .con-orbit,
     .con-orbit-item,
-    .con-globe-spin,
+    .con-globe-photo,
     .con-globe-arc path,
     .con-pin-dot::before,
     .con-pin-dot::after,
@@ -3141,21 +3208,19 @@
 .con-section-header h2,
 .con-faq-intro h2,
 .con-form-head h2 {
-    font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: 0.01em;
-    line-height: 0.92;
+    font-family: 'Teko', 'Tanker', sans-serif;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+    word-spacing: 0.08em;
+    line-height: 0.95;
     text-transform: uppercase;
 }
 
-.con-hero h1 {
-    font-size: clamp(2.4rem, 4.6vw, 4rem);
-}
-
+.con-hero h1,
 .con-section-header h2,
 .con-faq-intro h2,
 .con-form-head h2 {
-    font-size: clamp(2.1rem, 3.8vw, 3.3rem);
+    font-size: var(--kg-title);
 }
 
 .con-hero-lead {

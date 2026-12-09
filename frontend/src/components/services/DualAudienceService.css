@@ -3,7 +3,7 @@
     --das-orange: #f7931a;
     --das-muted: #5b6b82;
     --das-line: #e2e8f0;
-    padding: 28px 0 56px;
+    padding: 124px 0 64px;
     background:
         radial-gradient(ellipse 40% 30% at 100% 0%, rgba(247, 147, 26, 0.08), transparent 60%),
         #f6f8fb;
@@ -58,12 +58,19 @@
 .das-hero h1 {
     margin: 0;
     color: var(--das-navy);
-    font-family: var(--font-display), sans-serif;
-    font-size: clamp(1.55rem, 2.6vw, 2.1rem);
-    font-weight: 400;
-    letter-spacing: 0.01em;
-    line-height: 0.98;
+    font-family: 'Teko', var(--font-display), sans-serif;
+    font-size: clamp(1.55rem, 2.4vw, 2.05rem);
+    font-weight: 300;
+    letter-spacing: 0.02em;
+    line-height: 1.05;
     text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.das-hero h1 .rv-words,
+.das-hero h1 .rv-word,
+.das-hero h1 .rv-word-inner {
+    display: inline !important;
 }
 
 .das-hero h1 .rv-accent {
@@ -116,21 +123,25 @@
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
     gap: 18px;
-    align-items: start;
+    align-items: stretch;
 }
 
 .das-main,
 .das-side {
     min-width: 0;
+    width: 100%;
 }
 
 .das-main {
     display: grid;
     gap: 14px;
+    align-content: start;
 }
 
 .das-panel {
-    padding: 18px 18px 16px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 18px;
     border: 1px solid var(--das-line);
     border-radius: 16px;
     background: #fff;
@@ -139,8 +150,13 @@
 .das-panel h2 {
     margin: 0 0 10px;
     color: var(--das-navy);
-    font-size: 1.05rem;
-    font-weight: 750;
+    font-family: var(--font-body), system-ui, sans-serif !important;
+    font-size: 0.92rem !important;
+    font-weight: 750 !important;
+    letter-spacing: 0.06em !important;
+    line-height: 1.3 !important;
+    text-transform: uppercase !important;
+    word-spacing: normal !important;
 }
 
 .das-panel > p {
@@ -153,62 +169,75 @@
 .das-caps {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 8px;
+    align-items: stretch;
 }
 
 .das-cap {
     position: relative;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 8px;
-    min-height: 64px;
-    padding: 12px;
+    width: 100%;
+    min-height: 40px;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
     border: 1px solid var(--das-line);
-    border-radius: 12px;
+    border-radius: 10px;
     background: #f8fafc;
     color: var(--das-navy);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 650;
-    line-height: 1.35;
+    line-height: 1.3;
     cursor: default;
-    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .das-cap svg {
     flex-shrink: 0;
-    margin-top: 1px;
     color: #c56a12;
+}
+
+.das-cap > span {
+    min-width: 0;
 }
 
 .das-cap-tip {
     position: absolute;
-    left: 10px;
-    right: 10px;
-    bottom: 8px;
+    left: 8px;
+    right: 8px;
+    top: calc(100% + 4px);
+    z-index: 3;
     margin: 0;
-    max-height: 0;
-    overflow: hidden;
+    padding: 6px 8px;
+    border: 1px solid var(--das-line);
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 10px 22px -14px rgba(12, 33, 61, 0.45);
     color: var(--das-muted);
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 500;
     line-height: 1.35;
     opacity: 0;
-    transition: max-height 0.2s ease, opacity 0.2s ease;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.15s ease, visibility 0.15s ease;
 }
 
 .das-cap:hover,
 .das-cap:focus-visible {
     border-color: rgba(247, 147, 26, 0.5);
     background: #fffaf3;
-    transform: translateY(-1px);
+    box-shadow: inset 0 0 0 1px rgba(247, 147, 26, 0.18);
     outline: none;
-    padding-bottom: 34px;
+    z-index: 4;
 }
 
 .das-cap:hover .das-cap-tip,
 .das-cap:focus-visible .das-cap-tip {
-    max-height: 40px;
     opacity: 1;
+    visibility: visible;
 }
 
 .das-hint {
@@ -218,16 +247,19 @@
 
 .das-benefits {
     display: grid;
-    gap: 8px;
+    gap: 10px;
+    width: 100%;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
 .das-benefits li {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: 15px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 8px;
+    width: 100%;
     color: var(--das-navy);
     font-size: 14px;
     line-height: 1.45;
@@ -274,9 +306,14 @@
 .das-side {
     position: sticky;
     top: 96px;
+    display: flex;
+    flex-direction: column;
 }
 
 .das-form-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
     overflow: hidden;
     border: 1px solid var(--das-line);
     border-radius: 18px;
@@ -326,43 +363,59 @@
 
 .das-form {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    padding: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 14px;
+    box-sizing: border-box;
 }
 
 .das-form label,
 .das-form fieldset {
     display: grid;
-    gap: 6px;
+    gap: 4px;
+    min-width: 0;
     color: var(--das-navy);
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
 }
 
-.das-form label span,
-.das-form legend span {
+.das-label {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    color: var(--das-navy);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.das-req,
+.das-form legend .das-req {
     color: #c56a12;
+    font-weight: 750;
 }
 
 .das-form input,
 .das-form select,
 .das-form textarea {
     width: 100%;
-    min-height: 42px;
-    padding: 0 12px;
+    box-sizing: border-box;
+    min-height: 36px;
+    height: 36px;
+    padding: 0 10px;
     border: 1px solid var(--das-line);
-    border-radius: 10px;
+    border-radius: 8px;
     background: #fff;
     color: var(--das-navy);
     font: inherit;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
 }
 
 .das-form textarea {
-    min-height: 96px;
-    padding: 10px 12px;
+    height: auto;
+    min-height: 72px;
+    padding: 8px 10px;
     resize: vertical;
 }
 
@@ -378,42 +431,71 @@
     overflow: hidden;
 }
 
+.das-form fieldset.das-form-full {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid var(--das-line);
+    border-radius: 12px;
+    background: #f8fafc;
+    box-sizing: border-box;
+}
+
+.das-form fieldset.das-form-full legend {
+    padding: 0 6px;
+    color: var(--das-navy);
+    font-size: 12px;
+    font-weight: 700;
+}
+
 .das-radios {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
 }
 
 .das-radios label {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    justify-content: center;
+    gap: 0;
+    width: 100%;
     min-height: 34px;
+    height: 34px;
+    margin: 0;
     padding: 0 10px;
+    box-sizing: border-box;
     border: 1px solid var(--das-line);
-    border-radius: 999px;
-    background: #f8fafc;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--das-navy);
     font-size: 12px;
     font-weight: 650;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
     cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
 .das-radios label.is-on {
-    border-color: rgba(247, 147, 26, 0.55);
+    border-color: rgba(247, 147, 26, 0.65);
     background: #fff7ec;
     color: #c56a12;
+    box-shadow: inset 0 0 0 1px rgba(247, 147, 26, 0.25);
 }
 
 .das-radios input {
-    width: auto;
-    min-height: 0;
-    accent-color: var(--das-orange);
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
 }
 
 .das-consent {
     display: flex !important;
     align-items: flex-start;
     gap: 8px;
+    margin-top: 2px;
     font-weight: 500 !important;
 }
 
@@ -545,28 +627,37 @@
 }
 
 @media (max-width: 640px) {
+    .das {
+        padding-top: 108px;
+    }
+
     .das-caps,
     .das-form {
         grid-template-columns: 1fr;
     }
 
+    .das-radios {
+        grid-template-columns: 1fr 1fr;
+    }
+
     .das-hero {
         grid-template-columns: 1fr;
+    }
+
+    .das-hero h1 {
+        white-space: normal;
     }
 }
 
 @media (hover: none) {
-    .das-cap-tip {
-        position: static;
-        max-height: none;
-        margin-top: 4px;
-        opacity: 0.85;
+    .das-cap:focus-visible .das-cap-tip {
+        opacity: 1;
+        visibility: visible;
     }
 
     .das-cap:hover,
     .das-cap:focus-visible {
-        padding-bottom: 12px;
-        transform: none;
+        box-shadow: none;
     }
 }
 

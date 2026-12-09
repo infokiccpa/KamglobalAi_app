@@ -11,6 +11,10 @@ const KNOWN = {
     'virtual-assistance': { name: 'Virtual assistance', short: 'Virtual assistance', to: '/services/business-outsourcing/virtual-assistance' },
     'digital-marketing-creative': { name: 'AI Media and Creative', short: 'AI media', to: '/services/ai-media-creative' },
     'industry-operations': { name: 'Outsourcing solutions', short: 'Operations', to: '/services/business-outsourcing' },
+    recruitment: { name: 'Recruitment & talent acquisition', short: 'Recruitment', to: '/services/hr-solutions/recruitment' },
+    'contract-staffing': { name: 'Contract staffing', short: 'Staffing', to: '/services/hr-solutions/contract-staffing' },
+    payroll: { name: 'Payroll administration', short: 'Payroll', to: '/services/hr-solutions/payroll' },
+    hrms: { name: 'HRMS & HR technology', short: 'HRMS', to: '/services/hr-solutions/hrms' },
 };
 
 export const findService = (slug) => {

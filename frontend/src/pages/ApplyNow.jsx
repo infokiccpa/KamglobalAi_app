@@ -436,49 +436,47 @@ const ApplyNow = () => {
             </AnimatePresence>
 
             <div className="apply-layout">
-                <aside className="apply-sidebar">
-                    <button className="back-link" onClick={() => navigate(backTo)}>
-                        <ArrowLeft size={18} /> Back
-                    </button>
-                    <div className="sidebar-job-card glass-card">
-                        <span className="badge-premium">{board === 'hr' ? 'Jobs @ KAM Global' : 'Careers @ KamGlobalAI'}</span>
-                        <h1>{jobId && jobStatus === 'loading' ? 'Loading role…' : jobTitle || 'General Application'}</h1>
-                        <div className="sidebar-meta">
-                            {(job.team || job.category) && <div className="meta-item"><Briefcase size={16} /> {job.team || job.category}</div>}
-                            {job.location && <div className="meta-item"><MapPin size={16} /> {job.location}</div>}
-                            <div className="meta-item"><Clock size={16} /> {job.type || 'Full-time'}</div>
-                            {job.closesAt && <div className="meta-item"><Calendar size={16} /> Applications close {formatDeadline(job.closesAt)}</div>}
-                        </div>
-                        <div className="job-description-short">
-                            <p>This form is for job seekers only. Clients should <Link to="/contact#form">use the contact form</Link>. Partners should <Link to="/contact?type=Partnership&subject=Partnership#form">send a partnership enquiry</Link>.</p>
-                            {jobUnavailable ? (
-                                <p>This opening is no longer accepting applications. You can still send a general application below.</p>
-                            ) : (
-                                <p>{job.summary || 'Complete each section in order. Your application ID is issued after a successful submission.'}</p>
-                            )}
-                        </div>
-                    </div>
-                    <div className="progress-stepper">
-                        {steps.map((step) => (
-                            <div key={step.id} className={`step-item ${currentStep === step.id ? 'active' : ''} ${currentStep > step.id ? 'completed' : ''}`}>
-                                <div className="step-point">
-                                    {currentStep > step.id ? <CheckCircle size={16} /> : <step.icon size={16} />}
-                                </div>
-                                <span className="step-label">{step.title}</span>
-                            </div>
-                        ))}
-                    </div>
-                </aside>
+                <button type="button" className="back-link" onClick={() => navigate(backTo)}>
+                    <ArrowLeft size={16} /> Back to careers
+                </button>
 
                 <main className="apply-main">
                     <form className="wizard-form glass-card" onSubmit={handleSubmit} noValidate>
+                        <header className="apply-form-head">
+                            <div className="apply-role-copy">
+                                <span className="badge-premium">{board === 'hr' ? 'Jobs @ KAM Global' : 'Careers @ KamGlobalAI'}</span>
+                                <h1>{jobId && jobStatus === 'loading' ? 'Loading role…' : jobTitle || 'General Application'}</h1>
+                                <div className="sidebar-meta">
+                                    {(job.team || job.category) && <div className="meta-item"><Briefcase size={14} /> {job.team || job.category}</div>}
+                                    {job.location && <div className="meta-item"><MapPin size={14} /> {job.location}</div>}
+                                    <div className="meta-item"><Clock size={14} /> {job.type || 'Full-time'}</div>
+                                    {job.closesAt && <div className="meta-item"><Calendar size={14} /> Closes {formatDeadline(job.closesAt)}</div>}
+                                </div>
+                            </div>
+                            <p className="apply-role-note">
+                                {jobUnavailable
+                                    ? 'This opening is closed. You can still send a general application.'
+                                    : (job.summary || 'Job seekers only. An application ID is issued after submit.')}
+                                {' '}Clients: <Link to="/contact#form">contact form</Link>. Partners: <Link to="/contact?type=Partnership&subject=Partnership#form">partnership enquiry</Link>.
+                            </p>
+                            <nav className="progress-stepper" aria-label="Application steps">
+                                {steps.map((step) => (
+                                    <div key={step.id} className={`step-item ${currentStep === step.id ? 'active' : ''} ${currentStep > step.id ? 'completed' : ''}`}>
+                                        <div className="step-point">
+                                            {currentStep > step.id ? <CheckCircle size={14} /> : <step.icon size={14} />}
+                                        </div>
+                                        <span className="step-label">{step.title}</span>
+                                    </div>
+                                ))}
+                            </nav>
+                        </header>
                         <input type="text" name="website" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} style={{ display: 'none' }} tabIndex={-1} autoComplete="off" />
                         <AnimatePresence mode="wait">
                             {currentStep === 1 && (
                                 <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="step-container">
                                     <div className="step-header">
                                         <h2>Personal details</h2>
-                                        <p>Use the name and contact details that should appear on your application.</p>
+                                        <p>Name and contact details for this application.</p>
                                     </div>
                                     <div className="form-grid">
                                         <Field id="firstName" label="First name" required error={errors.firstName}>
@@ -505,13 +503,16 @@ const ApplyNow = () => {
                                         <Field id="email" label="Email address" required error={errors.email}>
                                             <input id="email" type="email" name="email" autoComplete="email" value={formData.email} onChange={handleInputChange} className={selectClass('email')} />
                                         </Field>
-                                        <Field id="phone" label="Mobile number" required full error={errors.phone}>
+                                        <Field id="phone" label="Mobile number" required error={errors.phone}>
                                             <div className="phone-wrapper">
                                                 <select name="countryCode" aria-label="Country code" value={formData.countryCode} onChange={handleInputChange}>
                                                     {COUNTRY_CODES.map((item) => <option key={`${item.code}-${item.country}`} value={item.code}>{item.code} {item.country}</option>)}
                                                 </select>
-                                                <input id="phone" type="tel" name="phone" inputMode="numeric" autoComplete="tel-national" placeholder="Mobile number" value={formData.phone} onChange={handleInputChange} className={selectClass('phone')} />
+                                                <input id="phone" type="tel" name="phone" inputMode="numeric" autoComplete="tel-national" placeholder="Number" value={formData.phone} onChange={handleInputChange} className={selectClass('phone')} />
                                             </div>
+                                        </Field>
+                                        <Field id="city" label="City" required error={errors.city}>
+                                            <input id="city" name="city" autoComplete="address-level2" value={formData.city} onChange={handleInputChange} className={selectClass('city')} />
                                         </Field>
                                         <Field id="country" label="Country" required error={errors.country}>
                                             <select id="country" name="country" autoComplete="country-name" value={formData.country} onChange={handleInputChange} className={selectClass('country')}>
@@ -528,9 +529,6 @@ const ApplyNow = () => {
                                             ) : (
                                                 <input id="state" name="state" autoComplete="address-level1" placeholder={formData.country ? 'State or province' : 'Select a country first'} value={formData.state} onChange={handleInputChange} className={selectClass('state')} />
                                             )}
-                                        </Field>
-                                        <Field id="city" label="City" required error={errors.city}>
-                                            <input id="city" name="city" autoComplete="address-level2" value={formData.city} onChange={handleInputChange} className={selectClass('city')} />
                                         </Field>
                                     </div>
                                     <div className="step-actions">

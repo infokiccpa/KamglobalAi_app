@@ -1,0 +1,411 @@
+/* Shared floating assist rail — Ask KAM + WhatsApp */
+
+body.drawer-open .assist-rail,
+body.drawer-open .kai-panel {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.assist-rail {
+    --rail-navy: #07111f;
+    --rail-navy-2: #0c213d;
+    --rail-orange: #f7941d;
+    --rail-wa: #25d366;
+    --rail-line: rgba(255, 255, 255, 0.1);
+    position: fixed;
+    right: 18px;
+    bottom: 20px;
+    z-index: 10020;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+.assist-rail::before {
+    content: none;
+}
+
+.assist-slot {
+    position: relative;
+    z-index: 1;
+}
+
+.assist-btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    color: #fff;
+    cursor: pointer;
+    isolation: isolate;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+}
+
+.assist-btn:focus-visible {
+    outline: 2px solid var(--rail-orange);
+    outline-offset: 3px;
+}
+
+.assist-btn:hover,
+.assist-btn:focus-visible {
+    transform: translateY(-2px) scale(1.04);
+}
+
+.assist-tip {
+    position: absolute;
+    right: calc(100% + 12px);
+    top: 50%;
+    translate: 0 -50%;
+    padding: 7px 11px;
+    border-radius: 10px;
+    background: #07111f;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(6px);
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+    pointer-events: none;
+    box-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.55);
+}
+
+.assist-tip::after {
+    content: '';
+    position: absolute;
+    right: -5px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    rotate: 45deg;
+    background: #07111f;
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.assist-btn:hover .assist-tip,
+.assist-btn:focus-visible .assist-tip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+}
+
+/* Ask KAM — bounce on string + soft bg glow */
+.assist-btn--kai {
+    width: 58px;
+    height: 58px;
+    overflow: visible;
+    background: transparent;
+    box-shadow: none;
+    border: 0;
+}
+
+.assist-btn--kai:hover {
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+}
+
+.assist-btn--kai.is-open {
+    background: transparent;
+}
+
+.assist-kai-core {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+}
+
+.assist-kai-core--avatar {
+    width: 52px;
+    height: 52px;
+    background: transparent !important;
+    overflow: visible;
+}
+
+.assist-kai-core--avatar svg {
+    display: block;
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 8px 14px rgba(247, 148, 29, 0.4));
+    animation: kai-bounce 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    transform-origin: 50% 0%;
+}
+
+/* hanging string above robot */
+.assist-kai-string {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    width: 2px;
+    height: 16px;
+    translate: -50% 0;
+    border-radius: 2px;
+    background: linear-gradient(180deg, rgba(255, 196, 92, 0.15), #ffc45c 40%, #f7941d);
+    box-shadow: 0 0 8px rgba(247, 148, 29, 0.55);
+    z-index: 1;
+    animation: kai-string 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    transform-origin: 50% 0%;
+}
+
+/* soft bg glow disc */
+.assist-kai-glow {
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 50% 45%, rgba(255, 196, 92, 0.35), rgba(247, 148, 29, 0.12) 55%, transparent 72%);
+    z-index: 0;
+    pointer-events: none;
+    animation: kai-glow 2.4s ease-in-out infinite;
+}
+
+.assist-kai-orbit {
+    display: none !important;
+}
+
+/* hide legacy scroll-top if cached bundle still injects it */
+.assist-btn--top {
+    display: none !important;
+}
+
+@keyframes kai-bounce {
+    0%, 100% { transform: translateY(0) scale(1); }
+    35% { transform: translateY(5px) scale(1.02, 0.96); }
+    55% { transform: translateY(-7px) scale(0.98, 1.04); }
+    70% { transform: translateY(2px) scale(1.01, 0.99); }
+}
+
+@keyframes kai-string {
+    0%, 100% { transform: scaleY(1); opacity: 0.95; }
+    35% { transform: scaleY(1.2); opacity: 1; }
+    55% { transform: scaleY(0.72); opacity: 0.85; }
+    70% { transform: scaleY(1.05); opacity: 1; }
+}
+
+@keyframes kai-glow {
+    0%, 100% { opacity: 0.75; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .assist-kai-core--avatar svg,
+    .assist-kai-string,
+    .assist-kai-glow {
+        animation: none !important;
+    }
+}
+
+/* WhatsApp */
+.assist-btn--wa {
+    background: linear-gradient(145deg, #1faa59, #128c7e);
+    box-shadow: 0 10px 22px -12px rgba(37, 211, 102, 0.55);
+}
+
+.assist-btn--wa.is-open {
+    background: linear-gradient(145deg, #0c213d, #163556);
+}
+
+.assist-wa-ping {
+    position: absolute;
+    inset: -2px;
+    border-radius: 18px;
+    border: 1.5px solid rgba(37, 211, 102, 0.55);
+    animation: assist-ping 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    pointer-events: none;
+}
+
+.assist-btn--wa.is-open .assist-wa-ping {
+    display: none;
+}
+
+/* WhatsApp popover */
+.assist-wa-menu {
+    position: absolute;
+    right: calc(100% + 14px);
+    bottom: 0;
+    width: min(280px, calc(100vw - 96px));
+    padding: 12px;
+    border-radius: 18px;
+    background: #fff;
+    border: 1px solid rgba(12, 33, 61, 0.1);
+    box-shadow: 0 22px 48px -20px rgba(12, 33, 61, 0.45);
+    transform-origin: bottom right;
+}
+
+.assist-wa-menu-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 4px 10px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(12, 33, 61, 0.08);
+}
+
+.assist-wa-menu-mark {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #25d366, #128c7e);
+    color: #fff;
+}
+
+.assist-wa-menu-head strong {
+    display: block;
+    color: #0c213d;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.assist-wa-menu-head small {
+    color: #5b6b80;
+    font-size: 11px;
+}
+
+.assist-wa-menu a {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    align-items: center;
+    padding: 10px;
+    border-radius: 12px;
+    color: #0c213d;
+    text-decoration: none;
+    transition: background 0.15s ease;
+}
+
+.assist-wa-menu a:hover,
+.assist-wa-menu a:focus-visible {
+    background: #f3fbf8;
+    outline: none;
+}
+
+.assist-wa-flag {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #f4f7fb;
+    border: 1px solid rgba(12, 33, 61, 0.08);
+    overflow: hidden;
+}
+
+.assist-wa-flag svg {
+    width: 26px;
+    height: auto;
+}
+
+.assist-wa-office strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.assist-wa-office small {
+    display: block;
+    color: #5b6b80;
+    font-size: 11px;
+}
+
+.assist-wa-office em {
+    display: block;
+    margin-top: 2px;
+    color: #0e7a6e;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 700;
+}
+
+@keyframes assist-orbit {
+    to {
+        rotate: 360deg;
+    }
+}
+
+@keyframes assist-ping {
+    0% {
+        transform: scale(1);
+        opacity: 0.55;
+    }
+    70% {
+        transform: scale(1.4);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1.4);
+        opacity: 0;
+    }
+}
+
+@keyframes kai-blink {
+    0%,
+    42%,
+    48%,
+    100% {
+        transform: scaleY(1);
+    }
+    45% {
+        transform: scaleY(0.12);
+    }
+}
+
+@media (max-width: 768px) {
+    .assist-rail {
+        right: 12px;
+        bottom: 14px;
+        padding: 0;
+        gap: 10px;
+        border-radius: 0;
+        background: transparent;
+    }
+
+    .assist-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+    }
+
+    .assist-tip {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .assist-kai-orbit,
+    .assist-kai-orbit::after,
+    .assist-wa-ping,
+    .kai-avatar--bubble.is-animated {
+        animation: none;
+    }
+
+    .assist-btn {
+        transition: none;
+    }
+
+    .assist-btn:hover,
+    .assist-btn:focus-visible {
+        transform: none;
+    }
+}

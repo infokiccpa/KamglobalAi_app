@@ -25,7 +25,8 @@ const EngagementModels = () => (
         <PageHero
             crumbs={[{ label: 'Home', to: '/' }, { label: 'Engagement Models' }]}
             eyebrow="Engagement Models"
-            title="Flexible Ways to Work Together"
+            title="Flexible Ways to Work"
+            accent="Together"
             sub="Choose an engagement structure around scope, ownership, and the way your team works."
             body="Options may include dedicated resources, dedicated teams, project-based outsourcing, managed services, BOT, staff augmentation, offshore development centers, and BPO. Availability and commercial terms are confirmed during scoping."
             primary={{ label: 'Discuss Your Requirement', to: contactLink('Engagement Models') }}
@@ -48,7 +49,8 @@ const EngagementModels = () => (
             id="choose"
             tone="cream"
             eyebrow="How to Choose"
-            title="Start with the Work You Need Done"
+            title="Start with the Work You Need"
+            accent="Done"
             intro="Tell us whether you need a defined project, additional specialists, a dedicated team, ongoing technology management, or repeatable business-process support. We can then discuss a suitable engagement model."
         >
             <div className="pg-chooser">

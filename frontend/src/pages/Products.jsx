@@ -35,6 +35,8 @@ import {
     Target,
     Minus,
     Check,
+    Briefcase,
+    UserSearch,
 } from 'lucide-react';
 import { Reveal, SplitText } from '../components/motion/Reveal';
 import { EASE_OUT, VIEWPORT, fadeUpItem, staggerParent, trackPointer } from '../components/motion/motionPresets';
@@ -45,6 +47,7 @@ const SITES = {
     learnx: { url: 'https://learnx.school', domain: 'learnx.school' },
     eduaitutors: { url: 'https://eduaitutors.com', domain: 'eduaitutors.com' },
     lms: { url: 'https://kam.eduaitutors.online', domain: 'kam.eduaitutors.online' },
+    hr: { url: 'https://kamglobalhr.com', domain: 'kamglobalhr.com' },
 };
 
 const EXTERNAL = { target: '_blank', rel: 'noopener noreferrer' };
@@ -68,7 +71,7 @@ const SectionHead = ({ eyebrow, title, accent, children, center = true }) => (
         <Reveal y={12}>
             <Eyebrow center={center}>{eyebrow}</Eyebrow>
         </Reveal>
-        <SplitText text={title} accent={accent} breakBeforeAccent />
+        <SplitText text={title} accent={accent} />
         {children && (
             <Reveal delay={0.15} y={14}>
                 <p>{children}</p>
@@ -405,6 +408,71 @@ const LmsPreview = () => (
     </div>
 );
 
+/* ---------------- Kam Global HR preview ---------------- */
+const HR_STATS = [
+    { value: '248', label: 'Active candidates' },
+    { value: '32', label: 'Ongoing projects' },
+    { value: '18', label: 'Clients' },
+    { value: '96%', label: 'On-time hiring' },
+];
+
+const HR_PIPES = [
+    { title: 'Contract staffing', meta: '12 open reqs', value: 72 },
+    { title: 'Payroll cycles', meta: 'Due this week', value: 88 },
+    { title: 'Background checks', meta: 'In progress', value: 54 },
+];
+
+const HrPreview = () => (
+    <div className="pr-preview pr-preview--hr">
+        <MockWindow url="kamglobalhr.com/dashboard">
+            <div className="pr-edu-head">
+                <div>
+                    <small>Workforce at a glance</small>
+                    <strong>HR operations dashboard</strong>
+                </div>
+                <span className="pr-chip pr-chip--accent">
+                    <ShieldCheck size={12} aria-hidden="true" /> Compliant
+                </span>
+            </div>
+            <div className="pr-hr-stats">
+                {HR_STATS.map((s) => (
+                    <div key={s.label} className="pr-hr-stat">
+                        <strong>{s.value}</strong>
+                        <small>{s.label}</small>
+                    </div>
+                ))}
+            </div>
+            <div className="pr-edu-gaps">
+                <span className="pr-lx-list-title">Delivery pipelines</span>
+                {HR_PIPES.map((p, i) => (
+                    <div key={p.title} className="pr-edu-gap">
+                        <span>
+                            {p.title}
+                            <em className="pr-hr-meta">{p.meta}</em>
+                        </span>
+                        <span className="pr-edu-bar">
+                            <motion.span
+                                initial={{ width: 0 }}
+                                whileInView={{ width: `${p.value}%` }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 1, ease: EASE_OUT, delay: 0.2 + i * 0.12 }}
+                            />
+                        </span>
+                        <b>{p.value}%</b>
+                    </div>
+                ))}
+            </div>
+        </MockWindow>
+        <span className="pr-float pr-float--a" aria-hidden="true">
+            <Wallet size={14} /> Payroll run locked
+        </span>
+        <span className="pr-float pr-float--b" aria-hidden="true">
+            <UserSearch size={14} /> Shortlist ready · 6 candidates
+        </span>
+        <p className="pr-preview-note">Illustrative preview with sample data</p>
+    </div>
+);
+
 /* ---------------- Product chapter layout ---------------- */
 const ProductChapter = ({
     id,
@@ -518,25 +586,24 @@ const LX_AI = [
 const LX_FOR = ['Promoters & directors', 'Principals & academic heads', 'Trust / NGO administrators', 'Finance & HR managers', 'Multi-branch operators'];
 
 const EDU_METHOD = [
-    { title: 'Diagnose', desc: 'AI diagnostic maps weak zones.' },
-    { title: 'Design', desc: 'A study plan built around the gaps.' },
-    { title: 'Deliver', desc: 'Live, concept-first mentor classes.' },
-    { title: 'Evaluate', desc: 'AI mocks with chapter-level reports.' },
-    { title: 'Improve', desc: 'Mentor calls fix repeat errors.' },
+    { title: 'Diagnose', desc: 'Map weak zones before the syllabus expands.' },
+    { title: 'Plan', desc: 'Build a study plan around those gaps.' },
+    { title: 'Practise', desc: 'Live classes plus AI mocks on the same plan.' },
+    { title: 'Improve', desc: 'Weekly mentor calls close repeat errors.' },
 ];
 
 const EDU_PILLARS = [
-    { icon: Video, title: 'Live interactive classes', desc: 'Real-time two-way sessions with digital whiteboards, polling and doubt-solving — India & GCC batches.' },
-    { icon: Brain, title: 'AI-powered mock analytics', desc: 'Time-per-question tracking, gap reports, predictive rank trajectory and repeat-error tagging.' },
-    { icon: MessageCircle, title: '24/7 doubts & 1:1 mentorship', desc: 'Text, photo and voice doubts with weekly mentor calls from IITian and doctor mentors.' },
-    { icon: Globe2, title: 'GCC / NRI-ready batches', desc: 'UAE, Saudi & Oman-friendly timings, DASA/CIWG counselling, same NCERT curriculum.' },
+    { icon: Video, title: 'Live interactive classes', desc: 'Two-way sessions with whiteboards and polling — India & GCC timings.' },
+    { icon: Brain, title: 'AI mock analytics', desc: 'Gap reports and rank signals after every full-length mock.' },
+    { icon: MessageCircle, title: 'Doubts & 1:1 mentorship', desc: 'Text, photo and voice doubts with a weekly mentor review.' },
+    { icon: Globe2, title: 'GCC / NRI-ready', desc: 'Region-friendly batches with the same NCERT-led curriculum.' },
 ];
 
 const EDU_PROGRAMS = [
-    { title: 'Foundation (Classes 6–10)', desc: 'Maths & Science basics for school success and future NEET/JEE readiness.' },
-    { title: 'NEET Full-Time / Crash', desc: 'Structured medical entrance prep with AI diagnostics and mentor reviews.' },
-    { title: 'JEE Mains & Advanced', desc: 'Concept-first Physics, Chemistry and Maths with live mentoring.' },
-    { title: 'Dropper batches', desc: 'Gap-led personalisation from your previous attempt — not a generic repeat syllabus.' },
+    { title: 'Foundation (6–10)', desc: 'Maths & Science depth before competitive tracks.' },
+    { title: 'NEET Full-Time / Crash', desc: 'Medical entrance paths with mock diagnostics.' },
+    { title: 'JEE Mains & Advanced', desc: 'Concept-first PCM with live mentoring.' },
+    { title: 'Dropper batches', desc: 'Plans that start from a previous attempt’s gaps.' },
 ];
 
 const EDU_COMPARE = [
@@ -548,19 +615,17 @@ const EDU_COMPARE = [
 ];
 
 const LMS_FEATURES = [
-    { icon: Brain, title: 'AI-powered learning', desc: 'Smart recommendations and personalised learning paths.' },
-    { icon: Video, title: 'Live classes & meetings', desc: 'Integrated live sessions, chat and screen sharing.' },
-    { icon: ClipboardCheck, title: 'Courses & assessments', desc: 'Interactive courses and assessment tools.' },
-    { icon: Award, title: 'Certificates & badges', desc: 'Reward achievements with custom badges.' },
-    { icon: BarChart3, title: 'Analytics & reports', desc: 'Track learner progress with clear analytics.' },
-    { icon: Users, title: 'Multi-role access', desc: 'Dashboards for students, instructors and admins.' },
+    { icon: Brain, title: 'AI-powered learning', desc: 'Recommendations that follow each learner’s pace.' },
+    { icon: Video, title: 'Live classes & meetings', desc: 'Sessions with chat and screen sharing in-course.' },
+    { icon: ClipboardCheck, title: 'Courses & assessments', desc: 'Interactive courses and checks on one record.' },
+    { icon: Award, title: 'Certificates & badges', desc: 'Recognise completion without a separate tool.' },
 ];
 
 const LMS_ROLES = [
-    { icon: GraduationCap, title: 'Students', desc: 'Access courses, track progress and achieve goals.' },
-    { icon: UserRound, title: 'Instructors', desc: 'Create, manage and teach courses with ease.' },
-    { icon: Building2, title: 'Institutions', desc: 'Manage users, courses and reports in one platform.' },
-    { icon: ShieldCheck, title: 'Admins', desc: 'Control, security and management.' },
+    { icon: GraduationCap, title: 'Students', desc: 'Courses, live sessions and progress in one place.' },
+    { icon: UserRound, title: 'Instructors', desc: 'Publish content and review class outcomes.' },
+    { icon: Building2, title: 'Institutions', desc: 'Users, courses and reports under one admin view.' },
+    { icon: ShieldCheck, title: 'Admins', desc: 'Access control and platform management.' },
 ];
 
 const GRADE_LEVELS = [
@@ -571,28 +636,63 @@ const GRADE_LEVELS = [
 ];
 
 const FIT_ROWS = [
-    { label: 'Built for', values: ['Schools, colleges & multi-branch trusts', 'NEET, JEE & foundation students (India & GCC)', 'Students, instructors & institutions'] },
-    { label: 'What it does', values: ['Runs admissions, academics, fees, campus ops & parent comms', 'Live mentor-led coaching with AI mock analytics', 'Courses, live classes, assessments & certificates'] },
-    { label: 'AI inside', values: ['Timetable solver, question papers, risk & fee signals', 'Diagnostics, gap reports, rank prediction', 'Personalised study plans & recommendations'] },
+    {
+        label: 'Built for',
+        values: [
+            'Schools, colleges & multi-branch trusts',
+            'NEET, JEE & foundation students (India & GCC)',
+            'Students, instructors & institutions',
+            'Employers, HR leaders & growing workforces',
+        ],
+    },
+    {
+        label: 'What it does',
+        values: [
+            'Runs admissions, academics, fees, campus ops & parent comms',
+            'Live mentor-led coaching with AI mock analytics',
+            'Courses, live classes, assessments & certificates',
+            'Staffing, payroll, recruitment, verification & HRMS/ATS',
+        ],
+    },
+    {
+        label: 'Strength',
+        values: [
+            'Timetable solver, question papers, risk & fee signals',
+            'Diagnostics, gap reports, rank prediction',
+            'Personalised study plans & recommendations',
+            'Compliant delivery + real-time workforce dashboards',
+        ],
+    },
 ];
 
 const HERO_STACK = [
     { key: 'learnx', theme: 'learnx', name: 'LearnX', kind: 'School OS', site: SITES.learnx, icon: School },
     { key: 'eduaitutors', theme: 'edu', name: 'EduAiTutors', kind: 'NEET & JEE coaching', site: SITES.eduaitutors, icon: GraduationCap },
     { key: 'lms', theme: 'lms', name: 'AI-Powered LMS', kind: 'Learning platform', site: SITES.lms, icon: Brain },
+    { key: 'hr', theme: 'hr', name: 'Kam Global HR', kind: 'Workforce & HRMS', site: SITES.hr, icon: Briefcase },
 ];
 
 const NAV_LINKS = [
     { href: '#learnx', label: 'LearnX', theme: 'learnx' },
     { href: '#eduaitutors', label: 'EduAiTutors', theme: 'edu' },
     { href: '#ai-lms', label: 'AI-Powered LMS', theme: 'lms' },
+    { href: '#kam-global-hr', label: 'Kam Global HR', theme: 'hr' },
     { href: '#compare', label: 'Which fits?' },
     { href: '#getting-started', label: 'Getting Started' },
     { href: '#demo', label: 'Request Demo' },
 ];
 
-const ROLE_OPTIONS = ['Student', 'Parent', 'Educator', 'Administrator', 'Other'];
-const INTEREST_OPTIONS = ['LearnX', 'EduAiTutors', 'AI-Powered LMS', 'Multiple'];
+const ROLE_OPTIONS = ['Student', 'Parent', 'Educator', 'Administrator', 'HR / Employer', 'Other'];
+const INTEREST_OPTIONS = ['LearnX', 'EduAiTutors', 'AI-Powered LMS', 'Kam Global HR', 'Multiple'];
+
+const HR_SERVICES = [
+    { icon: UserSearch, title: 'Recruitment', desc: 'Structured sourcing and shortlisting through to your hiring decision.' },
+    { icon: Users, title: 'Contract staffing', desc: 'Project and peak cover with clear SLAs.' },
+    { icon: Wallet, title: 'Payroll', desc: 'Cycle prep, slips and reporting — not a tax opinion.' },
+    { icon: Briefcase, title: 'Executive search', desc: 'Confidential leadership search with criteria-led shortlists.' },
+    { icon: ShieldCheck, title: 'Background verification', desc: 'Consent-based checks for trusted hiring.' },
+    { icon: BarChart3, title: 'HRMS & ATS', desc: 'Pipelines and payroll visibility with the delivery team.' },
+];
 
 /* ---------------- Page ---------------- */
 const Products = () => {
@@ -635,10 +735,10 @@ const Products = () => {
         <MotionConfig reducedMotion="user">
             <div className="pr-page">
                 <Helmet>
-                    <title>Products | LearnX, EduAiTutors & AI-Powered LMS | KAM Global AI</title>
+                    <title>Products | LearnX, EduAiTutors, LMS & Kam Global HR | KAM Global AI</title>
                     <meta
                         name="description"
-                        content="Explore KAM Global AI's education products: LearnX school operating system, EduAiTutors online NEET & JEE coaching, and the AI-Powered LMS for students, instructors and institutions."
+                        content="Explore KAM Global AI products: LearnX school OS, EduAiTutors NEET & JEE coaching, AI-Powered LMS, and Kam Global HR for staffing, payroll and workforce software."
                     />
                 </Helmet>
 
@@ -653,14 +753,14 @@ const Products = () => {
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.5, ease: EASE_OUT }}
                             >
-                                <span className="pr-pulse" aria-hidden="true" /> 3 live products
+                                <span className="pr-pulse" aria-hidden="true" /> 4 live products
                             </motion.span>
-                            <SplitText as="h1" text="Education Products for" accent="Schools, Students & Institutions" breakBeforeAccent />
+                            <SplitText as="h1" text="Products for" accent="Learning & Workforce" />
                             <Reveal delay={0.2} y={14}>
                                 <p className="pr-hero-lead">
-                                    A school operating system, an online NEET &amp; JEE coaching platform, and an AI-Powered
-                                    LMS — built by KAM Global AI. Explore each product here, visit its live website, or ask
-                                    us for a walkthrough.
+                                    Education platforms for schools and learners, plus Kam Global HR for staffing, payroll
+                                    and workforce software — built by KAM Global AI. Explore each product, visit its live
+                                    site, or ask us for a walkthrough.
                                 </p>
                                 <div className="pr-actions">
                                     <a href="#demo" className="pr-btn pr-btn--primary">
@@ -894,8 +994,8 @@ const Products = () => {
                     toLabel="Explore AI-Powered LMS"
                     demo={{ to: '#demo', label: 'Request a demo' }}
                     headline="Teach, learn and grow — together."
-                    desc="An all-in-one learning platform for students, educators and institutions, supporting learning from Pre-KG to Grade 12. AI recommendations, live classes, courses, assessments and certificates sit in one place, with a dashboard for every role."
-                    highlights={['Adaptive, personalised learning paths', 'Live classes, chat & screen sharing', 'Certificates & badges', 'Dashboards for every role']}
+                    desc="A learning platform for courses, live sessions and assessments from Pre-KG to Grade 12 — not a full school ERP. Use LearnX when you need campus operations; use this LMS when teaching and progress tracking come first."
+                    highlights={['Adaptive learning paths', 'Live classes in-course', 'Certificates & badges', 'Role dashboards']}
                     preview={<LmsPreview />}
                 >
                     <motion.div className="pr-sub pr-features" {...gridMotion(0.06)}>
@@ -913,7 +1013,7 @@ const Products = () => {
                     </motion.div>
                     <div className="pr-sub pr-split">
                         <div>
-                            <h3 className="pr-sub-title">One platform, four roles</h3>
+                            <h3 className="pr-sub-title">Who logs in</h3>
                             <motion.ul className="pr-roles" {...gridMotion(0.07)}>
                                 {LMS_ROLES.map((r) => (
                                     <motion.li key={r.title} variants={fadeUpItem}>
@@ -927,7 +1027,7 @@ const Products = () => {
                             </motion.ul>
                         </div>
                         <Reveal className="pr-panel" y={20}>
-                            <h3 className="pr-sub-title">Universal educational journey</h3>
+                            <h3 className="pr-sub-title">Grade coverage</h3>
                             <ol className="pr-grades">
                                 {GRADE_LEVELS.map((g, i) => (
                                     <li key={g.title}>
@@ -940,6 +1040,82 @@ const Products = () => {
                             <a href={SITES.lms.url} {...EXTERNAL} className="pr-text-link">
                                 Open the LMS at kam.eduaitutors.online <ArrowUpRight size={14} aria-hidden="true" />
                             </a>
+                        </Reveal>
+                    </div>
+                </ProductChapter>
+
+                {/* Kam Global HR */}
+                <ProductChapter
+                    id="kam-global-hr"
+                    index="04"
+                    theme="hr"
+                    name="Kam Global HR"
+                    kind="Staffing, payroll & workforce software"
+                    site={SITES.hr}
+                    to="/products/kam-global-hr"
+                    toLabel="Explore Kam Global HR"
+                    demo={{ to: '/contact?type=Product%20Demo&subject=Kam%20Global%20HR#form', label: 'Request a demo' }}
+                    headline="Hire, staff and pay — with software behind it."
+                    desc="Workforce delivery for employers — recruitment, staffing and payroll — with HRMS and ATS visibility. Detailed service catalogue pages live under HR Solutions; this product page is for the software-backed operating model."
+                    facts={[
+                        { value: '22+', label: 'years workforce delivery' },
+                        { value: '100+', label: 'global clients served' },
+                        { value: '7', label: 'countries covered' },
+                    ]}
+                    highlights={['HRMS + ATS dashboards', 'Payroll cycles with visibility', 'Domestic & overseas hiring', 'Clear SLAs for employers']}
+                    preview={<HrPreview />}
+                    reverse
+                >
+                    <motion.div className="pr-sub pr-features" {...gridMotion(0.06)}>
+                        {HR_SERVICES.map((f) => (
+                            <motion.article key={f.title} className="pr-feature rv-spot" variants={fadeUpItem} onPointerMove={trackPointer}>
+                                <span className="pr-icon" aria-hidden="true">
+                                    <f.icon size={18} />
+                                </span>
+                                <div>
+                                    <h4>{f.title}</h4>
+                                    <p>{f.desc}</p>
+                                </div>
+                            </motion.article>
+                        ))}
+                    </motion.div>
+                    <div className="pr-sub pr-split">
+                        <Reveal className="pr-panel" y={20}>
+                            <h3 className="pr-sub-title">Software with the delivery</h3>
+                            <p className="pr-lead" style={{ marginBottom: 14 }}>
+                                Portals and dashboards sit with the delivery team — hiring pipelines and payroll cycles stay
+                                visible, not stuck in spreadsheets.
+                            </p>
+                            <ul className="pr-chips">
+                                <li>Candidate & client portals</li>
+                                <li>Payroll cycles & slips</li>
+                                <li>Hiring pipelines</li>
+                                <li>Compliance reporting</li>
+                            </ul>
+                            <a href={SITES.hr.url} {...EXTERNAL} className="pr-text-link">
+                                Visit kamglobalhr.com <ArrowUpRight size={14} aria-hidden="true" />
+                            </a>
+                        </Reveal>
+                        <Reveal className="pr-panel" y={20}>
+                            <h3 className="pr-sub-title">Built for employers</h3>
+                            <motion.ul className="pr-roles" {...gridMotion(0.07)}>
+                                {[
+                                    { icon: Building2, title: 'Employers', desc: 'Hire, staff and pay with clear SLAs.' },
+                                    { icon: Briefcase, title: 'HR leaders', desc: 'Delivery and tools from one partner.' },
+                                    { icon: Users, title: 'Operations', desc: 'Contract cover when demand shifts.' },
+                                ].map((r) => (
+                                    <motion.li key={r.title} variants={fadeUpItem}>
+                                        <span className="pr-icon" aria-hidden="true">
+                                            <r.icon size={17} />
+                                        </span>
+                                        <strong>{r.title}</strong>
+                                        <span>{r.desc}</span>
+                                    </motion.li>
+                                ))}
+                            </motion.ul>
+                            <p className="pr-lead" style={{ marginTop: 14, marginBottom: 0 }}>
+                                Looking for a job? Use <Link to="/careers">Careers</Link> — not this product page.
+                            </p>
                         </Reveal>
                     </div>
                 </ProductChapter>
@@ -983,9 +1159,8 @@ const Products = () => {
                 {/* Getting started */}
                 <section id="getting-started" className="pr-section">
                     <div className="container">
-                        <SectionHead eyebrow="Getting Started" title="See Whether It Fits" accent="Your Environment">
-                            A product discussion can cover use case, user groups, deployment requirements, integrations,
-                            data handling, and the next steps for a demonstration or evaluation.
+                        <SectionHead eyebrow="Getting Started" title="Four Steps Before" accent="You Commit">
+                            Use this checklist before a demo — so the walkthrough covers your users, systems and go-live priorities.
                         </SectionHead>
                         <div className="pr-steps">
                             <motion.span
@@ -1013,27 +1188,31 @@ const Products = () => {
                 <section id="demo" className="pr-section pr-demo">
                     <div className="container pr-demo-grid">
                         <Reveal className="pr-demo-copy" y={20}>
-                            <Eyebrow>Get Started</Eyebrow>
-                            <SplitText text="Request a" accent="product demo" />
-                            <p>
-                                Interested in LearnX, EduAiTutors partnerships, or AI-Powered LMS for your school? Share your
-                                details and our team will respond.
+                            <Eyebrow>Request a Demo</Eyebrow>
+                            <SplitText text="Tell us which" accent="product to open" />
+                            <p className="pr-demo-lead">
+                                Pick LearnX, EduAiTutors, AI-Powered LMS or Kam Global HR below — or send the form and we
+                                will route the conversation.
                             </p>
                             <ul className="pr-demo-links">
                                 {HERO_STACK.map((p) => (
                                     <li key={p.key} className={`pr-theme--${p.theme}`}>
                                         <a href={p.site.url} {...EXTERNAL}>
-                                            <span className="pr-nav-dot" aria-hidden="true" />
-                                            {p.name}
-                                            <em>{p.site.domain}</em>
-                                            <ArrowUpRight size={14} aria-hidden="true" />
+                                            <span className="pr-demo-link-mark" aria-hidden="true">
+                                                <span className="pr-nav-dot" />
+                                            </span>
+                                            <span className="pr-demo-link-text">
+                                                <strong>{p.name}</strong>
+                                                <em>{p.site.domain}</em>
+                                            </span>
+                                            <ArrowUpRight size={15} aria-hidden="true" className="pr-demo-link-arrow" />
                                         </a>
                                     </li>
                                 ))}
                             </ul>
                             <div className="pr-demo-talk">
-                                <strong>Interested in our education products?</strong>
-                                <span>Speak with our team about partnerships, pilots, or enterprise licensing.</span>
+                                <strong>Interested in our products?</strong>
+                                <span>Speak with our team about education platforms, HR software, pilots, or licensing.</span>
                                 <div>
                                     <Link to="/contact" className="pr-text-link">
                                         Contact Us <ArrowRight size={14} aria-hidden="true" />
@@ -1046,6 +1225,11 @@ const Products = () => {
                         </Reveal>
 
                         <Reveal className="pr-demo-card" y={24} delay={0.1}>
+                            <header className="pr-demo-card-head">
+                                <span className="pr-demo-card-kicker">Live walkthrough</span>
+                                <h3>Book a product demo</h3>
+                                <p>Share a few details and we will open the right product conversation.</p>
+                            </header>
                             <AnimatePresence>
                                 {status.type !== 'idle' && (
                                     <motion.div
@@ -1085,7 +1269,7 @@ const Products = () => {
                                 </div>
                                 <fieldset className="pr-choice">
                                     <legend>I am a *</legend>
-                                    <div>
+                                    <div className="pr-choice-pills">
                                         {ROLE_OPTIONS.map((opt) => (
                                             <button
                                                 key={opt}
@@ -1102,7 +1286,7 @@ const Products = () => {
                                 </fieldset>
                                 <fieldset className="pr-choice">
                                     <legend>Product interest</legend>
-                                    <div>
+                                    <div className="pr-choice-pills">
                                         {INTEREST_OPTIONS.map((opt) => (
                                             <button
                                                 key={opt}
@@ -1117,7 +1301,7 @@ const Products = () => {
                                         ))}
                                     </div>
                                 </fieldset>
-                                <button type="submit" className="pr-btn pr-btn--primary pr-btn--full" disabled={status.type === 'loading'}>
+                                <button type="submit" className="pr-btn pr-btn--primary pr-btn--full pr-demo-submit" disabled={status.type === 'loading'}>
                                     {status.type === 'loading' ? 'Submitting...' : 'Request Demo'}
                                     {status.type !== 'loading' && <ArrowRight size={16} aria-hidden="true" />}
                                 </button>

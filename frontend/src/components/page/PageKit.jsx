@@ -33,7 +33,7 @@ export const AccentTitle = ({
     accent,
     id,
     className = '',
-    breakBeforeAccent = true,
+    breakBeforeAccent = false,
 }) => {
     const parts = resolveAccentTitle(title, accent);
     if (!parts.accent) {
@@ -148,7 +148,7 @@ export const PageHero = ({
                     transition={{ duration: 0.55, ease: 'easeOut' }}
                 >
                     {eyebrow && <span className="pg-hero-eyebrow">{eyebrow}</span>}
-                    <AccentTitle as="h1" title={title} accent={accent} breakBeforeAccent />
+                    <AccentTitle as="h1" title={title} accent={accent} />
                     {sub && <p className="pg-hero-sub">{sub}</p>}
                     {body && <p className="pg-hero-body">{body}</p>}
                     {(primary || secondary) && (
@@ -196,7 +196,7 @@ export const Section = ({
     children,
     className = '',
     headingId,
-    breakBeforeAccent = true,
+    breakBeforeAccent = false,
 }) => {
     const hId = headingId || (id ? `${id}-title` : undefined);
     return (
@@ -298,38 +298,47 @@ export const Steps = ({ steps, label = 'Process steps' }) => (
     </ol>
 );
 
-export const Split = ({ id, tone = 'white', eyebrow, title, accent, children, image, imageAlt = '', visual, reverse = false, cta, secondaryCta, breakBeforeAccent = true }) => (
-    <section id={id} className={`pg-section pg-section--${tone}`} aria-labelledby={id ? `${id}-title` : undefined}>
-        <div className="container">
-            <div className={`pg-split${reverse ? ' pg-split--reverse' : ''}`}>
-                <motion.div className="pg-split-copy" {...reveal}>
-                    {eyebrow && <span className="pg-eyebrow">{eyebrow}</span>}
-                    <AccentTitle
-                        as="h2"
-                        id={id ? `${id}-title` : undefined}
-                        title={title}
-                        accent={accent}
-                        breakBeforeAccent={breakBeforeAccent}
-                    />
-                    <div className="pg-split-text">{children}</div>
-                    {(cta || secondaryCta) && (
-                        <div className="pg-split-actions">
-                            {cta && <CtaLink to={cta.to} variant={tone === 'navy' ? 'primary' : 'navy'}>{cta.label}</CtaLink>}
-                            {secondaryCta && <CtaLink to={secondaryCta.to} variant={tone === 'navy' ? 'ghost' : 'outline'}>{secondaryCta.label}</CtaLink>}
-                        </div>
-                    )}
-                </motion.div>
-                <motion.div className="pg-split-visual" {...reveal} transition={{ ...reveal.transition, delay: 0.08 }}>
-                    {image ? (
-                        <div className="pg-frame">
-                            <img src={image} alt={imageAlt} loading="lazy" width="1024" height="576" />
-                        </div>
-                    ) : visual}
-                </motion.div>
+export const Split = ({ id, tone = 'white', eyebrow, title, accent, children, image, imageAlt = '', visual, reverse = false, cta, secondaryCta, breakBeforeAccent = false }) => {
+    const copy = (
+        <motion.div className="pg-split-copy" {...reveal} key="copy">
+            {eyebrow && <span className="pg-eyebrow">{eyebrow}</span>}
+            <AccentTitle
+                as="h2"
+                id={id ? `${id}-title` : undefined}
+                title={title}
+                accent={accent}
+                breakBeforeAccent={breakBeforeAccent}
+            />
+            <div className="pg-split-text">{children}</div>
+            {(cta || secondaryCta) && (
+                <div className="pg-split-actions">
+                    {cta && <CtaLink to={cta.to} variant={tone === 'navy' ? 'primary' : 'navy'}>{cta.label}</CtaLink>}
+                    {secondaryCta && <CtaLink to={secondaryCta.to} variant={tone === 'navy' ? 'ghost' : 'outline'}>{secondaryCta.label}</CtaLink>}
+                </div>
+            )}
+        </motion.div>
+    );
+
+    const media = (
+        <motion.div className="pg-split-visual" {...reveal} transition={{ ...reveal.transition, delay: 0.08 }} key="visual">
+            {image ? (
+                <div className="pg-frame">
+                    <img src={image} alt={imageAlt} loading="lazy" width="1024" height="576" />
+                </div>
+            ) : visual}
+        </motion.div>
+    );
+
+    return (
+        <section id={id} className={`pg-section pg-section--${tone}`} aria-labelledby={id ? `${id}-title` : undefined}>
+            <div className="container">
+                <div className={`pg-split${reverse ? ' pg-split--reverse' : ''}`}>
+                    {reverse ? <>{media}{copy}</> : <>{copy}{media}</>}
+                </div>
             </div>
-        </div>
-    </section>
-);
+        </section>
+    );
+};
 
 export const CheckList = ({ items, cols = 2 }) => (
     <ul className={`pg-checklist pg-checklist--${cols}`}>
@@ -439,18 +448,44 @@ export const CtaBand = ({ id, eyebrow, title, accent, text, primary, secondary, 
 
 export const FlowDiagram = ({ nodes, caption, dark = true }) => (
     <figure className={`pg-flow${dark ? ' pg-flow--dark' : ''}`}>
-        <div className="pg-flow-track">
+        <motion.div
+            className="pg-flow-track"
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, margin: '-40px' }}
+            variants={{
+                hidden: {},
+                show: { transition: { staggerChildren: 0.12 } },
+            }}
+        >
             {nodes.map((n, i) => (
                 <Fragment key={n.label}>
-                    <div className={`pg-flow-node pg-flow-node--${n.side || 'shared'}`}>
+                    <motion.div
+                        className={`pg-flow-node pg-flow-node--${n.side || 'shared'}`}
+                        variants={{
+                            hidden: { opacity: 0, y: 16, scale: 0.96 },
+                            show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.45, ease: 'easeOut' } },
+                        }}
+                    >
                         {n.icon && <n.icon size={20} strokeWidth={1.75} aria-hidden="true" />}
                         <strong>{n.label}</strong>
                         {n.sub && <span>{n.sub}</span>}
-                    </div>
-                    {i < nodes.length - 1 && <span className="pg-flow-arrow" aria-hidden="true"><ArrowRight size={16} /></span>}
+                    </motion.div>
+                    {i < nodes.length - 1 && (
+                        <motion.span
+                            className="pg-flow-arrow"
+                            aria-hidden="true"
+                            variants={{
+                                hidden: { opacity: 0, scale: 0.6 },
+                                show: { opacity: 1, scale: 1, transition: { duration: 0.35 } },
+                            }}
+                        >
+                            <ArrowRight size={16} />
+                        </motion.span>
+                    )}
                 </Fragment>
             ))}
-        </div>
+        </motion.div>
         {caption && <figcaption>{caption}</figcaption>}
     </figure>
 );

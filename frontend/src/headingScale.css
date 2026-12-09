@@ -1,128 +1,138 @@
 /*
- * Pin-to-pin with About “For Partners” → “How a partnership Starts”
- * Thin Tanker, same size, uppercase, orange accent word.
+ * Display titles — thin condensed (Teko Light 300)
+ * Keeps Tanker as fallback; matches the thin headline look
  */
 
 :root {
     --kg-title: clamp(2.1rem, 3.8vw, 3.3rem);
-    --kg-title-weight: 400;
-    --kg-title-tracking: 0.01em;
-    --kg-title-leading: 0.92;
+    --kg-title-weight: 300;
+    --kg-title-tracking: 0.02em;
+    --kg-title-leading: 0.95;
+    --kg-title-word: 0.08em;
     --kg-title-color: #0c213d;
     --kg-title-accent: #f7941d;
+    --kg-title-font: 'Teko', 'Tanker', sans-serif;
 }
 
-/* All display titles sitewide */
+@font-face {
+    font-family: 'Teko';
+    src: url('/fonts/Teko-Variable.ttf') format('truetype');
+    font-weight: 300 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Tanker';
+    src: url('/fonts/Tanker-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+body main h1,
+body main h2,
 body .ab-title,
-body .ab-hero h1,
-body .hm-band-head h2,
-body .hm-band-head--compact h2,
-body .hm-who-head h2,
-body .hm-work-title,
-body .hm-talk-copy h2,
-body .hm-section-header h2,
-body .car-hero h1,
-body .car-section-header h2,
-body .car-culture-content h2,
-body .car-cta-card h2,
-body .lx-hero h1,
-body .lx-section-header h2,
-body .lx-what h2,
-body .lx-ai h2,
-body .lx-demo h2,
-body .lx-cta-card h2,
-body .pg-hero h1,
-body .pg-section-head h2,
-body .pg-split-copy h2,
-body .pg-cta .pg-cta-copy h2,
-body .dv-banner-copy h1,
-body .das-hero h1,
-body .svc-hero h1,
-body .hr-hero h1,
-body .hr-head h2,
-body .legal-header h1,
-body .pr-hero h1,
-body .pr-head h2,
-body .in-hero h1,
-body .in-hero-copy h1,
-body .in-head h2,
-body .con-hero h1,
-body .con-section-header h2,
-body .hx-title,
-body :is(h1, h2):has(.rv-word-inner),
-body :is(h1, h2):has(.rv-words) {
-    font-family: 'Tanker', var(--font-display), sans-serif !important;
-    font-size: var(--kg-title) !important;
-    font-weight: var(--kg-title-weight) !important;
-    letter-spacing: var(--kg-title-tracking) !important;
-    line-height: var(--kg-title-leading) !important;
-    text-transform: uppercase !important;
-    font-synthesis: none !important;
-}
-
-/* Word spans — same face/weight as title */
-body .ab-title .rv-word,
-body .ab-title .rv-word-inner,
-body .ab-hero h1 .rv-word,
-body .ab-hero h1 .rv-word-inner,
-body .hm-band-head h2 .rv-word,
-body .hm-band-head h2 .rv-word-inner,
-body .hm-who-head h2 .rv-word,
-body .hm-who-head h2 .rv-word-inner,
-body .hm-work-title .rv-word,
-body .hm-work-title .rv-word-inner,
-body .car-hero h1 .rv-word,
-body .car-hero h1 .rv-word-inner,
-body .car-section-header h2 .rv-word,
-body .car-section-header h2 .rv-word-inner,
-body .lx-hero h1 .rv-word,
-body .lx-hero h1 .rv-word-inner,
-body .lx-section-header h2 .rv-word,
-body .lx-section-header h2 .rv-word-inner,
-body .pg-hero h1 .rv-word,
-body .pg-hero h1 .rv-word-inner,
-body .pg-section-head h2 .rv-word,
-body .pg-section-head h2 .rv-word-inner,
-body .dv-banner-copy h1 .rv-word,
-body .dv-banner-copy h1 .rv-word-inner,
-body .das-hero h1 .rv-word,
-body .das-hero h1 .rv-word-inner,
-body .pr-hero h1 .rv-word,
-body .pr-hero h1 .rv-word-inner,
-body .pr-head h2 .rv-word,
-body .pr-head h2 .rv-word-inner,
-body .in-hero-copy h1 .rv-word,
-body .in-hero-copy h1 .rv-word-inner,
-body .in-head h2 .rv-word,
-body .in-head h2 .rv-word-inner,
-body .con-hero h1 .rv-word,
-body .con-hero h1 .rv-word-inner,
-body .con-section-header h2 .rv-word,
-body .con-section-header h2 .rv-word-inner,
-body .hr-hero h1 .rv-word,
-body .hr-hero h1 .rv-word-inner,
-body .hr-head h2 .rv-word,
-body .hr-head h2 .rv-word-inner,
 body .hx-title,
 body .hx-title-line,
 body .hx-title-mask,
 body .hx-title-mask > span,
 body .hx-title-mask > em,
-body :is(h1, h2) .rv-word,
-body :is(h1, h2) .rv-word-inner {
-    font-family: 'Tanker', var(--font-display), sans-serif !important;
-    font-weight: var(--kg-title-weight) !important;
+body .hx-title-accent,
+body .con-hero h1,
+body .con-hero h1 *,
+body .pr-hero h1,
+body .pr-hero h1 *,
+body .car-hero h1,
+body .car-hero h1 *,
+body .lx-hero h1,
+body .lx-hero h1 *,
+body .pg-hero h1,
+body .pg-hero h1 *,
+body .pg-page h1,
+body .pg-page h2,
+body .pg-page :is(h1, h2) .rv-word,
+body .pg-page :is(h1, h2) .rv-word-inner,
+body .pg-page :is(h1, h2) .rv-accent,
+body .pg-section-head h2,
+body .pg-split-copy h2,
+body .ab-hero h1,
+body .ab-hero h1 *,
+body .svc-hero h1,
+body .svc-hero h1 *,
+body .hr-hero h1,
+body .hr-hero h1 *,
+body .in-hero h1,
+body .in-hero h1 *,
+body .in-hero-copy h1,
+body .in-hero-copy h1 *,
+body .in-head h2,
+body .in-head h2 *,
+body .in-approach-intro h2,
+body .in-approach-intro h2 *,
+body .in-page .in-cta h2,
+body .in-page .in-cta h2 *,
+body .dv-banner-copy h1,
+body .legal-header h1,
+body .hm-who-title,
+body .hm-presence-title,
+body .hm-products-title,
+body .hm-work-title,
+body main :is(h1, h2) .rv-word,
+body main :is(h1, h2) .rv-word-inner,
+body main :is(h1, h2) .rv-accent,
+body main :is(h1, h2) .hm-title-accent {
+    font-family: var(--kg-title-font) !important;
+    font-weight: 300 !important;
+    font-style: normal !important;
     font-synthesis: none !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
-/* Orange accent word — same as “Starts” */
-body :is(h1, h2) .rv-word-inner.rv-accent,
-body :is(h1, h2) .rv-accent,
+body main h1,
+body main h2,
+body .ab-title,
+body .hx-title,
+body .con-hero h1,
+body .pr-hero h1,
+body .car-hero h1,
+body .lx-hero h1,
+body .pg-hero h1,
+body .ab-hero h1,
+body .svc-hero h1,
+body .hr-hero h1,
+body .in-hero h1,
+body .in-hero-copy h1,
+body .dv-banner-copy h1,
+body .legal-header h1,
+body .hm-who-title,
+body .hm-presence-title,
+body .hm-products-title,
+body .hm-work-title {
+    font-size: var(--kg-title) !important;
+    letter-spacing: var(--kg-title-tracking) !important;
+    word-spacing: var(--kg-title-word) !important;
+    line-height: var(--kg-title-leading) !important;
+    text-transform: uppercase !important;
+    color: var(--kg-title-color) !important;
+    -webkit-text-fill-color: var(--kg-title-color) !important;
+    background: none !important;
+    background-image: none !important;
+    -webkit-text-stroke: 0 !important;
+    text-shadow: none !important;
+    animation: none !important;
+}
+
+body main :is(h1, h2) .rv-word-inner.rv-accent,
+body main :is(h1, h2) .rv-accent,
 body .hm-title-accent,
 body .hx-title-accent,
 body .ab-title .rv-accent,
-body .pg-hero h1 .rv-accent,
-body .dv-banner-copy h1 .rv-accent {
+body .pr-chapter-copy h2 span {
+    font-family: var(--kg-title-font) !important;
+    font-weight: 300 !important;
+    font-synthesis: none !important;
     color: var(--kg-title-accent) !important;
     -webkit-text-fill-color: var(--kg-title-accent) !important;
     background: none !important;
@@ -132,8 +142,97 @@ body .dv-banner-copy h1 .rv-accent {
     text-shadow: none !important;
 }
 
-/* Hero accent keeps gradient fill but Tanker thin */
-body .hx-title-accent {
-    font-family: 'Tanker', var(--font-display), sans-serif !important;
-    font-weight: 400 !important;
+body .hx-title-accent::after {
+    display: none !important;
+}
+
+/* Dark surfaces — non-accent words must stay white (never navy-on-navy) */
+body .ab-head--light .ab-title,
+body .ab-head--light .ab-title .rv-word-inner:not(.rv-accent),
+body .pg-section--navy .pg-section-head h2,
+body .pg-section--navy .pg-section-head h2 .rv-word-inner:not(.rv-accent),
+body .pg-section--navy .pg-split-copy h2,
+body .pg-section--navy .pg-split-copy h2 .rv-word-inner:not(.rv-accent),
+body .car-cta-card h2,
+body .car-cta-card h2 .rv-word-inner:not(.rv-accent),
+body .lx-cta-card h2,
+body .lx-cta-card h2 .rv-word-inner:not(.rv-accent),
+body .hm-talk-copy h2,
+body .hm-talk-copy h2 .rv-word-inner:not(.rv-accent),
+body .hm-cta h2,
+body .hm-cta h2 .rv-word-inner:not(.rv-accent),
+body .in-page .in-cta h2,
+body .in-page .in-cta h2 .rv-word-inner:not(.rv-accent),
+body .in-cta h2,
+body .car-hero h1,
+body .car-hero h1 .rv-word-inner:not(.rv-accent),
+body .pg-cta h2,
+body .pg-cta .pg-cta-copy h2,
+body .pg-cta .pg-cta-copy h2 *,
+body .pg-cta .pg-cta-copy h2 .rv-word-inner:not(.rv-accent),
+body .pg-cta .pg-cta-copy h2 .rv-word:not(:has(.rv-accent)) .rv-word-inner {
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+}
+
+body .ab-head--light .ab-title .rv-accent,
+body .ab-head--light .ab-title .rv-word-inner.rv-accent,
+body .pg-section--navy .pg-section-head h2 .rv-accent,
+body .pg-section--navy .pg-split-copy h2 .rv-accent,
+body .car-cta-card h2 .rv-accent,
+body .lx-cta-card h2 .rv-accent,
+body .hm-talk-copy h2 .rv-accent,
+body .hm-talk-copy h2 span,
+body .hm-cta h2 .rv-accent,
+body .in-cta h2 .rv-accent,
+body .car-hero h1 .rv-accent,
+body .car-hero h1 .rv-word-inner.rv-accent,
+body .pg-cta .pg-cta-copy h2 .rv-accent,
+body .pg-cta .pg-cta-copy h2 .rv-word-inner.rv-accent {
+    color: var(--kg-title-accent) !important;
+    -webkit-text-fill-color: var(--kg-title-accent) !important;
+}
+
+/* Light About hero — navy, never white */
+body .ab-hero h1,
+body .ab-hero h1 .rv-word-inner:not(.rv-accent) {
+    color: var(--kg-title-color) !important;
+    -webkit-text-fill-color: var(--kg-title-color) !important;
+}
+
+body .ab-hero h1 .rv-accent,
+body .ab-hero h1 .rv-word-inner.rv-accent {
+    color: var(--kg-title-accent) !important;
+    -webkit-text-fill-color: var(--kg-title-accent) !important;
+}
+
+body main .legal-content h2,
+body main .legal-section h2,
+body main .apply-main h2,
+body main .apply-sidebar h2,
+body main .das-panel h2,
+body .kai-panel h2,
+body .assist-rail h2 {
+    font-family: var(--font-heading), system-ui, sans-serif !important;
+    font-size: revert !important;
+    font-weight: revert !important;
+    letter-spacing: revert !important;
+    word-spacing: normal !important;
+    line-height: revert !important;
+    text-transform: none !important;
+    color: revert !important;
+    -webkit-text-fill-color: revert !important;
+}
+
+/* Dual-audience service hero — keep readable, not page-hero scale */
+body main .das-hero h1,
+body main .das-hero h1 .rv-word,
+body main .das-hero h1 .rv-word-inner,
+body main .das-hero h1 .rv-accent {
+    font-family: 'Teko', 'Tanker', sans-serif !important;
+    font-size: clamp(1.55rem, 2.4vw, 2.05rem) !important;
+    font-weight: 300 !important;
+    letter-spacing: 0.02em !important;
+    word-spacing: 0.04em !important;
+    line-height: 1.05 !important;
 }

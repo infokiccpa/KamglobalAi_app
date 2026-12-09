@@ -19,7 +19,7 @@ const toWords = (text, accent) => [
 ];
 
 /** Heading whose words slide up from a mask when scrolled into view. */
-export const SplitText = ({ as: Tag = 'h2', text, accent, className, delay = 0, breakBeforeAccent = true, id }) => {
+export const SplitText = ({ as: Tag = 'h2', text, accent, className, delay = 0, breakBeforeAccent: _breakBeforeAccent = false, id }) => {
     const words = toWords(text, accent);
 
     return (
@@ -34,7 +34,6 @@ export const SplitText = ({ as: Tag = 'h2', text, accent, className, delay = 0, 
             >
                 {words.map(({ w, accent: isAccent }, i) => (
                     <Fragment key={`${w}-${i}`}>
-                        {breakBeforeAccent && isAccent && !words[i - 1]?.accent && <br />}
                         <span className="rv-word">
                             <motion.span
                                 className={'rv-word-inner' + (isAccent ? ' rv-accent' : '')}

@@ -45,8 +45,9 @@ const ProductDetail = () => {
                 tone="cream"
                 eyebrow="Overview"
                 title="What the Product Helps You Do"
-                image={product.image}
-                imageAlt=""
+                image={product.overviewImage || product.image}
+                imageAlt={product.overviewAlt || ''}
+                reverse
                 cta={{ label: 'Explore Product Details', to: '#capabilities' }}
             >
                 <p>{product.overview.text}</p>
@@ -76,12 +77,11 @@ const ProductDetail = () => {
                 id="capabilities"
                 tone="white"
                 eyebrow="Key Capabilities"
-                title="Explore the Core Workflows"
-                intro="Each capability below describes the user it supports and the task it helps with. We confirm the modules enabled for your deployment during a walkthrough."
-                cta={{ label: 'Request a Demo', to: demoLink(product.name) }}
+                title="What You Can Run"
+                intro="Capabilities below are the ones we usually walk through first. Enabled modules depend on your deployment."
             >
-                <CardGrid cols={4} items={product.capabilities} />
-                {product.programs && (
+                <CardGrid cols={product.capabilities.length > 4 ? 4 : product.capabilities.length} items={product.capabilities} />
+                {product.programs?.length > 0 && (
                     <div className="pg-stack-top pg-center">
                         <ChipList items={product.programs} label="Programmes" />
                     </div>
@@ -92,29 +92,28 @@ const ProductDetail = () => {
                 id="who-it-is-for"
                 tone="cream"
                 eyebrow="Who It Is For"
-                title="Designed Around the Users It Serves"
-                intro="The product supports the roles below. Specific role features and integrations are confirmed for your setup."
-                cta={{ label: 'Discuss Your Requirements', to: contactLink(product.name, 'Product Demo') }}
+                title="Primary Users"
+                intro="Role access and integrations are confirmed for your setup during a walkthrough."
             >
-                <CardGrid cols={4} variant="compact" items={product.audience} />
+                <CardGrid cols={Math.min(4, product.audience.length)} variant="compact" items={product.audience} />
             </Section>
 
             <Section
                 id="getting-started"
                 tone="white"
-                eyebrow="Getting Started"
-                title="See Whether It Fits Your Environment"
-                intro="A product discussion can cover use case, user groups, deployment requirements, integrations, data handling, and the next steps for a demonstration or evaluation."
+                eyebrow="Next Step"
+                title="Book a Walkthrough"
+                intro="Share who will use it, what must go live first, and any systems it should connect to."
                 cta={{ label: 'Request a Product Demo', to: demoLink(product.name) }}
             >
                 <Steps steps={PRODUCT_GETTING_STARTED} label="Getting started" />
             </Section>
 
             <CtaBand
-                title="Explore the Product with Our Team"
-                text="Contact us to discuss your requirements and arrange a product conversation."
+                title={`Talk to us about ${product.name}`}
+                text="Tell us who will use it and what must go live first — we will route you to the right product conversation."
                 primary={{ label: 'Contact Us', to: contactLink(product.name, 'Product Demo') }}
-                secondary={product.external ? { label: `Visit ${product.name}`, to: product.external } : undefined}
+                secondary={product.external ? { label: `Visit ${product.name}`, to: product.external } : { label: 'All products', to: '/products' }}
             />
         </div>
     );

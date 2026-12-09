@@ -155,32 +155,59 @@ const detailEntries = (details) => {
     return [];
 };
 
+const rolesForEnquiry = (enquiryType) => {
+    if (enquiryType === 'Request Talent' || enquiryType === 'Careers' || enquiryType === 'HR & Workforce') {
+        return [...ENQUIRY_ROLES, ...TALENT_ROLES];
+    }
+    return ENQUIRY_ROLES;
+};
+
+const detailMap = (contact) => {
+    const map = {};
+    detailEntries(contact.details).forEach(([key, value]) => {
+        map[String(key)] = value;
+    });
+    return map;
+};
+
 const notifyEnquiry = async (contact) => {
-    const roles = contact.enquiryType === 'Request Talent'
-        ? [...ENQUIRY_ROLES, ...TALENT_ROLES]
-        : ENQUIRY_ROLES;
+    const details = detailMap(contact);
+    const roles = rolesForEnquiry(contact.enquiryType);
     const internal = [
         ...(await staffEmails(roles)),
         ...listFromEnv('ENQUIRY_NOTIFY_EMAILS', 'info@kamglobalai.com'),
     ];
-    const extras = detailEntries(contact.details)
+
+    if (contact.enquiryType === 'Product Demo' || contact.enquiryType === 'Partnership') {
+        internal.push(...listFromEnv('MARKETING_NOTIFY_EMAILS', ''));
+    }
+
+    const extras = Object.entries(details)
         .map(([key, value]) => row(key, value))
         .join('');
+
+    const waOffice = details.whatsappOffice || details.region || contact.country || '';
+    const waNumber = details.whatsappNumber || '';
+    const source = details.source || 'Website contact form';
 
     await sendEach(internal, {
         subject: `New enquiry: ${contact.enquiryType || contact.subject || 'Website'}`.slice(0, 150),
         html: layout('New website enquiry', `
             ${row('Reference', contact.reference)}
+            ${row('Source', source)}
             ${row('Type', contact.enquiryType)}
             ${row('Name', contact.name)}
             ${row('Email', contact.email)}
             ${row('Phone', contact.phone)}
             ${row('Company', contact.company)}
-            ${row('Country', contact.country)}
+            ${row('Region / country', contact.country)}
+            ${row('WhatsApp office', waOffice)}
+            ${row('WhatsApp number', waNumber)}
             ${row('Subject', contact.subject)}
             ${contact.message ? `<div class="info-row"><span class="label">Message:</span><p style="white-space:pre-wrap">${escapeHtml(contact.message)}</p></div>` : ''}
             ${extras}
             <p>This enquiry is in the admin dashboard under Enquiries.</p>
+            ${waOffice ? `<p>User was routed to <strong>${escapeHtml(waOffice)}</strong> WhatsApp — they may also message that line directly.</p>` : ''}
         `),
     });
 
