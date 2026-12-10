@@ -1,14 +1,8 @@
-export const META_PIXEL_ID = '1655095696360387';
-export const COOKIE_CONSENT_KEY = 'kamglobal_cookie_consent';
+import { COOKIE_CONSENT_KEY, hasMarketingConsent } from './consent';
 
-export const hasMarketingConsent = () => {
-    if (typeof window === 'undefined') return false;
-    try {
-        return localStorage.getItem(COOKIE_CONSENT_KEY) === 'accepted';
-    } catch {
-        return false;
-    }
-};
+export { COOKIE_CONSENT_KEY, hasMarketingConsent };
+
+export const META_PIXEL_ID = '1655095696360387';
 
 export const loadMetaPixel = () => {
     if (typeof window === 'undefined' || typeof document === 'undefined') return;

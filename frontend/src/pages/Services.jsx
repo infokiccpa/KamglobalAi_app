@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { serviceCatalogue } from '../data/services/catalog';
+import { divisionScenes } from '../data/services/divisionScenes';
 import { industries } from '../data/industries';
 import { contactLink } from '../data/links';
 import {
@@ -148,14 +149,19 @@ const Services = () => {
             >
                 <CardGrid
                     cols={3}
-                    items={serviceCatalogue.map((division) => ({
-                        title: division.title,
-                        desc: division.summary,
-                        icon: division.icon,
-                        to: `/services/${division.id}`,
-                        cta: 'Explore services',
-                        points: division.categories.filter((c) => c.featured).slice(0, 4).map((c) => c.title),
-                    }))}
+                    items={serviceCatalogue.map((division) => {
+                        const scene = divisionScenes[division.id];
+                        return {
+                            title: division.title,
+                            desc: division.summary,
+                            icon: division.icon,
+                            image: scene?.image,
+                            alt: scene?.alt,
+                            to: `/services/${division.id}`,
+                            cta: 'Explore services',
+                            points: division.categories.filter((c) => c.featured).slice(0, 4).map((c) => c.title),
+                        };
+                    })}
                 />
             </Section>
 

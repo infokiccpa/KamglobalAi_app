@@ -132,8 +132,8 @@ const ServiceDivision = () => {
             />
             {division.id === 'hr-solutions' && (
                 <Section tone="white" align="left">
-                    <Notice title="Looking for a job?">
-                        Open roles are on the Careers page. This division is for employers.
+                    <Notice title="Two clear paths">
+                        Companies use HR Solutions to hire and manage workforce needs. Individuals looking for a role should use Careers or the Apply path on each HR service page.
                     </Notice>
                 </Section>
             )}

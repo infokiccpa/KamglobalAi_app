@@ -1,23 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Menu,
   X,
   ChevronDown,
-  GraduationCap,
   ArrowRight,
   ArrowUpRight,
-  Rocket,
-  HeartPulse,
-  Landmark,
-  ShoppingCart,
   Mail,
   Phone,
-  Building2,
-  Handshake,
   Linkedin,
   Instagram,
   Facebook,
+  Youtube,
 } from 'lucide-react';
 import { proposalLink, demoLink } from '../data/links';
 import { COMPANY } from '../data/company';
@@ -32,36 +26,8 @@ const SOCIAL_ICONS = {
   linkedin: Linkedin,
   instagram: Instagram,
   facebook: Facebook,
+  youtube: Youtube,
 };
-
-// Industry menu uses a short featured list. The full industry list stays in data/industries.js.
-const moreTile = (all, featured, label, to) => {
-  const rest = all.filter((a) => !featured.some((f) => f.path === a.path));
-  return { label, to, total: all.length, count: rest.length, names: rest.map((r) => r.name) };
-};
-
-const list = (base, entries) => entries.map(([slug, name]) => ({ name, path: `${base}/${slug}` }));
-
-const industriesAll = list('/industries', [
-  ['education', 'Education & EdTech'],
-  ['healthcare', 'Healthcare'],
-  ['fintech', 'FinTech'],
-  ['retail-ecommerce', 'Retail & E-commerce'],
-  ['real-estate', 'Real Estate'],
-  ['hospitality-travel', 'Hospitality & Travel'],
-  ['manufacturing', 'Manufacturing'],
-  ['logistics', 'Logistics'],
-  ['technology-saas', 'Technology & SaaS'],
-  ['professional-services', 'Professional Services'],
-]);
-
-const industriesFeatured = [
-  { name: 'Education & EdTech', desc: 'Learning platforms & school ops', path: '/industries/education', icon: GraduationCap },
-  { name: 'Healthcare', desc: 'Non-clinical tech & admin', path: '/industries/healthcare', icon: HeartPulse },
-  { name: 'FinTech', desc: 'Secure digital workflows', path: '/industries/fintech', icon: Landmark },
-  { name: 'Retail & E-commerce', desc: 'Commerce & fulfilment ops', path: '/industries/retail-ecommerce', icon: ShoppingCart },
-  { name: 'Technology & SaaS', desc: 'Product delivery & CX', path: '/industries/technology-saas', icon: Rocket },
-];
 
 const navLinks = [
   { name: 'Home', path: '/' },
@@ -96,57 +62,12 @@ const navLinks = [
   {
     name: 'Industries',
     path: '/industries',
-    intro: {
-      eyebrow: 'Industries',
-      title: 'Sectors we support',
-      text: 'Technology and operations adapted to how each sector works.',
-      cta: { label: 'All industries', to: '/industries' },
-    },
-    feature: {
-      title: 'Proof, not promises',
-      text: 'How we deliver — and case studies we share.',
-      cta: { label: 'Case studies', to: '/resources/case-studies' },
-    },
-    items: industriesFeatured,
-    more: moreTile(industriesAll, industriesFeatured, 'View all industries', '/industries'),
+    match: ['/industries'],
   },
   {
     name: 'About Us',
     path: '/about',
     match: ['/about'],
-    intro: {
-      eyebrow: 'About Us',
-      title: 'How we work with you',
-      text: 'Pick the path that matches your relationship with KAM Global AI.',
-      cta: { label: 'Company overview', to: '/about' },
-    },
-    feature: {
-      eyebrow: 'Company',
-      title: 'One group. Clear accountability.',
-      text: 'Kuwait HQ, India delivery, and Philippines operations — one partner across technology, media, outsourcing and HR.',
-      cta: { label: 'About the company', to: '/about' },
-    },
-    quickLinks: [
-      { label: 'Leadership & teams', to: '/about#leadership' },
-      { label: 'Careers', to: '/careers' },
-      { label: 'Contact', to: '/contact' },
-    ],
-    items: [
-      {
-        name: 'For Clients',
-        desc: 'How a client engagement is scoped and delivered',
-        path: '/about#for-clients',
-        icon: Building2,
-        points: ['Discovery & scope', 'Delivery reviews', 'Named owners'],
-      },
-      {
-        name: 'For Partners',
-        desc: 'How a partnership is reviewed and agreed',
-        path: '/about#for-partners',
-        icon: Handshake,
-        points: ['Channel fit', 'Delivery rules', 'Shared pipeline'],
-      },
-    ],
   },
   { name: 'Resources', path: '/resources', mobileOnly: true },
   { name: 'Careers', path: '/careers', mobileOnly: true },
@@ -225,6 +146,42 @@ const Header = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  useLayoutEffect(() => {
+    if (!openMenu) return undefined;
+
+    const place = () => {
+      const panel = document.querySelector('.sh-nav-item.is-open .sh-mega--panel');
+      if (!panel) return;
+      const previousTransition = panel.style.transition;
+      panel.style.transition = 'none';
+      panel.style.setProperty('--mega-shift', '0px');
+      const rect = panel.getBoundingClientRect();
+      const pad = 12;
+      let shift = 0;
+      if (rect.left < pad) shift = pad - rect.left;
+      else if (rect.right > window.innerWidth - pad) shift = window.innerWidth - pad - rect.right;
+      panel.style.setProperty('--mega-shift', `${Math.round(shift)}px`);
+      panel.style.transition = previousTransition;
+    };
+
+    const timers = [];
+    const placeSoon = () => {
+      place();
+      requestAnimationFrame(place);
+      timers.push(window.setTimeout(place, 140));
+    };
+
+    placeSoon();
+    window.addEventListener('resize', placeSoon);
+    return () => {
+      window.removeEventListener('resize', placeSoon);
+      timers.forEach((id) => window.clearTimeout(id));
+      document.querySelectorAll('.sh-mega--panel').forEach((panel) => {
+        panel.style.removeProperty('--mega-shift');
+      });
+    };
+  }, [openMenu]);
+
   const isActive = (path) => {
     if (path === '/') return location.pathname === '/';
     if (path.includes('#')) return `${location.pathname}${location.hash}` === path;
@@ -287,8 +244,7 @@ const Header = () => {
                     title={label}
                     data-social={id}
                   >
-                    <Icon size={13} strokeWidth={2.25} aria-hidden="true" />
-                    <span>{label}</span>
+                    <Icon size={14} strokeWidth={2.25} aria-hidden="true" />
                   </a>
                 );
               })}

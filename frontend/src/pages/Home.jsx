@@ -15,12 +15,10 @@ import {
     ArrowUpRight,
     Users,
     Handshake,
-    Shield,
     GraduationCap,
     BookOpen,
     Brain,
     Building2,
-    Layers,
     Headset,
     ClipboardCheck,
     UserSearch,
@@ -34,7 +32,6 @@ import {
     Rocket,
     Code2,
     Briefcase,
-    Clapperboard,
     RefreshCw,
     BarChart3,
     Clock,
@@ -65,6 +62,9 @@ const products = [
         desc: 'School ERP, LMS and AI Academic Studio for CBSE, ICSE and State Boards.',
         to: '/products/learnx',
         icon: GraduationCap,
+        domain: 'learnx.school',
+        preview: 'learnx',
+        points: ['Fees & admissions', 'AI Academic Studio', 'Parent alerts'],
     },
     {
         theme: 'edu',
@@ -74,6 +74,9 @@ const products = [
         desc: 'Live coaching with AI mocks, mentorship and GCC-friendly batches.',
         to: '/products/eduaitutors',
         icon: BookOpen,
+        domain: 'eduaitutors.com',
+        preview: 'edu',
+        points: ['AI mock tests', 'Mentor reviews', 'GCC batches'],
     },
     {
         theme: 'lms',
@@ -83,6 +86,9 @@ const products = [
         desc: 'Adaptive learning with multi-role access and clear progress analytics.',
         to: '/products/ai-powered-lms',
         icon: Brain,
+        domain: 'kam.eduaitutors.online',
+        preview: 'lms',
+        points: ['Adaptive paths', 'Progress rings', 'Multi-role access'],
     },
     {
         theme: 'hr',
@@ -92,6 +98,9 @@ const products = [
         desc: 'Recruitment, staffing and payroll with HRMS and ATS visibility.',
         to: '/products/kam-global-hr',
         icon: Users,
+        domain: 'kamglobalhr.com',
+        preview: 'hr',
+        points: ['ATS pipeline', 'Payroll runs', 'Staffing desks'],
     },
 ];
 
@@ -141,23 +150,6 @@ const processPromises = [
     { icon: ClipboardCheck, text: 'Scope agreed before work begins' },
     { icon: RefreshCw, text: 'Regular reviews throughout delivery' },
     { icon: BarChart3, text: 'Transparent reporting as needs evolve' },
-];
-
-const advantages = [
-    { icon: Briefcase, title: 'One accountable partner', desc: 'Technology, AI media, operations and HR coordinated through one team.' },
-    { icon: Shield, title: 'KAM Group backing', desc: 'Enterprise stability and Gulf regional trust from Kuwait.' },
-    { icon: Code2, title: 'India engineering talent', desc: 'Software, cloud, AI and data delivery from Bengaluru.' },
-    { icon: Headset, title: 'Philippines operations', desc: 'Customer experience, sales support and back-office capacity.' },
-    { icon: UserSearch, title: 'HR & workforce reach', desc: 'Recruitment, staffing and payroll across India and the GCC.' },
-    { icon: Layers, title: 'Consult, build and run', desc: 'Consulting, build, staffing and operations — multi-hub execution.' },
-];
-
-const whyLines = [
-    { icon: Code2, label: 'IT & Technology', to: '/services/it-technology' },
-    { icon: Clapperboard, label: 'AI Media & Creative', to: '/services/ai-media-creative' },
-    { icon: Headset, label: 'Outsourcing Solutions', to: '/services/business-outsourcing' },
-    { icon: UserSearch, label: 'HR Solutions', to: '/services/hr-solutions' },
-    { icon: GraduationCap, label: 'EdTech', to: '/services/edtech' },
 ];
 
 const whoFocus = [
@@ -399,45 +391,92 @@ const WhoWeAreSection = () => {
     );
 };
 
-const ProcessJourney = () => (
-    <div className="hm-work">
-        <motion.ol className="hm-work-steps" {...gridMotion(0.07, 0.05)}>
-            {processSteps.map((step, index) => {
-                const Icon = step.icon;
-                return (
-                    <motion.li
+const ProcessJourney = () => {
+    const trackRef = useRef(null);
+    const reduced = useReducedMotion();
+    const [active, setActive] = useState(-1);
+    const { scrollYProgress } = useScroll({
+        target: trackRef,
+        offset: ['start 0.88', 'end 0.42'],
+    });
+    const lineFill = useTransform(scrollYProgress, [0, 1], reduced ? ['100%', '100%'] : ['8%', '100%']);
+
+    return (
+        <div className="hm-work" ref={trackRef}>
+            <div className="hm-work-track" aria-hidden="true">
+                <span className="hm-work-track-base" />
+                <motion.span className="hm-work-track-fill" style={{ width: lineFill }} />
+                {processSteps.map((step, index) => (
+                    <span
                         key={step.title}
-                        className="hm-work-step"
-                        variants={fadeUpItem}
+                        className={`hm-work-node${active === -1 || index <= active ? ' is-on' : ''}${active === index ? ' is-current' : ''}`}
                     >
-                        <span className="hm-work-step-head">
-                            <span className="hm-work-step-icon" aria-hidden="true">
-                                <Icon size={17} strokeWidth={2} />
+                        {String(index + 1).padStart(2, '0')}
+                    </span>
+                ))}
+            </div>
+            <motion.ol
+                className={`hm-work-steps${active >= 0 ? ' is-linking' : ''}`}
+                {...gridMotion(0.07, 0.05)}
+                onMouseLeave={() => setActive(-1)}
+            >
+                {processSteps.map((step, index) => {
+                    const Icon = step.icon;
+                    const linked = active >= 0 && index <= active;
+                    return (
+                        <motion.li
+                            key={step.title}
+                            className={`hm-work-step${linked ? ' is-linked' : ''}${active === index ? ' is-current' : ''}`}
+                            variants={fadeUpItem}
+                            onMouseEnter={() => setActive(index)}
+                            onFocus={() => setActive(index)}
+                        >
+                            {index < processSteps.length - 1 ? (
+                                <span className={`hm-work-join${linked && index < active ? ' is-on' : ''}${active === index ? ' is-current' : ''}`} aria-hidden="true">
+                                    <i />
+                                    <ArrowRight size={12} />
+                                </span>
+                            ) : null}
+                            <span className="hm-work-step-head">
+                                <span className="hm-work-step-icon" aria-hidden="true">
+                                    <Icon size={17} strokeWidth={2} />
+                                </span>
+                                <span className="hm-work-step-index" aria-hidden="true">
+                                    Step {String(index + 1).padStart(2, '0')}
+                                </span>
                             </span>
-                            <span className="hm-work-step-index" aria-hidden="true">
-                                {String(index + 1).padStart(2, '0')}
+                            <h3>{step.title}</h3>
+                            <p>{step.desc}</p>
+                            <span className="hm-work-step-out">
+                                {step.outcome}
+                                {index < processSteps.length - 1 ? (
+                                    <em>Leads to {processSteps[index + 1].title}</em>
+                                ) : (
+                                    <em>Closes the loop with review</em>
+                                )}
                             </span>
-                        </span>
-                        <h3>{step.title}</h3>
-                        <p>{step.desc}</p>
-                        <span className="hm-work-step-out">{step.outcome}</span>
-                    </motion.li>
-                );
-            })}
-        </motion.ol>
-        <ul className="hm-work-promises">
-            {processPromises.map((item) => {
-                const Icon = item.icon;
-                return (
-                    <li key={item.text}>
-                        <Icon size={16} aria-hidden="true" />
-                        {item.text}
-                    </li>
-                );
-            })}
-        </ul>
-    </div>
-);
+                        </motion.li>
+                    );
+                })}
+            </motion.ol>
+            <ul className="hm-work-promises">
+                {processPromises.map((item, index) => {
+                    const Icon = item.icon;
+                    return (
+                        <li key={item.text}>
+                            <span className="hm-work-promise-dot" aria-hidden="true">{index + 1}</span>
+                            <Icon size={16} aria-hidden="true" />
+                            {item.text}
+                            {index < processPromises.length - 1 ? (
+                                <span className="hm-work-promise-link" aria-hidden="true" />
+                            ) : null}
+                        </li>
+                    );
+                })}
+            </ul>
+        </div>
+    );
+};
 
 const CLIENTS = [
     { name: '9to6 Consultants', src: '/images/clients/9to6-consultants.png', sector: 'Consultancy' },
@@ -492,36 +531,225 @@ const ClientTrust = () => (
     </aside>
 );
 
-const ProductShowcase = () => (
-    <motion.ul className="hm-prod-grid" {...gridMotion(0.08, 0.06)}>
-        {products.map((product) => {
-            const Icon = product.icon;
-            return (
-                <motion.li key={product.title} variants={fadeUpItem}>
-                    <Link
-                        to={product.to}
-                        className={`hm-prod-card hm-prod-card--${product.theme}`}
-                    >
-                        <span className="hm-prod-top">
-                            <span className="hm-prod-icon" aria-hidden="true">
-                                <Icon size={18} strokeWidth={2} />
-                            </span>
-                            <span className="hm-prod-live">{product.badge}</span>
-                        </span>
-                        <div className="hm-prod-body">
-                            <h3>{product.title}</h3>
-                            <span className="hm-prod-tag">{product.tag}</span>
-                            <p>{product.desc}</p>
+const ProductPreview = ({ kind }) => {
+    if (kind === 'learnx') {
+        return (
+            <div className="hm-pv hm-pv--learnx" aria-hidden="true">
+                <div className="hm-pv-chrome">
+                    <span /><span /><span />
+                    <em>portal.yourschool.edu</em>
+                </div>
+                <div className="hm-pv-lx">
+                    <div className="hm-pv-lx-roles">
+                        <b>Admin</b><span>Teacher</span><span>Parent</span>
+                    </div>
+                    <div className="hm-pv-lx-stats">
+                        <div><small>Attendance</small><strong>96%</strong></div>
+                        <div><small>Fees today</small><strong>₹1.2L</strong></div>
+                        <div><small>Open tickets</small><strong>07</strong></div>
+                    </div>
+                    <ul className="hm-pv-lx-list">
+                        <li><i /> Timetable published <b>Done</b></li>
+                        <li><i /> Bus ETA alerts <b>Live</b></li>
+                        <li><i /> Fee reminders queued <b>42</b></li>
+                    </ul>
+                </div>
+            </div>
+        );
+    }
+    if (kind === 'edu') {
+        return (
+            <div className="hm-pv hm-pv--edu" aria-hidden="true">
+                <div className="hm-pv-chrome">
+                    <span /><span /><span />
+                    <em>eduaitutors.com/mocks</em>
+                </div>
+                <div className="hm-pv-edu">
+                    <div className="hm-pv-edu-top">
+                        <div>
+                            <small>NEET · Mock 12</small>
+                            <strong>Gap report ready</strong>
                         </div>
-                        <span className="hm-prod-link">
-                            View product <ArrowRight size={14} aria-hidden="true" />
+                        <b>74s / Q</b>
+                    </div>
+                    <div className="hm-pv-edu-bars">
+                        <div><span>Physics</span><i style={{ '--w': '42%' }} /><b>42%</b></div>
+                        <div><span>Chemistry</span><i style={{ '--w': '58%' }} /><b>58%</b></div>
+                        <div><span>Biology</span><i style={{ '--w': '81%' }} /><b>81%</b></div>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+    if (kind === 'lms') {
+        return (
+            <div className="hm-pv hm-pv--lms" aria-hidden="true">
+                <div className="hm-pv-chrome">
+                    <span /><span /><span />
+                    <em>kam.eduaitutors.online</em>
+                </div>
+                <div className="hm-pv-lms">
+                    <div className="hm-pv-lms-ring">
+                        <svg viewBox="0 0 72 72">
+                            <circle cx="36" cy="36" r="28" className="hm-pv-ring-track" />
+                            <circle cx="36" cy="36" r="28" className="hm-pv-ring-fill" />
+                        </svg>
+                        <strong>86%</strong>
+                    </div>
+                    <ul>
+                        <li>Revise · Cell structure</li>
+                        <li>Quiz · 10 questions</li>
+                        <li>Live · Algebra basics</li>
+                    </ul>
+                </div>
+            </div>
+        );
+    }
+    return (
+        <div className="hm-pv hm-pv--hr" aria-hidden="true">
+            <div className="hm-pv-chrome">
+                <span /><span /><span />
+                <em>kamglobalhr.com/ats</em>
+            </div>
+            <div className="hm-pv-hr">
+                <div className="hm-pv-hr-cols">
+                    <div><small>Sourced</small><strong>128</strong></div>
+                    <div><small>Interview</small><strong>34</strong></div>
+                    <div><small>Offered</small><strong>11</strong></div>
+                    <div><small>Joined</small><strong>08</strong></div>
+                </div>
+                <div className="hm-pv-hr-row"><span>Payroll run</span><b>Mar cycle · ready</b></div>
+                <div className="hm-pv-hr-row"><span>Open roles</span><b>19 active</b></div>
+            </div>
+        </div>
+    );
+};
+
+const ProductShowcase = () => {
+    const reduced = useReducedMotion();
+    const [active, setActive] = useState(0);
+    const product = products[active];
+    const Icon = product.icon;
+
+    return (
+        <div className="hm-prod-switch">
+            <motion.ul className="hm-prod-rail" {...gridMotion(0.08, 0.04)} role="tablist" aria-label="Products">
+                {products.map((item, index) => {
+                    const ItemIcon = item.icon;
+                    const isActive = active === index;
+                    return (
+                        <motion.li key={item.title} variants={fadeUpItem}>
+                            <button
+                                type="button"
+                                role="tab"
+                                aria-selected={isActive}
+                                className={`hm-prod-tab hm-prod-tab--${item.theme}${isActive ? ' is-active' : ''}`}
+                                onMouseEnter={() => setActive(index)}
+                                onFocus={() => setActive(index)}
+                                onClick={() => setActive(index)}
+                            >
+                                <span className="hm-prod-tab-ico" aria-hidden="true">
+                                    <ItemIcon size={16} strokeWidth={2.1} />
+                                </span>
+                                <span className="hm-prod-tab-copy">
+                                    <strong>{item.title}</strong>
+                                    <small>{item.tag}</small>
+                                </span>
+                                <span className="hm-prod-tab-live">
+                                    <i aria-hidden="true" />
+                                    {item.badge}
+                                </span>
+                            </button>
+                        </motion.li>
+                    );
+                })}
+            </motion.ul>
+
+            <AnimatePresence mode="wait">
+                <motion.div
+                    key={product.title}
+                    className={`hm-prod-stage-card hm-prod-stage-card--${product.theme}`}
+                    role="tabpanel"
+                    initial={reduced ? false : { opacity: 0, y: 18, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={reduced ? undefined : { opacity: 0, y: -12, scale: 0.98 }}
+                    transition={{ duration: 0.35, ease: EASE_OUT }}
+                >
+                    <div className="hm-prod-stage-copy">
+                        <span className="hm-prod-stage-kicker">
+                            <Icon size={15} aria-hidden="true" />
+                            {product.domain}
                         </span>
+                        <h3>{product.title}</h3>
+                        <p>{product.desc}</p>
+                        <ul className="hm-prod-stage-points">
+                            {product.points.map((point) => (
+                                <li key={point}>{point}</li>
+                            ))}
+                        </ul>
+                        <Link to={product.to} className="hm-prod-stage-cta">
+                            Open {product.title}
+                            <ArrowUpRight size={15} aria-hidden="true" />
+                        </Link>
+                    </div>
+                    <div className="hm-prod-stage-visual">
+                        <ProductPreview kind={product.preview} />
+                    </div>
+                </motion.div>
+            </AnimatePresence>
+        </div>
+    );
+};
+
+const ProductsSection = () => {
+    const sectionRef = useRef(null);
+    const reduced = useReducedMotion();
+    const { scrollYProgress } = useScroll({
+        target: sectionRef,
+        offset: ['start end', 'end start'],
+    });
+    const glowY = useTransform(scrollYProgress, [0, 1], reduced ? ['0%', '0%'] : ['-10%', '16%']);
+    const glowScale = useTransform(scrollYProgress, [0, 1], reduced ? [1, 1] : [0.94, 1.08]);
+    const stageY = useTransform(scrollYProgress, [0.18, 0.5], reduced ? [0, 0] : [32, 0]);
+    const stageOpacity = useTransform(scrollYProgress, [0.14, 0.4], reduced ? [1, 1] : [0.45, 1]);
+
+    return (
+        <section
+            className="hm-products hm-prod-section"
+            id="products"
+            aria-labelledby="hm-products-title"
+            ref={sectionRef}
+        >
+            <motion.span className="hm-prod-orb hm-prod-orb--a" style={{ y: glowY, scale: glowScale }} aria-hidden="true" />
+            <motion.span className="hm-prod-orb hm-prod-orb--b" aria-hidden="true" />
+            <div className="container">
+                <Reveal y={18}>
+                    <header className="hm-band-head hm-band-head--compact hm-psuite-head">
+                        <p className="hm-who-kicker">Our Products</p>
+                        <AccentTitle
+                            as="h2"
+                            id="hm-products-title"
+                            className="hm-products-title"
+                            title="Four live products."
+                            accent="Clearly built."
+                        />
+                        <p className="hm-band-lead">
+                            Education platforms plus workforce software for staffing and payroll.
+                        </p>
+                    </header>
+                </Reveal>
+                <motion.div className="hm-prod-stage" style={{ y: stageY, opacity: stageOpacity }}>
+                    <ProductShowcase />
+                </motion.div>
+                <Reveal delay={0.08} y={10} className="hm-section-footer hm-section-footer--tight">
+                    <Link to="/products" className="hm-btn hm-btn-outline">
+                        Explore Our Products <ArrowRight size={15} />
                     </Link>
-                </motion.li>
-            );
-        })}
-    </motion.ul>
-);
+                </Reveal>
+            </div>
+        </section>
+    );
+};
 
 const HomeAds = () => {
     const [items, setItems] = useState([]);
@@ -575,18 +803,18 @@ const Home = () => {
                 <title>KAM Global AI | Empowering Businesses. Connecting Talent. Driving Innovation.</title>
                 <meta
                     name="description"
-                    content="KAM Global Partner Co. is an international technology and business solutions company headquartered in Kuwait, with operations in India. IT & Technology Solutions and Services, AI Media & Creative Solutions, Outsourcing Solutions, HR Solutions, and EdTech Products & Solutions — one global partner, worldwide delivery."
+                    content="KAM Global Partner Co. is an international technology and business solutions company headquartered in Kuwait, with operations in India. IT & Technology Solutions and Services, Digital AI Media & Marketing, Outsourcing Solutions, HR Solutions, and EdTech Products & Solutions — one global partner, worldwide delivery."
                 />
                 <meta
                     name="keywords"
-                    content="KAM Global AI, KAM Global Partner, Kuwait technology company, IT Technology Solutions and Services, AI Media Creative Solutions, Outsourcing Solutions, HR Solutions, EdTech Products Solutions, digital transformation, India delivery, global partner"
+                    content="KAM Global AI, KAM Global Partner, Kuwait technology company, IT Technology Solutions and Services, Digital AI Media Marketing, Outsourcing Solutions, HR Solutions, EdTech Products Solutions, digital transformation, India delivery, global partner"
                 />
                 <link rel="canonical" href="https://kamglobalai.com/" />
                 <meta property="og:url" content="https://kamglobalai.com/" />
                 <meta property="og:title" content="KAM Global AI | Empowering Businesses. Connecting Talent. Driving Innovation." />
                 <meta
                     property="og:description"
-                    content="International technology and business solutions from Kuwait and India: IT & Technology, AI Media & Creative, Outsourcing, HR, and EdTech — one global partner, worldwide delivery."
+                    content="International technology and business solutions from Kuwait and India: IT & Technology, Digital AI Media & Marketing, Outsourcing, HR, and EdTech — one global partner, worldwide delivery."
                 />
             </Helmet>
 
@@ -625,31 +853,7 @@ const Home = () => {
             </section>
 
             {/* 9. Products */}
-            <section className="hm-products hm-prod-section" id="products" aria-labelledby="hm-products-title">
-                <div className="container">
-                    <Reveal y={18}>
-                        <header className="hm-band-head hm-band-head--compact hm-psuite-head">
-                            <p className="hm-who-kicker">Our Products</p>
-                            <AccentTitle
-                                as="h2"
-                                id="hm-products-title"
-                                className="hm-products-title"
-                                title="Four live products."
-                                accent="Clearly built."
-                            />
-                            <p className="hm-band-lead">
-                                Education platforms plus workforce software for staffing and payroll.
-                            </p>
-                        </header>
-                    </Reveal>
-                    <ProductShowcase />
-                    <Reveal delay={0.08} y={10} className="hm-section-footer hm-section-footer--tight">
-                        <Link to="/products" className="hm-btn hm-btn-outline">
-                            Explore Our Products <ArrowRight size={15} />
-                        </Link>
-                    </Reveal>
-                </div>
-            </section>
+            <ProductsSection />
 
             {/* 10. How we work */}
             <section className="hm-process hm-work-section" id="how-we-work" aria-labelledby="hm-work-title">
@@ -678,87 +882,8 @@ const Home = () => {
                 </div>
             </section>
 
-            {/* 11. Why */}
-            <section className="hm-why" id="why-us" aria-labelledby="hm-why-title">
+            <section className="hm-clients-section" aria-labelledby="hm-clients-title">
                 <div className="container">
-                    <Reveal y={18}>
-                        <header className="hm-band-head hm-band-head--compact hm-wy-head">
-                            <p className="hm-who-kicker">Why KAM Global AI</p>
-                            <AccentTitle
-                                as="h2"
-                                id="hm-why-title"
-                                className="hm-why-title"
-                                title="Global capability. Local trust."
-                                accent="Proven delivery."
-                            />
-                            <p className="hm-band-lead">
-                                One accountable partner across technology, AI media, operations and HR —
-                                regional trust with cost-efficient delivery.
-                            </p>
-                        </header>
-                    </Reveal>
-
-                    <div className="hm-wy">
-                        <Reveal className="hm-wy-visual" y={16}>
-                            <figure className="hm-wy-photo">
-                                <img
-                                    src="/office_team_collab.webp"
-                                    alt="KAM Global AI consultants reviewing a client delivery plan"
-                                    loading="lazy"
-                                    width="1024"
-                                    height="1024"
-                                />
-                                <figcaption className="hm-wy-badge">
-                                    <span className="hm-wy-badge-icon" aria-hidden="true">
-                                        <Handshake size={16} />
-                                    </span>
-                                    <span>
-                                        <strong>One accountable partner</strong>
-                                        <small>Across five divisions</small>
-                                    </span>
-                                </figcaption>
-                            </figure>
-                        </Reveal>
-
-                        <div className="hm-wy-content">
-                            <motion.ul className="hm-wy-grid" {...gridMotion(0.06, 0.05)}>
-                                {advantages.map((item) => {
-                                    const Icon = item.icon;
-                                    return (
-                                        <motion.li key={item.title} className="hm-wy-card" variants={fadeUpItem}>
-                                            <span className="hm-wy-icon" aria-hidden="true">
-                                                <Icon size={17} strokeWidth={2} />
-                                            </span>
-                                            <h3>{item.title}</h3>
-                                            <p>{item.desc}</p>
-                                        </motion.li>
-                                    );
-                                })}
-                            </motion.ul>
-
-                            <nav className="hm-wy-lines" aria-label="Service lines">
-                                {whyLines.map((line) => {
-                                    const Icon = line.icon;
-                                    return (
-                                        <Link key={line.to} to={line.to} className="hm-wy-line">
-                                            <Icon size={14} aria-hidden="true" />
-                                            {line.label}
-                                            <ArrowUpRight size={13} aria-hidden="true" className="hm-wy-line-arrow" />
-                                        </Link>
-                                    );
-                                })}
-                            </nav>
-
-                            <Reveal delay={0.08} y={10} className="hm-why-actions">
-                                <Link to="/about#why-us" className="hm-btn hm-btn-primary">
-                                    Why KAM Global AI <ArrowRight size={15} />
-                                </Link>
-                                <Link to="/contact" className="hm-why-talk">
-                                    Talk to our team <ArrowUpRight size={15} />
-                                </Link>
-                            </Reveal>
-                        </div>
-                    </div>
                     <ClientTrust />
                 </div>
             </section>

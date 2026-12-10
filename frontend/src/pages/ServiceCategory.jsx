@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { categoryCapabilities, findCategory } from '../data/services/catalog';
+import { resolveCategoryBanner } from '../data/services/divisionScenes';
 import { contactLink } from '../data/links';
 import {
     CheckList,
@@ -40,6 +41,7 @@ const ServiceCategory = () => {
         { label: category.title },
     ];
     const dual = isDualAudienceDivision(division.id);
+    const banner = resolveCategoryBanner(division.id, category);
 
     const faqs = page?.faqs || [
         {
@@ -70,15 +72,16 @@ const ServiceCategory = () => {
                     category={category}
                     capabilities={capabilities}
                     crumbs={crumbs}
+                    banner={banner}
                 />
                 <Section id="faq" tone="soft" eyebrow="Questions" title="Frequently asked questions" align="left">
                     <Faq items={faqs} />
                 </Section>
                 <CtaBand
-                    title={`Discuss ${category.title}`}
-                    text="Prefer email first? Open the contact form with this service already named."
-                    primary={{ label: 'Open contact form', to: enquire }}
-                    secondary={{ label: 'All services in this division', to: `/services/${division.id}` }}
+                    title="Looking for more options?"
+                    text="Companies use the form above to enquire. Job seekers can continue on Careers or browse other services in this division."
+                    primary={{ label: 'All services in this division', to: `/services/${division.id}` }}
+                    secondary={{ label: 'Open Careers', to: '/careers' }}
                 />
             </div>
         );
@@ -101,8 +104,8 @@ const ServiceCategory = () => {
                     body={page.heroBody}
                     primary={{ label: page.ctaLabel || 'Enquire about this service', to: enquire }}
                     secondary={{ label: division.title, to: `/services/${division.id}` }}
-                    image={page.image}
-                    imageAlt={page.imageAlt || category.title}
+                    image={page.image || banner?.image}
+                    imageAlt={page.imageAlt || banner?.alt || category.title}
                 />
 
                 {page.intro && (
@@ -111,10 +114,9 @@ const ServiceCategory = () => {
                         tone="cream"
                         eyebrow="Overview"
                         title={page.overviewTitle || category.title}
-                        image={page.splitImage || page.image}
-                        imageAlt={page.splitImageAlt || page.imageAlt || ''}
+                        image={page.splitImage || page.image || banner?.image}
+                        imageAlt={page.splitImageAlt || page.imageAlt || banner?.alt || ''}
                         reverse
-                        cta={{ label: page.overviewCta || page.ctaLabel || 'Discuss your project', to: enquire }}
                     >
                         {(Array.isArray(page.intro) ? page.intro : [page.intro]).map((paragraph) => (
                             <p key={paragraph.slice(0, 56)}>{paragraph}</p>
@@ -149,9 +151,8 @@ const ServiceCategory = () => {
                         tone="cream"
                         eyebrow={page.midEyebrow || 'Focus'}
                         title={page.midTitle || category.title}
-                        image={page.midImage || page.splitImage || page.image}
-                        imageAlt={page.midImageAlt || page.splitImageAlt || page.imageAlt || ''}
-                        cta={{ label: page.ctaLabel || 'Discuss your project', to: enquire }}
+                        image={page.midImage || page.splitImage || page.image || banner?.image}
+                        imageAlt={page.midImageAlt || page.splitImageAlt || page.imageAlt || banner?.alt || ''}
                     >
                         {(Array.isArray(page.midBody) ? page.midBody : [page.midBody]).filter(Boolean).map((paragraph) => (
                             <p key={paragraph.slice(0, 56)}>{paragraph}</p>
@@ -188,6 +189,8 @@ const ServiceCategory = () => {
                 sub={category.summary}
                 primary={{ label: 'Enquire about this service', to: enquire }}
                 secondary={{ label: division.title, to: `/services/${division.id}` }}
+                image={banner?.image}
+                imageAlt={banner?.alt || category.title}
             />
             <AudiencePaths subject={category.title} enquiryType={division.enquiryType} work={category.title} />
             <Section id="capabilities" tone="white" eyebrow="Capabilities" title="What can be scoped" align="left">

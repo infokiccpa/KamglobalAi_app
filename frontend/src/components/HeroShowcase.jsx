@@ -29,40 +29,40 @@ const DIVISION_META = [
         title: 'IT & Technology',
         kind: 'Build & run systems',
         icon: Code2,
-        src: '/images/hero-generated/hx-svc-it.jpg?v=3',
-        alt: 'Engineer working on software and network systems at a desk',
+        src: '/images/hero-generated/hx-svc-it-light-v7.jpg',
+        alt: 'Bright isometric glass tech towers and soft peach circuit pathways on a light sky',
     },
     {
         id: 'ai-media-creative',
-        title: 'AI Media',
+        title: 'Digital AI Media & Marketing',
         kind: 'Brand, video & content',
         icon: Clapperboard,
-        src: '/images/hero-generated/hx-svc-media.jpg?v=3',
-        alt: 'Creative professional reviewing visual assets on a design monitor',
+        src: '/images/hero-generated/hx-svc-media-home-v10.jpg',
+        alt: 'AI media studio with camera, film, microphone, editing tools and glowing content workflow',
     },
     {
         id: 'business-outsourcing',
         title: 'Outsourcing',
         kind: 'Support & back office',
         icon: Headset,
-        src: '/images/hero-generated/hx-svc-outsourcing.jpg?v=3',
-        alt: 'Customer support team working with headsets in a delivery centre',
+        src: '/images/hero-generated/hx-svc-outsourcing-light-v8.jpg',
+        alt: 'Airy top-down workflow orbit of pastel cards around a soft peach core',
     },
     {
         id: 'hr-solutions',
         title: 'HR Solutions',
         kind: 'Hire, staff & payroll',
         icon: UserSearch,
-        src: '/images/hero-generated/hx-svc-hr.jpg?v=3',
-        alt: 'HR interview and hiring conversation in a modern office',
+        src: '/images/hero-generated/hx-svc-hr-light-v7.jpg',
+        alt: 'Airy abstract workforce network of peach and navy figures around a central platform',
     },
     {
         id: 'edtech',
         title: 'EdTech',
         kind: 'Learning platforms',
         icon: BookOpen,
-        src: '/images/hero-generated/hx-svc-edtech.jpg?v=3',
-        alt: 'Teacher and students using tablets for digital learning in a classroom',
+        src: '/images/hero-generated/hx-svc-edtech-light-v7.jpg',
+        alt: 'Bright isometric books and soft-orange knowledge pathways around a learning portal',
     },
 ];
 
@@ -176,15 +176,26 @@ const HeroShowcase = () => {
 
                         <motion.div className="hx-description" {...entrance(reduced, 0.5)}>
                             <p>
-                                A global solutions partner headquartered in Kuwait, with India as our
-                                delivery engine. Technology, media, outsourcing, HR and EdTech under one
-                                team.
+                                We help businesses transform, scale, and operate better through intelligent
+                                technology, AI-powered solutions, digital products, workforce services and
+                                business operations — connecting global vision with reliable execution.
                             </p>
+                        </motion.div>
+
+                        <motion.div className="hx-actions" {...entrance(reduced, 0.58)}>
+                            <Link to="/services" className="hx-btn hx-btn--primary">
+                                Explore our services
+                                <ArrowRight className="hx-btn-arrow" size={16} aria-hidden="true" />
+                            </Link>
+                            <Link to="/contact#form" className="hx-btn hx-btn--secondary">
+                                Talk to our team
+                                <ArrowUpRight className="hx-btn-arrow" size={16} aria-hidden="true" />
+                            </Link>
                         </motion.div>
                     </div>
 
                     <motion.div className="hx-visual" {...entrance(reduced, 0.18)}>
-                        <Link to="/about" className="hx-card hx-card--primary">
+                        <Link to="/about" className="hx-card hx-card--primary" aria-label="About KAM Global AI">
                             <img
                                 src="/images/hero-generated/hx-main-collab.jpg"
                                 alt="Professional team collaborating in a bright modern office"
@@ -194,15 +205,6 @@ const HeroShowcase = () => {
                                 fetchPriority="high"
                                 decoding="async"
                             />
-                            <div className="hx-card-overlay" aria-hidden="true" />
-                            <div className="hx-card-caption">
-                                <div className="hx-card-copy">
-                                    <strong className="hx-card-title">One partner. Worldwide delivery.</strong>
-                                </div>
-                                <span className="hx-card-link" aria-hidden="true">
-                                    <ArrowUpRight size={15} strokeWidth={2} />
-                                </span>
-                            </div>
                         </Link>
                     </motion.div>
                 </div>
@@ -281,13 +283,18 @@ const HeroShowcase = () => {
                                     </div>
 
                                     <ul className="hx-division-list">
-                                        {active.services.map((service) => {
+                                        {active.services.map((service, index) => {
                                             const ServiceIcon = service.icon || ActiveIcon;
                                             return (
                                                 <li key={service.id}>
                                                     <Link to={service.route} className="hx-division-service">
-                                                        <span className="hx-division-service-icon" aria-hidden="true">
-                                                            <ServiceIcon size={15} strokeWidth={1.9} />
+                                                        <span className="hx-division-service-top">
+                                                            <span className="hx-division-service-icon" aria-hidden="true">
+                                                                <ServiceIcon size={16} strokeWidth={2} />
+                                                            </span>
+                                                            <span className="hx-division-service-index" aria-hidden="true">
+                                                                {String(index + 1).padStart(2, '0')}
+                                                            </span>
                                                         </span>
                                                         <span className="hx-division-service-text">
                                                             <strong>

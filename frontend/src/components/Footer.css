@@ -148,6 +148,10 @@
     margin: 0 0 18px;
 }
 
+.footer-brand .nl-signup {
+    margin-top: 8px;
+}
+
 .footer-nav-group--people .footer-follow {
     margin-top: 16px;
     padding-top: 14px;
@@ -218,6 +222,10 @@
     --social-accent: #1877f2;
 }
 
+.footer-social-link--youtube {
+    --social-accent: #ff0000;
+}
+
 .footer-social-link--linkedin svg {
     color: #70b5f9;
 }
@@ -228,6 +236,10 @@
 
 .footer-social-link--facebook svg {
     color: #8ab4f8;
+}
+
+.footer-social-link--youtube svg {
+    color: #ff8a8a;
 }
 
 .footer-nav a.footer-social-link:hover,
@@ -737,16 +749,21 @@
     gap: 8px;
 }
 
-.footer-bar-links a {
+.footer-bar-links a,
+.footer-bar-btn {
     padding: 6px 14px;
     border-radius: 999px;
     border: 1px solid var(--ft-line);
     color: rgba(255, 255, 255, 0.6);
     text-decoration: none;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
     transition: color 0.2s ease, border-color 0.2s ease;
 }
 
-.footer-bar-links a:hover {
+.footer-bar-links a:hover,
+.footer-bar-btn:hover {
     color: #fff;
     border-color: var(--ft-orange);
 }

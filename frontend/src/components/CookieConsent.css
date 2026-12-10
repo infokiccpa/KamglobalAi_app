@@ -25,19 +25,21 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
+    gap: 20px 24px;
+    flex-wrap: wrap;
     border-bottom: 3px solid #f7941d;
+}
+
+.cookie-consent-card.is-manage {
+    align-items: flex-start;
 }
 
 .cookie-content {
     display: flex;
     gap: 12px;
     align-items: center;
-    flex: 1;
-}
-
-.cookie-icon {
-    font-size: 16px;
+    flex: 1 1 320px;
+    min-width: 0;
 }
 
 .cookie-title {
@@ -60,17 +62,72 @@
     color: #0c213d;
     text-decoration: underline;
     font-weight: 600;
-    margin-left: 5px;
 }
 
 .cookie-text a:hover {
     color: #f7941d;
 }
 
+.cookie-prefs {
+    flex: 1 1 100%;
+    display: grid;
+    gap: 10px;
+    padding: 4px 0 2px;
+}
+
+.cookie-pref {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 14px;
+    border: 1px solid rgba(12, 33, 61, 0.1);
+    border-radius: 12px;
+    background: #f7fafc;
+    cursor: pointer;
+}
+
+.cookie-pref.is-locked {
+    cursor: default;
+    opacity: 0.92;
+}
+
+.cookie-pref strong {
+    display: block;
+    color: #0c213d;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.cookie-pref small {
+    display: block;
+    margin-top: 2px;
+    color: #718096;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.cookie-pref input {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: #0c213d;
+}
+
+.cookie-prefs-note {
+    margin: 0;
+    color: #718096;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
 .cookie-actions {
     display: flex;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 10px;
     align-items: center;
+    justify-content: flex-end;
+    flex: 0 1 auto;
 }
 
 .cookie-btn {
@@ -93,6 +150,17 @@
     background: #1a3a5f;
 }
 
+.cookie-btn.secondary {
+    background: #fff;
+    color: #0c213d;
+    border: 1px solid rgba(12, 33, 61, 0.2);
+}
+
+.cookie-btn.secondary:hover {
+    border-color: #f7941d;
+    color: #c56a12;
+}
+
 .cookie-btn.decline {
     background: transparent;
     color: #718096;
@@ -109,19 +177,15 @@
         flex-direction: column;
         padding: 15px 20px;
         gap: 12px;
-        text-align: center;
-    }
-
-    .cookie-content {
-        justify-content: center;
+        text-align: left;
     }
 
     .cookie-actions {
         width: 100%;
-        justify-content: center;
     }
 
     .cookie-btn {
-        flex: 1;
+        flex: 1 1 auto;
+        text-align: center;
     }
 }

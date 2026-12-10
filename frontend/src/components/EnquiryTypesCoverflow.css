@@ -5,7 +5,7 @@
     --etf-orange: #f7931a;
     --etf-muted: #64748b;
     --etf-card-w: min(320px, 42vw);
-    --etf-card-h: clamp(210px, 26vw, 236px);
+    --etf-card-h: clamp(248px, 28vw, 276px);
     --etf-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
     position: relative;
@@ -150,14 +150,11 @@
 .etf-card p {
     margin: 0;
     flex: 1;
-    max-width: 34ch;
+    max-width: 38ch;
     color: rgba(255, 255, 255, 0.72);
     font-size: 13px;
     line-height: 1.45;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    overflow-wrap: anywhere;
 }
 
 .etf-link {
@@ -255,7 +252,7 @@
 @media (max-width: 900px) {
     .etf {
         --etf-card-w: min(300px, 68vw);
-        --etf-card-h: 220px;
+        --etf-card-h: 260px;
     }
 
     .etf-card[data-offset='2'],
@@ -268,7 +265,7 @@
 @media (max-width: 640px) {
     .etf {
         --etf-card-w: min(100%, 86vw);
-        --etf-card-h: 230px;
+        --etf-card-h: 268px;
     }
 
     .etf-stage {

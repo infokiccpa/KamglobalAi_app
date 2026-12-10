@@ -213,6 +213,137 @@
     margin: 0 0 8px;
 }
 
+.subscribe-page .legal-header {
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+}
+
+.subscribe-card {
+    padding: 28px 32px !important;
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+.subscribe-note {
+    margin: 18px 0 0;
+    font-size: 0.9rem !important;
+    color: #5b6b80;
+}
+
+.subscribe-done {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #2d3748;
+}
+
+.unsub-simple {
+    display: grid;
+    gap: 14px;
+}
+
+.legal-text-btn {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #0c213d;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.legal-text-btn:hover {
+    color: #e07d06;
+}
+
+.unsub-form {
+    display: grid;
+    gap: 18px;
+}
+
+.unsub-field {
+    display: grid;
+    gap: 8px;
+}
+
+.unsub-field span,
+.unsub-channels legend {
+    color: #0c213d;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.unsub-field input,
+.unsub-field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid rgba(12, 33, 61, 0.14);
+    border-radius: 12px;
+    font: inherit;
+    color: #0c213d;
+    background: #fff;
+}
+
+.unsub-field textarea {
+    resize: vertical;
+    min-height: 96px;
+}
+
+.unsub-channels {
+    margin: 0;
+    padding: 14px 16px;
+    border: 1px solid rgba(12, 33, 61, 0.1);
+    border-radius: 14px;
+    background: #f7f9fc;
+    display: grid;
+    gap: 10px;
+}
+
+.unsub-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: #2d3748;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    cursor: pointer;
+}
+
+.unsub-check input {
+    margin-top: 3px;
+    accent-color: #0c213d;
+}
+
+.unsub-error {
+    margin: 0;
+    color: #b42318;
+    font-size: 0.95rem;
+}
+
+.unsub-submit {
+    justify-self: start;
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: #0c213d;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.unsub-submit:hover:not(:disabled) {
+    background: #163a6b;
+}
+
+.unsub-submit:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
 @media (max-width: 800px) {
     .support-grid,
     .support-offices {

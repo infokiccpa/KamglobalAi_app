@@ -263,6 +263,7 @@ const DualAudienceService = ({
     category,
     capabilities,
     crumbs,
+    banner = null,
     benefits = [
         'Scoped delivery with clear responsibilities',
         'Flexible engagement models',
@@ -297,15 +298,29 @@ const DualAudienceService = ({
             <div className="container das-shell">
                 <Breadcrumbs crumbs={crumbs} />
 
-                <div className="das-hero">
-                    <span className="das-hero-icon" aria-hidden="true">
-                        <Icon size={22} strokeWidth={1.9} />
-                    </span>
-                    <div>
-                        <p className="das-kicker">{division.title}</p>
-                        <AccentTitle as="h1" id="das-title" title={category.title} />
-                        <p className="das-sub">{category.summary}</p>
+                <div className={`das-hero${banner ? ' das-hero--banner' : ''}`}>
+                    <div className="das-hero-copy">
+                        <span className="das-hero-icon" aria-hidden="true">
+                            <Icon size={22} strokeWidth={1.9} />
+                        </span>
+                        <div>
+                            <p className="das-kicker">{division.title}</p>
+                            <AccentTitle as="h1" id="das-title" title={category.title} />
+                            <p className="das-sub">{category.summary}</p>
+                        </div>
                     </div>
+                    {banner?.image && (
+                        <div className="das-hero-visual">
+                            <img
+                                src={banner.image}
+                                alt={banner.alt || category.title}
+                                width={960}
+                                height={540}
+                                loading="eager"
+                                decoding="async"
+                            />
+                        </div>
+                    )}
                 </div>
 
                 <div className="das-lanes" role="tablist" aria-label="Choose audience">

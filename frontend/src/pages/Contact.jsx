@@ -31,6 +31,9 @@ import {
     Compass,
     ShieldCheck,
     Linkedin,
+    Instagram,
+    Facebook,
+    Youtube,
     Navigation,
     CalendarCheck,
     Search,
@@ -76,8 +79,12 @@ const OFFICE_SCHEDULE = {
     IN: { timeZone: 'Asia/Kolkata', days: [1, 2, 3, 4, 5, 6], open: 9, close: 19 },
 };
 
-const LINKEDIN_URL =
-    'https://www.linkedin.com/company/kam-global-for-digital-ai-media-solutions-private-limited/posts/?feedView=all';
+const SOCIAL_ICONS = {
+    linkedin: Linkedin,
+    instagram: Instagram,
+    facebook: Facebook,
+    youtube: Youtube,
+};
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -108,7 +115,7 @@ const useNow = (intervalMs = 30000) => {
 
 const enquiryCards = [
     { icon: Code2, title: 'Clients: technology', desc: 'Software, cloud, quality, security and support for your organisation.', type: 'Technology Services' },
-    { icon: Globe2, title: 'Clients: outsourcing', desc: 'IT and software, AI outsourcing, AI media, customer support, sales, and back office.', type: 'Global Outsourcing' },
+    { icon: Globe2, title: 'Clients: outsourcing', desc: 'IT and software, AI outsourcing, digital AI media, customer support, sales, and back office.', type: 'Global Outsourcing' },
     { icon: UserSearch, title: 'Clients: HR Solutions', desc: 'Recruitment, contract staffing, payroll administration and HR systems for employers.', type: 'HR & Workforce' },
     { icon: UserPlus, title: 'Clients: hiring request', desc: 'Tell us the roles, skills and locations you need filled.', type: 'Request Talent' },
     { icon: GraduationCap, title: 'Clients: product demo', desc: 'LearnX.school, EduAiTutors, AI-Powered LMS, or Kam Global HR.', type: 'Product Demo' },
@@ -153,7 +160,7 @@ const subjectGroups = [
         ],
     },
     {
-        label: 'AI media',
+        label: 'Digital AI Media & Marketing',
         options: [
             'Digital Marketing & Creative',
             'Content and creative',
@@ -688,7 +695,9 @@ const mapEmbedUrl = (office) => {
 
 const OfficeExplorer = ({ offices, now, copied, onCopy }) => {
     const [active, setActive] = useState(0);
+    const [mapLoaded, setMapLoaded] = useState({});
     const { code, office, contact, label } = offices[active];
+    const showMap = Boolean(mapLoaded[code]);
 
     return (
         <div className="con-ox">
@@ -792,19 +801,37 @@ const OfficeExplorer = ({ offices, now, copied, onCopy }) => {
                     </motion.div>
                 </AnimatePresence>
                 <div className="con-ox-map">
-                    <AnimatePresence mode="wait" initial={false}>
-                        <motion.iframe
-                            key={code}
-                            title={`Map showing the ${label} office in ${office?.shortName}`}
-                            src={mapEmbedUrl(office)}
-                            loading="lazy"
-                            referrerPolicy="no-referrer-when-downgrade"
-                            initial={{ opacity: 0, scale: 1.04 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.5, ease: EASE_OUT }}
-                        />
-                    </AnimatePresence>
+                    {showMap ? (
+                        <AnimatePresence mode="wait" initial={false}>
+                            <motion.iframe
+                                key={code}
+                                title={`Map showing the ${label} office in ${office?.shortName}`}
+                                src={mapEmbedUrl(office)}
+                                loading="lazy"
+                                referrerPolicy="no-referrer-when-downgrade"
+                                initial={{ opacity: 0, scale: 1.04 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0 }}
+                                transition={{ duration: 0.5, ease: EASE_OUT }}
+                            />
+                        </AnimatePresence>
+                    ) : (
+                        <div className="con-ox-map-placeholder">
+                            <p>Map loads from Google only when you ask for it.</p>
+                            <button
+                                type="button"
+                                className="con-btn con-btn-secondary"
+                                onClick={() => setMapLoaded((prev) => ({ ...prev, [code]: true }))}
+                            >
+                                <MapPin size={15} aria-hidden="true" /> Load map
+                            </button>
+                            {office?.mapsUrl && (
+                                <a href={office.mapsUrl} target="_blank" rel="noopener noreferrer" className="con-ox-map-ext">
+                                    Open in Google Maps
+                                </a>
+                            )}
+                        </div>
+                    )}
                     <span className="con-ox-map-badge" aria-hidden="true">
                         <span className="con-status-dot" aria-hidden="true" /> {office?.shortName}
                     </span>
@@ -997,7 +1024,14 @@ const Contact = () => {
         { key: 'quick-kw', icon: Phone, label: 'Kuwait', value: OFFICE_CONTACT.KW.phone, href: `tel:${OFFICE_CONTACT.KW.tel}` },
         { key: 'quick-world-wa', icon: WhatsAppIcon, label: 'WhatsApp World', value: OFFICE_CONTACT.KW.phone, href: whatsappLink(undefined, OFFICE_CONTACT.KW.whatsapp), external: true },
         { key: 'quick-in-wa', icon: WhatsAppIcon, label: 'WhatsApp India', value: OFFICE_CONTACT.IN.phone, href: whatsappLink(undefined, OFFICE_CONTACT.IN.whatsapp), external: true },
-        { key: 'quick-li', icon: Linkedin, label: 'LinkedIn', value: 'Follow our updates', href: LINKEDIN_URL, external: true },
+        ...COMPANY.social.map(({ id, href, label }) => ({
+            key: `quick-${id}`,
+            icon: SOCIAL_ICONS[id] || Linkedin,
+            label,
+            value: 'Follow our updates',
+            href,
+            external: true,
+        })),
     ];
 
     return (

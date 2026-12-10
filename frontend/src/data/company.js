@@ -16,7 +16,7 @@ export const COMPANY = {
         {
             id: 'linkedin',
             label: 'LinkedIn',
-            href: 'https://www.linkedin.com/company/kam-global-for-digital-ai-media-solutions-private-limited/posts/?feedView=all',
+            href: 'https://www.linkedin.com/company/kam-global-group/',
         },
         {
             id: 'instagram',
@@ -26,7 +26,12 @@ export const COMPANY = {
         {
             id: 'facebook',
             label: 'Facebook',
-            href: 'https://www.facebook.com/profile.php?id=61577473408868',
+            href: 'https://www.facebook.com/people/Kam-Global-AI/61577473408868/',
+        },
+        {
+            id: 'youtube',
+            label: 'YouTube',
+            href: 'https://www.youtube.com/@KamGlobalGroup',
         },
     ],
 };

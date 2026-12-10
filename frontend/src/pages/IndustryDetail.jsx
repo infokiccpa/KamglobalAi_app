@@ -77,7 +77,7 @@ const IndustryDetail = () => {
                 <div className="pg-stack-top pg-center">
                     <ChipList
                         label="Relevant services"
-                        items={industry.services.map(findService).filter(Boolean).map((svc) => ({ label: svc.short, to: svc.to }))}
+                        items={industry.services.map(findService).filter(Boolean).map((svc) => ({ label: svc.name, to: svc.to }))}
                     />
                 </div>
             </Section>

@@ -1,11 +1,11 @@
-import { hasMarketingConsent } from './metaPixel';
+import { hasAnalyticsConsent } from './consent';
 
 const GTM_CONTAINER_ID = 'GTM-WPBDJQ8H';
 
-/** Official GTM bootstrap — loads only after marketing consent. */
+/** Official GTM bootstrap — loads only after analytics consent. */
 export const loadGtm = () => {
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
-    if (!hasMarketingConsent()) return;
+    if (!hasAnalyticsConsent()) return;
     if (window.__kamGtmLoaded) {
         pushGtmPageView();
         return;
@@ -27,7 +27,7 @@ export const loadGtm = () => {
 };
 
 export const pushGtmPageView = (path) => {
-    if (typeof window === 'undefined' || !hasMarketingConsent()) return;
+    if (typeof window === 'undefined' || !hasAnalyticsConsent()) return;
     window.dataLayer = window.dataLayer || [];
     const pagePath = path || `${window.location.pathname}${window.location.search}`;
     window.dataLayer.push({

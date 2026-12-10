@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
+import { CONSENT_CHANGED_EVENT } from '../lib/consent';
 import { hasMarketingConsent, loadMetaPixel, trackMetaPageView } from '../lib/metaPixel';
 
 /**
@@ -24,6 +25,15 @@ const MetaPixel = () => {
         lastTracked.current = key;
         trackMetaPageView();
     }, [isAdmin, pathname, search]);
+
+    useEffect(() => {
+        const onChange = () => {
+            if (isAdmin || !hasMarketingConsent()) return;
+            loadMetaPixel();
+        };
+        window.addEventListener(CONSENT_CHANGED_EVENT, onChange);
+        return () => window.removeEventListener(CONSENT_CHANGED_EVENT, onChange);
+    }, [isAdmin]);
 
     return null;
 };

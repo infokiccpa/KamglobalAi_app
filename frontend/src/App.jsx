@@ -35,6 +35,8 @@ const Careers = lazy(() => import('./pages/Careers'));
 const Contact = lazy(() => import('./pages/Contact'));
 const ApplyNow = lazy(() => import('./pages/ApplyNow'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const Subscribe = lazy(() => import('./pages/Subscribe'));
+const Unsubscribe = lazy(() => import('./pages/Unsubscribe'));
 const TermsOfService = lazy(() => import('./pages/TermsOfService'));
 const Support = lazy(() => import('./pages/Support'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -126,12 +128,16 @@ const Site = () => {
             <Route path="/resources/glossary" element={<Glossary />} />
             <Route path="/resources/articles/:slug" element={<Article />} />
             <Route path="/team" element={<Navigate to="/about#leadership" replace />} />
-            <Route path="/kamglobal-ai" element={<Navigate to="/about#why-us" replace />} />
+            <Route path="/kamglobal-ai" element={<Navigate to="/about" replace />} />
             <Route path="/careers" element={<Careers />} />
             <Route path="/apply-now" element={<ApplyNow />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/privacy-policy" element={<Navigate to="/privacy" replace />} />
+            <Route path="/cookies" element={<Navigate to="/privacy#cookies" replace />} />
+            <Route path="/subscribe" element={<Subscribe />} />
+            <Route path="/unsubscribe" element={<Unsubscribe />} />
+            <Route path="/newsletter" element={<Navigate to="/subscribe" replace />} />
             <Route path="/terms" element={<TermsOfService />} />
             <Route path="/support" element={<Support />} />
             <Route path="*" element={<NotFound />} />

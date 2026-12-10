@@ -12,13 +12,8 @@ import {
     ArrowRight,
     ArrowUpRight,
     Compass,
-    Globe2,
-    Shield,
     Cpu,
-    Award,
-    Zap,
     BarChart3,
-    DollarSign,
     Cloud,
     Wrench,
     Building2,
@@ -29,7 +24,6 @@ import {
     Play,
     X,
     Check,
-    Minus,
     Quote,
     RotateCcw,
     ChevronLeft,
@@ -51,7 +45,6 @@ import {
 import { COMPANY } from '../data/company';
 import { networkCountries } from '../data/countries';
 import Flag from '../components/Flag';
-import { useNow } from '../lib/officeHours';
 import './About.css';
 
 const heroStats = [
@@ -61,86 +54,51 @@ const heroStats = [
 ];
 
 const heroHubs = [
-    { code: 'KW', country: 'Kuwait', role: 'Strategy & client trust', timeZone: 'Asia/Kuwait' },
-    { code: 'IN', country: 'India', role: 'Technology & engineering', timeZone: 'Asia/Kolkata' },
-    { code: 'PH', country: 'Philippines', role: 'Operations & CX', timeZone: 'Asia/Manila' },
+    { code: 'KW', country: 'Kuwait', meta: 'Hawally · Strategic HQ', role: 'Client trust and regional leadership' },
+    { code: 'IN', country: 'India', meta: 'Bengaluru · Technology engine', role: 'Software, AI, cloud and HR delivery' },
+    { code: 'PH', country: 'Philippines', meta: 'Operations engine', role: 'Customer experience and business support' },
 ];
 
-const NOW_SERVING = ['Technology', 'AI Media', 'HR & Workforce', 'Outsourcing', 'EdTech'];
-
-const hubTime = (timeZone, now) =>
-    new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now);
-
 function HeroBoard() {
-    const reduceMotion = useReducedMotion();
-    const now = useNow(30000);
-    const [serving, setServing] = useState(0);
-
-    useEffect(() => {
-        if (reduceMotion) return undefined;
-        const id = window.setInterval(() => setServing((i) => (i + 1) % NOW_SERVING.length), 4200);
-        return () => window.clearInterval(id);
-    }, [reduceMotion]);
-
     return (
         <div className="ab-board">
             <div className="ab-board-panel">
                 <div className="ab-board-head">
                     <div className="ab-board-brand">
-                        <img src="/logo.png?v=7" alt="Kam Global" width="558" height="320" />
+                        <img src="/logo.png?v=7" alt="" width="558" height="320" />
                         <div>
                             <strong>Global hubs</strong>
-                            <small>Live delivery network</small>
+                            <small>One team across three delivery centres</small>
                         </div>
                     </div>
-                    <span className="ab-board-live">
-                        <i aria-hidden="true" /> Live
-                    </span>
                 </div>
 
                 <ol className="ab-board-rows">
-                    {heroHubs.map((h, i) => {
-                        const time = hubTime(h.timeZone, now);
-                        return (
-                            <li key={h.code} className="ab-board-row">
-                                <span className="ab-board-rail" aria-hidden="true">
-                                    <span className="ab-board-dot" />
-                                    {i < heroHubs.length - 1 && <span className="ab-board-line" />}
-                                </span>
-                                <Flag code={h.code} className="ab-board-flag" round />
-                                <div className="ab-board-hub">
-                                    <strong>{h.country}</strong>
-                                    <small>{h.role}</small>
-                                </div>
-                                <time className="ab-board-clock" dateTime={time} aria-label={`${h.country} local time ${time}`}>
-                                    <span>{time}</span>
-                                    <em>Local</em>
-                                </time>
-                            </li>
-                        );
-                    })}
+                    {heroHubs.map((h, i) => (
+                        <li key={h.code} className="ab-board-row">
+                            <span className="ab-board-rail" aria-hidden="true">
+                                <span className="ab-board-dot" />
+                                {i < heroHubs.length - 1 && <span className="ab-board-line" />}
+                            </span>
+                            <Flag code={h.code} className="ab-board-flag" round />
+                            <div className="ab-board-hub">
+                                <strong>{h.country}</strong>
+                                <small>{h.meta}</small>
+                                <span>{h.role}</span>
+                            </div>
+                            <span className="ab-board-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                        </li>
+                    ))}
                 </ol>
 
-                <div className="ab-board-now">
-                    <span className="ab-board-now-label">Focus now</span>
-                    <AnimatePresence mode="wait">
-                        <motion.span
-                            key={NOW_SERVING[serving]}
-                            className="ab-board-now-value"
-                            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
-                            transition={{ duration: 0.28 }}
-                        >
-                            {NOW_SERVING[serving]}
-                        </motion.span>
-                    </AnimatePresence>
-                </div>
+                <p className="ab-board-note">
+                    Kuwait holds the client relationship. India delivers technology. The Philippines runs operations.
+                </p>
             </div>
 
             <div className="ab-board-foot">
                 <Handshake size={15} aria-hidden="true" />
-                {COMPANY.backing} · one team, three hubs
+                {COMPANY.backing}
             </div>
         </div>
     );
@@ -150,7 +108,6 @@ const sections = [
     { id: 'who-we-are', label: 'Who We Are' },
     { id: 'purpose', label: 'Purpose & Values' },
     { id: 'global-model', label: 'Global Model' },
-    { id: 'why-us', label: 'Why Us' },
     { id: 'approach', label: 'How We Work' },
     { id: 'for-clients', label: 'For Clients' },
     { id: 'for-partners', label: 'For Partners' },
@@ -203,26 +160,6 @@ const hubs = [
         points: ['Customer experience & sales support', 'BPO and RPO workflows', 'Availability confirmed during discovery'],
         link: { label: 'Outsourcing Solutions', to: '/services/business-outsourcing' },
     },
-];
-
-const advantages = [
-    { icon: Shield, title: 'Global Backing', desc: 'Backed by KAM Group, Kuwait, with the relationship held from Kuwait.' },
-    { icon: Globe2, title: 'The right hub', desc: 'Technology and AI media from India. Business operations from the Philippines. HR for employers in India and the GCC.' },
-    { icon: Cpu, title: 'The matching division', desc: 'The brief decides the division: IT & Technology, AI Media & Creative, Outsourcing Solutions, HR Solutions or EdTech. The service list stays on Services.' },
-    { icon: Award, title: 'Agreed standards', desc: 'Security expectations are written before work starts, for technology, operations, media, HR and education work.' },
-    { icon: Users, title: 'One company, more than one division', desc: 'A later piece of work can sit with another division. Each piece still has its own written scope.' },
-    { icon: Zap, title: 'Work matched to the brief', desc: 'The team and tools follow the division you chose. AI, automation and cloud are used when they are in that scope.' },
-    { icon: BarChart3, title: 'A written timeline', desc: 'Start date, review points and handover are set after the scope is clear.' },
-    { icon: DollarSign, title: 'A written commercial model', desc: 'Price, location and team shape are agreed in the proposal. We do not publish a savings figure.' },
-];
-
-const comparisonRows = [
-    { criteria: 'What you can commission', separate: 'One kind of work from one vendor', kam: 'Five divisions under one company: IT & Technology, AI Media & Creative, Outsourcing Solutions, HR Solutions and EdTech' },
-    { criteria: 'Where you start', separate: 'A pre-packaged offer', kam: 'The division that matches the brief, then a written scope' },
-    { criteria: 'Where the work is done', separate: 'One place for every task', kam: 'Technology and media from India. Operations from the Philippines. HR for India and the GCC' },
-    { criteria: 'Timeline', separate: 'A date set before the scope is clear', kam: 'The timeline is written into the proposal after the scope is clear' },
-    { criteria: 'Commercial model', separate: 'Price and team left open', kam: 'Price, location and team shape are agreed before work starts' },
-    { criteria: 'Adding more work', separate: 'A new vendor and a new contract', kam: 'Another division in the same company, with its own written scope' },
 ];
 
 const approachSteps = [
@@ -533,10 +470,10 @@ const About = () => {
     return (
         <div className="about-page ab-page">
             <Helmet>
-                <title>About KAM Global AI | Who We Are, Why Us &amp; Leadership</title>
+                <title>About KAM Global AI | Who We Are &amp; Leadership</title>
                 <meta
                     name="description"
-                    content="Learn about KAM Global AI — our story, purpose, Kuwait–India–Philippines delivery model, why clients choose us, how we work, and our leadership."
+                    content="Learn about KAM Global AI — our story, purpose, Kuwait–India–Philippines delivery model, how we work, and our leadership."
                 />
             </Helmet>
 
@@ -551,12 +488,10 @@ const About = () => {
                         transition={{ duration: 0.7 }}
                     >
                         <span className="ab-eyebrow">About KAM Global AI</span>
-                        <SplitText
-                            as="h1"
-                            text="One Partner for"
-                            accent="Technology, Operations & Workforce"
-                            className="ab-hero-title"
-                        />
+                        <h1 className="ab-hero-title">
+                            <span>One Partner for</span>
+                            <span className="ab-hero-accent">Technology, Operations &amp; Workforce</span>
+                        </h1>
                         <p className="ab-hero-lead">
                             Backed by KAM Group, Kuwait, we help businesses build technology, run daily operations and
                             hire the right people — with one team that starts from what you actually need.
@@ -618,18 +553,17 @@ const About = () => {
                         <figure>
                             <img
                                 src="/images/about-story.webp"
-                                alt="KamGlobal AI team — Kuwait and India partnership"
+                                alt="KAM Global AI team meeting with partners from India and Kuwait"
                                 loading="lazy"
+                                width="1200"
+                                height="800"
                             />
-                            <figcaption>
-                                <span className="ab-dot" aria-hidden="true" />
-                                Strategy from Kuwait. Engineering from India.
-                            </figcaption>
                         </figure>
-                        <div className="ab-story-stamp" aria-hidden="true">
-                            <strong>2026</strong>
-                            <span>Founded</span>
-                        </div>
+                        <p className="ab-story-caption">
+                            <span className="ab-dot" aria-hidden="true" />
+                            <span>Kuwait, India and the Philippines — one team.</span>
+                            <span className="ab-story-year">Founded 2026</span>
+                        </p>
                     </Reveal>
 
                     <div className="ab-story-copy">
@@ -836,72 +770,6 @@ const About = () => {
                 </div>
             </section>
 
-            {/* Why us */}
-            <section id="why-us" className="ab-section">
-                <div className="container">
-                    <SectionHead eyebrow="Why KAM Global AI" title="Why Enterprises" accent="Choose Us" center>
-                        One company for technology, media, operations, HR and education work. The service list stays on the Services pages. Here is how an engagement is agreed.
-                    </SectionHead>
-
-                    <motion.div className="ab-wy" {...gridMotion(0.06)}>
-                        {advantages.map(({ icon: Icon, title, desc }, i) => (
-                            <motion.article
-                                key={title}
-                                className={`ab-wy-card rv-spot${i === 0 ? ' is-feature' : ''}`}
-                                variants={fadeUpItem}
-                                onPointerMove={trackPointer}
-                            >
-                                <span className="ab-wy-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                                <span className="ab-wy-icon"><Icon size={i === 0 ? 26 : 20} strokeWidth={1.75} aria-hidden="true" /></span>
-                                <h3>{title}</h3>
-                                <p>{desc}</p>
-                                {i === 0 && (
-                                    <span className="ab-wy-tag">
-                                        <Handshake size={15} aria-hidden="true" /> {COMPANY.backing}
-                                    </span>
-                                )}
-                            </motion.article>
-                        ))}
-                        <motion.div className="ab-wy-cta-wrap" variants={fadeUpItem}>
-                            <Link to="/contact?subject=Discuss%20a%20Requirement#form" className="ab-wy-cta">
-                                <span className="ab-wy-cta-icon" aria-hidden="true"><ArrowUpRight size={22} /></span>
-                                <strong>See if we are the right fit</strong>
-                                <small>Share your requirement — we reply with options.</small>
-                            </Link>
-                        </motion.div>
-                    </motion.div>
-
-                    <Reveal className="ab-vs">
-                        <div className="ab-vs-head">
-                            <div>
-                                <h3>The KamGlobal AI Advantage</h3>
-                                <p>How one company across five divisions compares with hiring a separate vendor for each kind of work.</p>
-                            </div>
-                            <div className="ab-vs-legend" aria-hidden="true">
-                                <span className="is-old"><Minus size={14} /> Separate vendors</span>
-                                <span className="is-kam"><CheckCircle2 size={14} /> KamGlobal AI</span>
-                            </div>
-                        </div>
-                        <motion.ul className="ab-vs-rows" {...gridMotion(0.07)}>
-                            {comparisonRows.map((row) => (
-                                <motion.li key={row.criteria} className="ab-vs-row" variants={fadeUpItem}>
-                                    <span className="ab-vs-crit">{row.criteria}</span>
-                                    <span className="ab-vs-old">
-                                        <Minus size={14} aria-hidden="true" />
-                                        <span><span className="sr-only">Separate vendors: </span>{row.separate}</span>
-                                    </span>
-                                    <span className="ab-vs-arrow" aria-hidden="true"><ArrowRight size={16} /></span>
-                                    <span className="ab-vs-kam">
-                                        <CheckCircle2 size={15} aria-hidden="true" />
-                                        <span><span className="sr-only">KamGlobal AI: </span>{row.kam}</span>
-                                    </span>
-                                </motion.li>
-                            ))}
-                        </motion.ul>
-                    </Reveal>
-                </div>
-            </section>
-
             {/* Approach + commitments */}
             <section id="approach" className="ab-section ab-section--tint">
                 <div className="container ab-hw">
@@ -1072,14 +940,6 @@ const About = () => {
                                         <strong>{founderProfile.name}</strong>
                                         <small>Founder &amp; President · {founderProfile.signatureOrg}</small>
                                     </span>
-                                </div>
-                                <div className="ab-actions">
-                                    <Link to="/contact" className="ab-btn ab-btn--primary">
-                                        Book a Demo <ArrowRight size={16} />
-                                    </Link>
-                                    <Link to="/careers" className="ab-btn ab-btn--ghost">
-                                        Join Our Team
-                                    </Link>
                                 </div>
                             </Reveal>
                         </div>

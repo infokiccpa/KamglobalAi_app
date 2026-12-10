@@ -40,14 +40,14 @@ export const teamDepartments = [
     {
         // TODO_VERIFY: AI Media team scope and service link.
         key: 'ai-media',
-        name: 'AI Media',
+        name: 'Digital AI Media & Marketing',
         location: 'India',
         image: '/images/about/team-ai-media-real.webp',
         wide: true,
         alt: 'KAM Global AI media team in matching navy polos at our India office',
         summary: 'AI-assisted video, design and content that tells your story across every channel.',
         points: ['AI video & motion content', 'Brand design & social creatives', 'Product demos & marketing media'],
-        link: { label: 'AI Media & Creative', to: '/services/ai-media-creative' }
+        link: { label: 'Digital AI Media & Marketing', to: '/services/ai-media-creative' }
     },
     {
         key: 'ai-data',

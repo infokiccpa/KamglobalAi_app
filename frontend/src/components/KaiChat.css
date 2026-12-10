@@ -10,59 +10,43 @@
     z-index: 10025;
     display: flex;
     flex-direction: column;
-    width: min(400px, calc(100vw - 110px));
-    max-height: min(600px, calc(100dvh - 40px));
+    width: min(412px, calc(100vw - 110px));
+    max-height: min(640px, calc(100dvh - 40px));
     overflow: hidden;
-    border-radius: 28px;
-    background:
-        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(247, 148, 29, 0.18), transparent 55%),
-        linear-gradient(180deg, #102844 0%, #0a1628 42%, #060d18 100%);
+    border-radius: 24px;
+    background: linear-gradient(180deg, #122a48 0%, #0b1a2e 46%, #081320 100%);
     color: #e8eef7;
     border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow:
-        0 32px 70px -28px rgba(0, 0, 0, 0.72),
-        0 0 0 1px rgba(247, 148, 29, 0.1) inset;
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+        0 28px 60px -26px rgba(0, 0, 0, 0.7),
+        0 0 0 1px rgba(247, 148, 29, 0.08) inset;
     animation: kai-panel-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .kai-panel-glow {
     position: absolute;
-    inset: auto -20% -30% -20%;
-    height: 55%;
-    background: radial-gradient(circle at 50% 0%, rgba(247, 148, 29, 0.2), transparent 60%);
+    inset: 0 0 auto 0;
+    height: 120px;
+    background: radial-gradient(ellipse 70% 90% at 18% 0%, rgba(247, 148, 29, 0.16), transparent 70%);
     pointer-events: none;
-}
-
-.kai-panel-grid {
-    position: absolute;
-    inset: 0;
-    background-image:
-        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-    background-size: 28px 28px;
-    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45), transparent 55%);
-    pointer-events: none;
-    opacity: 0.55;
 }
 
 .kai-head {
     position: relative;
     z-index: 1;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 18px 16px 16px;
+    padding: 16px 16px 14px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent);
 }
 
 .kai-id {
     display: flex;
-    align-items: flex-start;
-    gap: 11px;
+    align-items: center;
+    gap: 12px;
     min-width: 0;
 }
 
@@ -86,17 +70,17 @@
     width: 48px;
     height: 48px;
     padding: 0;
-    background: transparent;
-    box-shadow: none;
-    border-radius: 0;
-    overflow: visible;
+    background: rgba(247, 148, 29, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(247, 148, 29, 0.28);
+    border-radius: 16px;
+    overflow: hidden;
 }
 
 .kai-orb--avatar svg {
     display: block;
-    width: 44px;
-    height: 44px;
-    filter: drop-shadow(0 6px 14px rgba(247, 148, 29, 0.4));
+    width: 40px;
+    height: 40px;
+    filter: drop-shadow(0 4px 10px rgba(247, 148, 29, 0.35));
 }
 
 .kai-orb-pulse {
@@ -112,7 +96,7 @@
 .kai-name {
     margin: 0;
     font-family: var(--font-heading);
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 750;
     letter-spacing: -0.01em;
     color: #fff;
@@ -122,10 +106,10 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 2px 7px;
+    padding: 3px 8px;
     border-radius: 999px;
-    background: rgba(37, 211, 102, 0.12);
-    color: #7dffb3;
+    background: rgba(37, 211, 102, 0.14);
+    color: #8dffbc;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -142,8 +126,8 @@
 }
 
 .kai-tag {
-    margin: 4px 0 0;
-    color: rgba(232, 238, 247, 0.62);
+    margin: 3px 0 0;
+    color: rgba(232, 238, 247, 0.7);
     font-size: 12px;
     line-height: 1.35;
 }
@@ -157,24 +141,26 @@
 .kai-icon-btn {
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
-    border: 0;
-    border-radius: 10px;
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 11px;
     background: rgba(255, 255, 255, 0.06);
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255, 255, 255, 0.9);
     cursor: pointer;
-    transition: background 0.15s ease;
+    transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .kai-icon-btn:hover {
     background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.2);
 }
 
 .kai-icon-btn:focus-visible,
 .kai-choices button:focus-visible,
 .kai-links a:focus-visible,
 .kai-compose button:focus-visible,
+.kai-lead-submit:focus-visible,
 .kai-panel:focus-visible {
     outline: 2px solid #f7941d;
     outline-offset: 2px;
@@ -185,19 +171,22 @@
     z-index: 1;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
     flex: 1;
     min-height: 0;
     padding: 16px 16px 18px;
     overflow: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
 }
 
 .kai-log::-webkit-scrollbar {
-    width: 0;
-    height: 0;
-    display: none;
+    width: 6px;
+}
+
+.kai-log::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
 }
 
 .kai-msg {
@@ -209,7 +198,7 @@
 
 .kai-msg p {
     margin: 0;
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.5;
 }
 
@@ -218,7 +207,6 @@
     width: 100%;
 }
 
-/* Hide tiny inline avatar — header avatar is enough; was causing misalignment */
 .kai-msg--kai .kai-msg-mark {
     display: none;
 }
@@ -229,10 +217,9 @@
     box-sizing: border-box;
     padding: 13px 15px;
     border-radius: 16px 16px 16px 6px;
-    background:
-        linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.035));
+    background: rgba(255, 255, 255, 0.07);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #eef3fa;
+    color: #f4f7fb;
 }
 
 .kai-wa-cta,
@@ -266,11 +253,11 @@
 
 .kai-msg--user p {
     max-width: 88%;
-    padding: 11px 14px;
+    padding: 10px 13px;
     border-radius: 16px 16px 6px 16px;
-    background: linear-gradient(135deg, rgba(247, 148, 29, 0.95), #e07000);
+    background: linear-gradient(135deg, #ffc45c, #f7941d);
     color: #07111f;
-    font-weight: 600;
+    font-weight: 650;
 }
 
 .kai-choices,
@@ -293,18 +280,19 @@
 .kai-links a {
     display: flex;
     align-items: center;
-    justify-content: center;
-    min-height: 42px;
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 50px;
     width: 100%;
-    padding: 10px 12px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(255, 255, 255, 0.045);
-    color: #e8eef7;
+    padding: 8px 10px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.055);
+    color: #f3f7fc;
     font-size: 12.5px;
-    font-weight: 600;
+    font-weight: 650;
     line-height: 1.25;
-    text-align: center;
+    text-align: left;
     text-decoration: none;
     transition:
         background 0.18s ease,
@@ -314,13 +302,47 @@
         box-shadow 0.18s ease;
 }
 
+.kai-choice-icon {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    background: rgba(247, 148, 29, 0.16);
+    color: #ffc45c;
+}
+
+.kai-choice-label,
+.kai-choice-copy {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.kai-choice-copy {
+    display: grid;
+    gap: 2px;
+}
+
 .kai-choices button:hover,
 .kai-links a:hover {
     border-color: rgba(247, 148, 29, 0.55);
     background: rgba(247, 148, 29, 0.14);
-    color: #ffc45c;
+    color: #fff;
     transform: translateY(-1px);
     box-shadow: 0 10px 18px -14px rgba(247, 148, 29, 0.7);
+}
+
+.kai-choices button:hover .kai-choice-icon,
+.kai-links a:hover .kai-choice-icon {
+    background: rgba(247, 148, 29, 0.28);
+    color: #ffe1b0;
+}
+
+.kai-choices button.kai-choice--quiet {
+    border-style: dashed;
+    background: rgba(255, 255, 255, 0.03);
+    color: rgba(243, 247, 252, 0.88);
 }
 
 .kai-links a:first-child {
@@ -338,28 +360,28 @@
 }
 
 .kai-choices--region button {
-    display: grid;
-    gap: 2px;
-    justify-content: start;
-    text-align: left;
-    padding: 12px 14px;
+    align-items: flex-start;
+    padding: 12px 10px;
 }
 
 .kai-choices--region strong {
     font-size: 13px;
+    color: #fff;
 }
 
-.kai-choices--region span {
+.kai-choices--region span span,
+.kai-choice-copy > span {
     font-size: 11px;
     font-weight: 500;
-    opacity: 0.7;
+    color: rgba(232, 238, 247, 0.68);
+    line-height: 1.3;
 }
 
 .kai-lead {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
-    padding: 4px 0 8px;
+    padding: 2px 0 4px;
 }
 
 .kai-lead label {
@@ -372,7 +394,7 @@
 }
 
 .kai-lead span {
-    color: rgba(232, 238, 247, 0.65);
+    color: rgba(232, 238, 247, 0.72);
     font-size: 11px;
     font-weight: 650;
     letter-spacing: 0.02em;
@@ -381,14 +403,20 @@
 .kai-lead input,
 .kai-lead textarea {
     width: 100%;
+    box-sizing: border-box;
     padding: 10px 12px;
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(7, 17, 31, 0.45);
     color: #fff;
     font: inherit;
     font-size: 13px;
     resize: vertical;
+}
+
+.kai-lead input::placeholder,
+.kai-lead textarea::placeholder {
+    color: rgba(232, 238, 247, 0.42);
 }
 
 .kai-lead input:focus,
@@ -434,7 +462,7 @@
 .kai-lead-note {
     grid-column: 1 / -1;
     margin: 0;
-    color: rgba(232, 238, 247, 0.5);
+    color: rgba(232, 238, 247, 0.58);
     font-size: 11.5px;
     line-height: 1.4;
 }
@@ -447,12 +475,6 @@
     to {
         opacity: 1;
         transform: none;
-    }
-}
-
-@keyframes kai-orbit {
-    to {
-        rotate: 360deg;
     }
 }
 
@@ -474,7 +496,7 @@
         left: 12px;
         bottom: 88px;
         width: auto;
-        max-height: min(520px, calc(100dvh - 110px));
+        max-height: min(560px, calc(100dvh - 110px));
         border-radius: 20px;
     }
 
@@ -483,12 +505,31 @@
     }
 }
 
+@media (max-width: 420px) {
+    .kai-choices,
+    .kai-choices--region {
+        grid-template-columns: 1fr;
+    }
+
+    .kai-choices > button:last-child:nth-child(odd) {
+        grid-column: auto;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .kai-panel,
     .kai-orb-ring,
     .kai-orb-pulse,
     .kai-live i,
-    .kai-avatar--bubble.is-animated {
+    .kai-avatar--bubble.is-animated,
+    .kai-choices button,
+    .kai-links a {
         animation: none;
+        transition: none;
+    }
+
+    .kai-choices button:hover,
+    .kai-links a:hover {
+        transform: none;
     }
 }

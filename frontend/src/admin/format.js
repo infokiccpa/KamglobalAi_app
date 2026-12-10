@@ -32,7 +32,7 @@ export const BOARDS = [
 
 export const SERVICE_LINES = [
     { value: 'it-technology', label: 'IT & Technology' },
-    { value: 'ai-media-creative', label: 'AI Media & Creative' },
+    { value: 'ai-media-creative', label: 'Digital AI Media & Marketing' },
     { value: 'business-outsourcing', label: 'Outsourcing Solutions' },
     { value: 'hr-solutions', label: 'HR Solutions' },
     { value: 'edtech', label: 'EdTech' },

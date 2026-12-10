@@ -318,9 +318,9 @@ export const serviceCatalogue = [
     },
     {
         id: 'ai-media-creative',
-        title: 'AI Media & Creative',
+        title: 'Digital AI Media & Marketing',
         enquiryType: 'Global Outsourcing',
-        viewAllLabel: 'View All Creative Services',
+        viewAllLabel: 'View All Media & Marketing Services',
         icon: Clapperboard,
         summary: 'Brand, design, video, content and campaign production from an agreed brief.',
         intro: 'Creative work starts from your brief, brand guidance and approval steps. AI may assist drafting or ideation. A person reviews the work before it is delivered. We do not promise search rankings, lead volume or advertising returns.',
@@ -439,7 +439,7 @@ export const serviceCatalogue = [
                 'Knowledge preparation for AI tools',
                 'Dedicated AI delivery teams',
             ], { icon: Bot, page: aiOutsourcingPage, note: 'Model accuracy, automation rates and business results depend on your data and the agreed scope. They are not guaranteed.' }),
-            cat('ai-media', 'AI Media', 'AI-assisted design, video and content produced by an outsourced creative team, with human review before delivery.', [
+            cat('ai-media', 'Digital AI Media', 'AI-assisted design, video and content produced by an outsourced creative team, with human review before delivery.', [
                 'AI-assisted video production',
                 'AI image and design production',
                 'Motion and animation support',

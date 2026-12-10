@@ -1,38 +1,78 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { X, Send, RotateCcw, ExternalLink } from 'lucide-react';
+import {
+    X,
+    Send,
+    RotateCcw,
+    ExternalLink,
+    Briefcase,
+    MonitorPlay,
+    UserPlus,
+    Handshake,
+    Search,
+    Headset,
+    CircleHelp,
+    Cpu,
+    Globe2,
+    Palette,
+    Users,
+    GraduationCap,
+    BookOpen,
+    Monitor,
+    MapPin,
+    Clapperboard,
+    Building2,
+} from 'lucide-react';
 import { getWaOffice, whatsappLink } from '../data/company';
 import KaiAvatar from './KaiAvatar';
 import './KaiChat.css';
 
 const INTENTS = [
-    { id: 'client', label: 'Client / project', enquiryType: 'General Enquiry' },
-    { id: 'product', label: 'Product demo', enquiryType: 'Product Demo' },
-    { id: 'talent', label: 'Hire talent', enquiryType: 'Request Talent' },
-    { id: 'partner', label: 'Partnership', enquiryType: 'Partnership' },
-    { id: 'job', label: 'Looking for a job', enquiryType: 'Careers' },
-    { id: 'support', label: 'Technical support', enquiryType: 'General Enquiry' },
-    { id: 'unsure', label: "I'm not sure", enquiryType: 'General Enquiry' },
+    { id: 'client', label: 'Client / project', enquiryType: 'General Enquiry', icon: Briefcase },
+    { id: 'product', label: 'Product demo', enquiryType: 'Product Demo', icon: MonitorPlay },
+    { id: 'talent', label: 'Hire talent', enquiryType: 'Request Talent', icon: UserPlus },
+    { id: 'partner', label: 'Partnership', enquiryType: 'Partnership', icon: Handshake },
+    { id: 'job', label: 'Looking for a job', enquiryType: 'Careers', icon: Search },
+    { id: 'support', label: 'Technical support', enquiryType: 'General Enquiry', icon: Headset },
+    { id: 'unsure', label: "I'm not sure", enquiryType: 'General Enquiry', icon: CircleHelp },
 ];
 
 const SERVICES = [
-    { id: 'it', label: 'IT & Technology', enquiryType: 'Technology Services', subject: 'India Technology Delivery', page: '/services/it-technology' },
-    { id: 'outsourcing', label: 'Global Outsourcing', enquiryType: 'Global Outsourcing', subject: 'Global Outsourcing', page: '/services/business-outsourcing' },
-    { id: 'media', label: 'AI Media & Creative', enquiryType: 'Global Outsourcing', subject: 'Digital Marketing & Creative', page: '/services/ai-media-creative' },
-    { id: 'hr', label: 'HR & Workforce', enquiryType: 'HR & Workforce', subject: 'Recruitment', page: '/services/hr-solutions' },
-    { id: 'edtech', label: 'EdTech services', enquiryType: 'Product Demo', subject: 'EdTech', page: '/services/edtech' },
+    { id: 'it', label: 'IT & Technology', enquiryType: 'Technology Services', subject: 'India Technology Delivery', page: '/services/it-technology', icon: Cpu },
+    { id: 'outsourcing', label: 'Global Outsourcing', enquiryType: 'Global Outsourcing', subject: 'Global Outsourcing', page: '/services/business-outsourcing', icon: Globe2 },
+    { id: 'media', label: 'Digital AI Media & Marketing', enquiryType: 'Global Outsourcing', subject: 'Digital AI Media & Marketing', page: '/services/ai-media-creative', icon: Palette },
+    { id: 'hr', label: 'HR & Workforce', enquiryType: 'HR & Workforce', subject: 'Recruitment', page: '/services/hr-solutions', icon: Users },
+    { id: 'edtech', label: 'EdTech services', enquiryType: 'Product Demo', subject: 'EdTech', page: '/services/edtech', icon: GraduationCap },
 ];
 
 const PRODUCTS = [
-    { id: 'learnx', label: 'LearnX', subject: 'LearnX', page: '/products/learnx' },
-    { id: 'eduaitutors', label: 'EduAiTutors', subject: 'EduAiTutors', page: '/products/eduaitutors' },
-    { id: 'lms', label: 'AI-Powered LMS', subject: 'AI-Powered LMS', page: '/products/ai-powered-lms' },
-    { id: 'hr', label: 'Kam Global HR', subject: 'Kam Global HR', page: '/products/kam-global-hr' },
+    { id: 'learnx', label: 'LearnX', subject: 'LearnX', page: '/products/learnx', icon: BookOpen },
+    { id: 'eduaitutors', label: 'EduAiTutors', subject: 'EduAiTutors', page: '/products/eduaitutors', icon: GraduationCap },
+    { id: 'lms', label: 'AI-Powered LMS', subject: 'AI-Powered LMS', page: '/products/ai-powered-lms', icon: Monitor },
+    { id: 'hr', label: 'Kam Global HR', subject: 'Kam Global HR', page: '/products/kam-global-hr', icon: Building2 },
 ];
 
-const JOB_ROLES = ['Technology', 'Operations', 'HR', 'AI & media', 'EdTech', 'Something else'];
+const JOB_ROLES = [
+    { id: 'technology', label: 'Technology', icon: Cpu },
+    { id: 'operations', label: 'Operations', icon: Globe2 },
+    { id: 'hr', label: 'HR', icon: Users },
+    { id: 'media', label: 'AI & media', icon: Clapperboard },
+    { id: 'edtech', label: 'EdTech', icon: GraduationCap },
+    { id: 'other', label: 'Something else', icon: CircleHelp },
+];
 
 const emptyForm = { name: '', email: '', phone: '', company: '', note: '' };
+
+const ChoiceButton = ({ icon: Icon, label, quiet = false, onClick }) => (
+    <button type="button" className={quiet ? 'kai-choice--quiet' : undefined} onClick={onClick}>
+        {Icon && (
+            <span className="kai-choice-icon" aria-hidden="true">
+                <Icon size={15} strokeWidth={2.1} />
+            </span>
+        )}
+        <span className="kai-choice-label">{label}</span>
+    </button>
+);
 
 const buildSubject = (memory) => {
     if (memory.product?.subject) return memory.product.subject;
@@ -321,11 +361,10 @@ const KaiChat = () => {
             tabIndex={-1}
         >
             <div className="kai-panel-glow" aria-hidden="true" />
-            <div className="kai-panel-grid" aria-hidden="true" />
             <header className="kai-head">
                 <div className="kai-id">
                     <span className="kai-orb kai-orb--avatar" aria-hidden="true">
-                        <KaiAvatar size={44} />
+                        <KaiAvatar size={40} />
                     </span>
                     <div>
                         <div className="kai-title-row">
@@ -378,9 +417,13 @@ const KaiChat = () => {
                 {step === 'start' && (
                     <div className="kai-choices" role="group" aria-label="What brings you here">
                         {INTENTS.map((intent) => (
-                            <button key={intent.id} type="button" onClick={() => pickIntent(intent)}>
-                                {intent.label}
-                            </button>
+                            <ChoiceButton
+                                key={intent.id}
+                                icon={intent.icon}
+                                label={intent.label}
+                                quiet={intent.id === 'unsure'}
+                                onClick={() => pickIntent(intent)}
+                            />
                         ))}
                     </div>
                 )}
@@ -388,9 +431,12 @@ const KaiChat = () => {
                 {step === 'service' && (
                     <div className="kai-choices" role="group" aria-label="Services">
                         {SERVICES.map((service) => (
-                            <button key={service.id} type="button" onClick={() => pickService(service)}>
-                                {service.label}
-                            </button>
+                            <ChoiceButton
+                                key={service.id}
+                                icon={service.icon}
+                                label={service.label}
+                                onClick={() => pickService(service)}
+                            />
                         ))}
                     </div>
                 )}
@@ -398,9 +444,12 @@ const KaiChat = () => {
                 {step === 'product' && (
                     <div className="kai-choices" role="group" aria-label="Products">
                         {PRODUCTS.map((product) => (
-                            <button key={product.id} type="button" onClick={() => pickProduct(product)}>
-                                {product.label}
-                            </button>
+                            <ChoiceButton
+                                key={product.id}
+                                icon={product.icon}
+                                label={product.label}
+                                onClick={() => pickProduct(product)}
+                            />
                         ))}
                     </div>
                 )}
@@ -408,9 +457,12 @@ const KaiChat = () => {
                 {step === 'job-role' && (
                     <div className="kai-choices" role="group" aria-label="Role type">
                         {JOB_ROLES.map((role) => (
-                            <button key={role} type="button" onClick={() => pickJobRole(role)}>
-                                {role}
-                            </button>
+                            <ChoiceButton
+                                key={role.id}
+                                icon={role.icon}
+                                label={role.label}
+                                onClick={() => pickJobRole(role.label)}
+                            />
                         ))}
                     </div>
                 )}
@@ -418,12 +470,22 @@ const KaiChat = () => {
                 {step === 'region' && (
                     <div className="kai-choices kai-choices--region" role="group" aria-label="Your region">
                         <button type="button" onClick={() => pickRegion('india')}>
-                            <strong>India</strong>
-                            <span>Delivery office WhatsApp</span>
+                            <span className="kai-choice-icon" aria-hidden="true">
+                                <MapPin size={15} strokeWidth={2.1} />
+                            </span>
+                            <span className="kai-choice-copy">
+                                <strong>India</strong>
+                                <span>Delivery office WhatsApp</span>
+                            </span>
                         </button>
                         <button type="button" onClick={() => pickRegion('world')}>
-                            <strong>World</strong>
-                            <span>GCC &amp; global HQ WhatsApp</span>
+                            <span className="kai-choice-icon" aria-hidden="true">
+                                <MapPin size={15} strokeWidth={2.1} />
+                            </span>
+                            <span className="kai-choice-copy">
+                                <strong>World</strong>
+                                <span>GCC &amp; global HQ WhatsApp</span>
+                            </span>
                         </button>
                     </div>
                 )}
@@ -494,9 +556,7 @@ const KaiChat = () => {
 
                 {step === 'done' && last?.waHref && (
                     <div className="kai-choices">
-                        <button type="button" onClick={restart}>
-                            Ask something else
-                        </button>
+                        <ChoiceButton icon={RotateCcw} label="Ask something else" onClick={restart} />
                     </div>
                 )}
             </div>

@@ -663,11 +663,11 @@ const LearnX = () => {
                                     ['Pricing flexibility', 'Time cost', 'Pay for silos', 'Unused features', 'Pay for modules used'],
                                 ].map((row) => (
                                     <tr key={row[0]}>
-                                        <td>{row[0]}</td>
-                                        <td>{row[1]}</td>
-                                        <td>{row[2]}</td>
-                                        <td>{row[3]}</td>
-                                        <td className="lx-why-hl">{row[4]}</td>
+                                        <td data-label="Criteria">{row[0]}</td>
+                                        <td data-label="Excel / WhatsApp">{row[1]}</td>
+                                        <td data-label="Single-module tools">{row[2]}</td>
+                                        <td data-label="Legacy ERPs">{row[3]}</td>
+                                        <td className="lx-why-hl" data-label="LearnX">{row[4]}</td>
                                     </tr>
                                 ))}
                             </tbody>

@@ -562,9 +562,8 @@
     font-weight: 500;
     color: var(--con-muted);
     text-decoration: none;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    white-space: normal;
     transition: color 0.2s ease;
 }
 
@@ -1300,9 +1299,8 @@
     font-size: 14px;
     font-weight: 700;
     color: var(--con-navy);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    white-space: normal;
 }
 
 .con-copy--sm {
@@ -2377,6 +2375,42 @@
     filter: none;
 }
 
+.con-ox-map-placeholder {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 12px;
+    padding: 24px;
+    text-align: center;
+    background:
+        linear-gradient(160deg, rgba(246, 248, 251, 0.96), rgba(226, 232, 240, 0.9)),
+        repeating-linear-gradient(
+            -12deg,
+            transparent,
+            transparent 10px,
+            rgba(12, 33, 61, 0.03) 10px,
+            rgba(12, 33, 61, 0.03) 11px
+        );
+}
+
+.con-ox-map-placeholder p {
+    margin: 0;
+    max-width: 28ch;
+    color: #5b6b80;
+    font-size: 0.92rem;
+    line-height: 1.45;
+}
+
+.con-ox-map-ext {
+    color: #0c213d;
+    font-size: 0.85rem;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 .con-ox-map-badge {
     position: absolute;
     top: 16px;
@@ -2406,8 +2440,15 @@
    ========================================================== */
 @media (max-width: 1100px) {
     .con-hero-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 56px;
+    }
+
+    .con-hero-grid > *,
+    .con-hero-copy,
+    .con-visual {
+        min-width: 0;
+        max-width: 100%;
     }
 
     .con-visual {
@@ -2462,10 +2503,40 @@
     .con-visual {
         --R: 112px;
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 10px;
         justify-items: stretch;
+        width: 100%;
+        min-width: 0;
         padding-top: 0;
+    }
+
+    .con-visual-clock {
+        min-width: 0;
+        width: auto;
+    }
+
+    .con-clock-head {
+        min-width: 0;
+    }
+
+    .con-clock-head span {
+        min-width: 0;
+    }
+
+    .con-clock-head strong,
+    .con-clock-head small {
+        overflow-wrap: anywhere;
+    }
+
+    .con-clock-phone,
+    .con-clock-hours {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .con-clock .con-status-pill {
+        white-space: normal;
     }
 
     .con-globe-stage {
@@ -2513,6 +2584,20 @@
         justify-self: center;
     }
 
+    .con-hero-copy,
+    .con-hero-lead,
+    .con-hero-actions,
+    .con-quick,
+    .con-jump-nav {
+        max-width: 100%;
+    }
+
+    .con-hero-actions .con-btn {
+        max-width: 100%;
+        white-space: normal;
+        text-align: center;
+    }
+
     .con-pin-label {
         font-size: 10.5px;
     }
@@ -2544,6 +2629,12 @@
 
     .con-ox-map {
         min-height: 280px;
+    }
+}
+
+@media (max-width: 380px) {
+    .con-visual {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -2614,9 +2705,8 @@
 .con-select-value {
     flex: 1;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    white-space: normal;
 }
 
 .con-select .con-select-caret {

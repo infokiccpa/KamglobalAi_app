@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Helmet } from 'react-helmet-async';
 import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { request } from '../lib/api';
 import { useJob } from '../lib/useJobs';
@@ -398,6 +399,17 @@ const ApplyNow = () => {
 
     return (
         <div className="apply-now-page">
+            <Helmet>
+                <title>{jobTitle ? `Apply — ${jobTitle} | KAM Global AI` : 'Apply Now | KAM Global AI'}</title>
+                <meta
+                    name="description"
+                    content={
+                        jobTitle
+                            ? `Submit your application for ${jobTitle} at KAM Global AI.`
+                            : 'Submit a job application or general talent profile to KAM Global AI.'
+                    }
+                />
+            </Helmet>
             <AnimatePresence>
                 {submitStatus === 'success' && (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="success-overlay">

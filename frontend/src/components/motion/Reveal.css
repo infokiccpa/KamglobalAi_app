@@ -6,8 +6,8 @@
     display: inline-block;
     overflow: hidden;
     vertical-align: baseline;
-    padding-bottom: 0.1em;
-    margin-bottom: -0.1em;
+    padding: 0.04em 0.12em 0.18em 0.02em;
+    margin: 0 -0.06em -0.18em 0;
 }
 
 /* Prefer one-line accent titles, but allow wrap in constrained heroes */

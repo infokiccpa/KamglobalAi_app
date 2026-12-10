@@ -5,6 +5,7 @@ import {
     Linkedin,
     Instagram,
     Facebook,
+    Youtube,
     Phone,
     Mail,
     MapPin,
@@ -19,6 +20,8 @@ import IsoBadge from './IsoBadge';
 import { OFFICE_LOCATIONS } from '../config/officeLocations';
 import Flag from './Flag';
 import { OFFICE_SCHEDULES, officeStatus, useNow } from '../lib/officeHours';
+import { openCookieSettings } from '../lib/consent';
+import NewsletterSignup from './NewsletterSignup';
 import './Footer.css';
 
 const WORDMARK = 'KAM GLOBAL AI';
@@ -77,13 +80,10 @@ const OFFICE_CONTACT = {
 
 const companyGroups = [
     {
-        title: 'About us',
+        title: 'Company',
         links: [
-            { label: 'Home', to: '/' },
-            { label: 'About', to: '/about' },
+            { label: 'About KAM', to: '/about' },
             { label: 'Leadership', to: '/about#leadership' },
-            { label: 'Why KAM Global AI', to: '/about#why-us' },
-            { label: 'Careers', to: '/careers' },
             { label: 'Contact', to: '/contact' },
         ],
     },
@@ -105,7 +105,7 @@ const serviceGroups = [
         links: [
             { label: 'All services', to: '/services' },
             { label: 'IT & Technology', to: '/services/it-technology' },
-            { label: 'AI Media & Creative', to: '/services/ai-media-creative' },
+            { label: 'Digital AI Media & Marketing', to: '/services/ai-media-creative' },
             { label: 'Outsourcing Solutions', to: '/services/business-outsourcing' },
             { label: 'HR Solutions', to: '/services/hr-solutions' },
             { label: 'EdTech', to: '/services/edtech' },
@@ -131,6 +131,7 @@ const SOCIAL_ICONS = {
     linkedin: Linkedin,
     instagram: Instagram,
     facebook: Facebook,
+    youtube: Youtube,
 };
 
 const EASE_OUT = [0.16, 1, 0.3, 1];
@@ -288,6 +289,7 @@ const Footer = () => {
                                 India&apos;s engineering excellence.
                             </p>
                             <IsoBadge tone="dark" size="large" />
+                            <NewsletterSignup tone="dark" />
                         </motion.div>
 
                         <FooterNav title="Company" groups={companyGroups} />
@@ -337,6 +339,10 @@ const Footer = () => {
                     <div className="footer-bar-links">
                         <Link to="/privacy">Privacy</Link>
                         <Link to="/terms">Terms</Link>
+                        <Link to="/subscribe">Subscribe</Link>
+                        <button type="button" className="footer-bar-btn" onClick={openCookieSettings}>
+                            Cookie settings
+                        </button>
                         <Link to="/support">Support</Link>
                     </div>
                 </div>

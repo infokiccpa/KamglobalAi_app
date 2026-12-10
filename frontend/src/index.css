@@ -233,6 +233,13 @@ img {
     z-index: 1;
 }
 
+@media (max-width: 700px) {
+    .container {
+        padding-left: 1.1rem;
+        padding-right: 3.6rem;
+    }
+}
+
 .section {
     padding: 5rem 0;
     position: relative;

@@ -1,0 +1,163 @@
+.nl-signup {
+    display: grid;
+    gap: 8px;
+    max-width: 360px;
+}
+
+.nl-signup-title {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.nl-signup-text {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.45;
+}
+
+.nl-signup-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.nl-signup-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 12px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font: inherit;
+    font-size: 0.88rem;
+    outline: none;
+}
+
+.nl-signup-form button {
+    flex-shrink: 0;
+    padding: 11px 16px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.nl-signup-done {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    font-weight: 650;
+}
+
+.nl-signup-error {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #f87171;
+}
+
+.nl-signup-legal {
+    margin: 2px 0 0;
+    font-size: 0.72rem;
+    line-height: 1.4;
+}
+
+.nl-signup-legal a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+/* Footer (dark) */
+.nl-signup--dark .nl-signup-title {
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.nl-signup--dark .nl-signup-text,
+.nl-signup--dark .nl-signup-legal {
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.nl-signup--dark .nl-signup-legal a {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.nl-signup--dark .nl-signup-legal a:hover {
+    color: #ffc45c;
+}
+
+.nl-signup--dark .nl-signup-form input {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #fff;
+}
+
+.nl-signup--dark .nl-signup-form input::placeholder {
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.nl-signup--dark .nl-signup-form button {
+    background: #f7941d;
+    color: #0c213d;
+}
+
+.nl-signup--dark .nl-signup-form button:hover:not(:disabled) {
+    background: #ffc45c;
+}
+
+.nl-signup--dark .nl-signup-done {
+    color: #ffc45c;
+}
+
+/* Light page */
+.nl-signup--light {
+    max-width: 420px;
+}
+
+.nl-signup--light .nl-signup-title {
+    color: #0c213d;
+}
+
+.nl-signup--light .nl-signup-text,
+.nl-signup--light .nl-signup-legal {
+    color: #5b6b80;
+}
+
+.nl-signup--light .nl-signup-legal a {
+    color: #0c213d;
+}
+
+.nl-signup--light .nl-signup-form input {
+    background: #fff;
+    border-color: rgba(12, 33, 61, 0.14);
+    color: #0c213d;
+}
+
+.nl-signup--light .nl-signup-form button {
+    background: #0c213d;
+    color: #fff;
+}
+
+.nl-signup--light .nl-signup-form button:hover:not(:disabled) {
+    background: #163a6b;
+}
+
+.nl-signup--light .nl-signup-done {
+    color: #0c213d;
+}
+
+.nl-signup--light .nl-signup-error {
+    color: #b42318;
+}
+
+@media (max-width: 480px) {
+    .nl-signup-form {
+        flex-direction: column;
+    }
+
+    .nl-signup-form button {
+        width: 100%;
+    }
+}

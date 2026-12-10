@@ -9,7 +9,7 @@ const KNOWN = {
     'business-process-outsourcing': { name: 'Business process outsourcing', short: 'BPO', to: '/services/business-outsourcing/bpo' },
     'sales-lead-generation': { name: 'Sales support', short: 'Sales support', to: '/services/business-outsourcing/sales-support' },
     'virtual-assistance': { name: 'Virtual assistance', short: 'Virtual assistance', to: '/services/business-outsourcing/virtual-assistance' },
-    'digital-marketing-creative': { name: 'AI Media and Creative', short: 'AI media', to: '/services/ai-media-creative' },
+    'digital-marketing-creative': { name: 'Digital AI Media & Marketing', short: 'Digital AI media', to: '/services/ai-media-creative' },
     'industry-operations': { name: 'Outsourcing solutions', short: 'Operations', to: '/services/business-outsourcing' },
     recruitment: { name: 'Recruitment & talent acquisition', short: 'Recruitment', to: '/services/hr-solutions/recruitment' },
     'contract-staffing': { name: 'Contract staffing', short: 'Staffing', to: '/services/hr-solutions/contract-staffing' },
