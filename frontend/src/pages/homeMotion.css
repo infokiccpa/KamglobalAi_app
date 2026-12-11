@@ -1,0 +1,105 @@
+/* Homepage scroll and text motion. Time-based first, then tied to the scroll
+   position where the browser supports view timelines. */
+
+@keyframes hm-word-up {
+    from { transform: translateY(115%); }
+    to { transform: none; }
+}
+
+@keyframes hm-rise {
+    from { opacity: 0; translate: 0 28px; }
+    to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes hm-drift {
+    from { transform: translateY(6%) scale(1.08); }
+    to { transform: translateY(-6%) scale(1.08); }
+}
+
+.home-page .hm-word {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+}
+
+.home-page .hm-word:not(:last-child) {
+    margin-right: 0.24em;
+}
+
+.home-page .hm-band-head h2 > .hm-line,
+.home-page .hm-who-head h2 > .hm-line,
+.home-page .hm-work-title > .hm-line {
+    display: block;
+}
+
+.home-page h2.hm-title-inline > .hm-line,
+.home-page .hm-title-inline > .hm-line {
+    display: inline;
+}
+
+.home-page .hm-title-inline > .hm-line:not(:last-child) {
+    margin-right: 0.35em;
+}
+
+.home-page :is(h2, .hm-who-aim) .hm-word-inner.rv-word-inner {
+    display: inline-block;
+    animation: hm-word-up 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--i, 0) * 0.045s);
+}
+
+.home-page .hm-rise {
+    animation: hm-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--i, 0) * 0.07s);
+}
+
+@supports (animation-timeline: view()) {
+    .home-page :is(h2, .hm-who-aim) .hm-word-inner.rv-word-inner:not(.rv-accent) {
+        animation-name: hm-word-up, kg-heading-sheen;
+        animation-duration: auto, 8s;
+        animation-delay: 0s, 0s;
+        animation-timing-function: linear, ease-in-out;
+        animation-iteration-count: 1, infinite;
+        animation-fill-mode: both, none;
+        animation-timeline: view(), auto;
+        animation-range: entry calc(var(--i, 0) * 2%) cover calc(18% + var(--i, 0) * 2%), normal;
+    }
+
+    .home-page :is(h2, .hm-who-aim) .hm-word-inner.rv-accent {
+        animation-name: hm-word-up;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-iteration-count: 1;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry calc(var(--i, 0) * 2%) cover calc(18% + var(--i, 0) * 2%);
+        color: #f7941d;
+        background: none;
+        -webkit-text-fill-color: #f7941d;
+    }
+
+    .home-page .hm-rise {
+        animation-duration: auto;
+        animation-delay: 0s;
+        animation-timing-function: linear;
+        animation-timeline: view();
+        animation-range: entry calc(var(--i, 0) * 4%) cover calc(26% + var(--i, 0) * 3%);
+    }
+
+    .home-page .hm-drift {
+        animation: hm-drift linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-page :is(h2, .hm-who-aim) .hm-word-inner,
+    .home-page .hm-rise,
+    .home-page .hm-drift {
+        animation: none;
+        translate: none;
+        opacity: 1;
+    }
+}

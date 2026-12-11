@@ -1,6 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import {
+    AnimatePresence,
+    motion,
+    useReducedMotion,
+    useScroll,
+    useTransform,
+} from 'framer-motion';
 import {
     ArrowRight,
     ArrowUpRight,
@@ -89,19 +95,21 @@ const entrance = (reduced, delay) => (
 
 const TITLE_LINES = [
     {
-        key: 'biz',
+        key: 'smarter',
         words: [
-            { text: 'Empowering' },
-            { text: 'Businesses.' },
+            { text: 'Building' },
+            { text: 'Smarter' },
+            { text: 'Businesses' },
         ],
     },
     {
-        key: 'talent',
+        key: 'through',
         words: [
-            { text: 'Connecting' },
-            { text: 'Talent.' },
-            { text: 'Driving', accent: true },
-            { text: 'Innovation.', accent: true },
+            { text: 'Through' },
+            { text: 'Technology,', accent: true },
+            { text: 'AI', accent: true },
+            { text: '&', accent: true },
+            { text: 'People.', accent: true },
         ],
     },
 ];
@@ -114,37 +122,103 @@ const titleParent = (reduced) => (
             animate: 'show',
             variants: {
                 hidden: {},
-                show: { transition: { staggerChildren: 0.16, delayChildren: 0.08 } },
+                show: { transition: { staggerChildren: 0.14, delayChildren: 0.22 } },
             },
         }
 );
 
 const titleLine = {
     hidden: {},
-    show: { transition: { staggerChildren: 0.05 } },
+    show: { transition: { staggerChildren: 0.07 } },
 };
 
 const titleWord = {
-    hidden: { y: '110%', opacity: 0, filter: 'blur(6px)' },
+    hidden: { y: '118%', opacity: 0, rotate: 1.2, filter: 'blur(8px)' },
     show: {
         y: '0%',
         opacity: 1,
+        rotate: 0,
         filter: 'blur(0px)',
-        transition: { duration: 0.72, ease: EASE },
+        transition: { duration: 0.78, ease: EASE },
     },
 };
 
+const SUBHEAD_PHRASES = [
+    'Build with technology.',
+    'Scale with talent.',
+    'Deliver with one partner.',
+];
+
 const HeroShowcase = () => {
     const reduced = useReducedMotion();
+    const sectionRef = useRef(null);
     const [activeId, setActiveId] = useState(DIVISIONS[0]?.id);
     const active = DIVISIONS.find((item) => item.id === activeId) || DIVISIONS[0];
     const ActiveIcon = active?.icon || Code2;
 
+    const { scrollYProgress } = useScroll({
+        target: sectionRef,
+        offset: ['start start', 'end start'],
+    });
+    const stageY = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 80]);
+    const stageScale = useTransform(scrollYProgress, [0, 1], [1, reduced ? 1 : 1.08]);
+    const contentY = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 28]);
+    const contentOpacity = useTransform(scrollYProgress, [0, 0.6], [1, reduced ? 1 : 0.25]);
+
     return (
-        <section className="hx" aria-labelledby="hx-title">
-            <div className="container hx-shell">
-                <div className="hx-grid">
-                    <div className="hx-content">
+        <section ref={sectionRef} className="hx hx--cinematic" aria-labelledby="hx-title">
+            <div className="hx-stage">
+                <motion.div className="hx-stage-media" style={{ y: stageY, scale: stageScale }} aria-hidden="true">
+                    <img
+                        className="hx-stage-photo"
+                        src="/images/hero-generated/hx-hero-people.jpg?v=1"
+                        alt=""
+                        width={1600}
+                        height={900}
+                        loading="eager"
+                        fetchPriority="high"
+                        decoding="async"
+                    />
+                    <div className="hx-stage-shade" />
+                    {!reduced && (
+                        <svg className="hx-stage-trails" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="hxTrailOrange" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stopColor="rgba(247,147,26,0)" />
+                                    <stop offset="50%" stopColor="rgba(247,147,26,0.55)" />
+                                    <stop offset="100%" stopColor="rgba(255,200,120,0)" />
+                                </linearGradient>
+                            </defs>
+                            <path
+                                className="hx-trail"
+                                d="M720 780 C 920 640, 1100 520, 1520 380"
+                                fill="none"
+                                stroke="url(#hxTrailOrange)"
+                                strokeWidth="1.6"
+                            />
+                        </svg>
+                    )}
+                </motion.div>
+
+                <div className="container hx-stage-inner">
+                    <motion.div className="hx-content" style={{ y: contentY, opacity: contentOpacity }}>
+                        <motion.p
+                            className="hx-eyebrow"
+                            initial={reduced ? false : { opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.5, delay: 0.08, ease: EASE }}
+                        >
+                            <motion.span
+                                className="hx-eyebrow-rule"
+                                aria-hidden="true"
+                                initial={reduced ? false : { scaleX: 0 }}
+                                animate={{ scaleX: 1 }}
+                                transition={{ duration: 0.55, delay: 0.2, ease: EASE }}
+                                style={{ transformOrigin: 'left center' }}
+                            />
+                            KAM Global AI | Global Business Solutions
+                        </motion.p>
+
                         <motion.h1
                             id="hx-title"
                             className="hx-title"
@@ -170,45 +244,93 @@ const HeroShowcase = () => {
                             ))}
                         </motion.h1>
 
-                        <motion.p className="hx-subhead" {...entrance(reduced, 0.42)}>
-                            One Global Partner. Multiple Solutions. Worldwide Delivery.
+                        <motion.p
+                            className="hx-subhead"
+                            initial={reduced ? false : 'hidden'}
+                            animate="show"
+                            variants={{
+                                hidden: {},
+                                show: {
+                                    transition: { staggerChildren: 0.12, delayChildren: 0.78 },
+                                },
+                            }}
+                        >
+                            {SUBHEAD_PHRASES.map((phrase) => (
+                                <motion.span
+                                    key={phrase}
+                                    className="hx-subhead-phrase"
+                                    variants={
+                                        reduced
+                                            ? undefined
+                                            : {
+                                                hidden: { opacity: 0, y: 12 },
+                                                show: {
+                                                    opacity: 1,
+                                                    y: 0,
+                                                    transition: { duration: 0.45, ease: EASE },
+                                                },
+                                            }
+                                    }
+                                >
+                                    {phrase}
+                                </motion.span>
+                            ))}
                         </motion.p>
 
-                        <motion.div className="hx-description" {...entrance(reduced, 0.5)}>
+                        <motion.div className="hx-description" {...entrance(reduced, 1)}>
                             <p>
-                                We help businesses transform, scale, and operate better through intelligent
+                                We help businesses transform, scale and operate better through intelligent
                                 technology, AI-powered solutions, digital products, workforce services and
                                 business operations — connecting global vision with reliable execution.
                             </p>
                         </motion.div>
 
-                        <motion.div className="hx-actions" {...entrance(reduced, 0.58)}>
-                            <Link to="/services" className="hx-btn hx-btn--primary">
-                                Explore our services
-                                <ArrowRight className="hx-btn-arrow" size={16} aria-hidden="true" />
-                            </Link>
-                            <Link to="/contact#form" className="hx-btn hx-btn--secondary">
-                                Talk to our team
-                                <ArrowUpRight className="hx-btn-arrow" size={16} aria-hidden="true" />
-                            </Link>
+                        <motion.div
+                            className="hx-actions"
+                            initial={reduced ? false : 'hidden'}
+                            animate="show"
+                            variants={{
+                                hidden: {},
+                                show: {
+                                    transition: { staggerChildren: 0.1, delayChildren: 1.1 },
+                                },
+                            }}
+                        >
+                            <motion.div
+                                variants={
+                                    reduced
+                                        ? undefined
+                                        : {
+                                            hidden: { opacity: 0, y: 14 },
+                                            show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE } },
+                                        }
+                                }
+                            >
+                                <Link to="/services" className="hx-btn hx-btn--primary">
+                                    Explore Our Solutions
+                                    <ArrowRight className="hx-btn-arrow" size={16} strokeWidth={2.2} aria-hidden="true" />
+                                </Link>
+                            </motion.div>
+                            <motion.div
+                                variants={
+                                    reduced
+                                        ? undefined
+                                        : {
+                                            hidden: { opacity: 0, y: 14 },
+                                            show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE } },
+                                        }
+                                }
+                            >
+                                <Link to="/contact" className="hx-btn hx-btn--secondary">
+                                    Talk to Our Team
+                                </Link>
+                            </motion.div>
                         </motion.div>
-                    </div>
-
-                    <motion.div className="hx-visual" {...entrance(reduced, 0.18)}>
-                        <Link to="/about" className="hx-card hx-card--primary" aria-label="About KAM Global AI">
-                            <img
-                                src="/images/hero-generated/hx-main-collab.jpg"
-                                alt="Professional team collaborating in a bright modern office"
-                                width={1600}
-                                height={900}
-                                loading="eager"
-                                fetchPriority="high"
-                                decoding="async"
-                            />
-                        </Link>
                     </motion.div>
                 </div>
+            </div>
 
+            <div className="container hx-shell">
                 <div className="hx-division-board">
                     <motion.nav
                         className="hx-divisions"
@@ -242,13 +364,13 @@ const HeroShowcase = () => {
                                         <span className="hx-division-shade" aria-hidden="true" />
                                         <span className="hx-division-body">
                                             <span className="hx-division-icon" aria-hidden="true">
-                                                <Icon size={15} strokeWidth={2.2} />
+                                                <Icon size={16} strokeWidth={2.2} />
                                             </span>
                                             <span className="hx-division-text">
                                                 <span className="hx-division-title">{item.title}</span>
                                                 <span className="hx-division-kind">{item.kind}</span>
                                             </span>
-                                            <ArrowUpRight className="hx-division-arrow" size={15} strokeWidth={2.2} aria-hidden="true" />
+                                            <ArrowUpRight className="hx-division-arrow" size={16} strokeWidth={2.2} aria-hidden="true" />
                                         </span>
                                     </Link>
                                 </motion.div>

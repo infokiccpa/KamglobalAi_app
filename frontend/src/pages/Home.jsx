@@ -888,7 +888,7 @@ const Home = () => {
                 </div>
             </section>
 
-            {/* 12. Global presence */}
+            {/* Global presence */}
             <section className="hm-presence" id="global-presence">
                 <div className="container">
                     <Reveal y={24}>

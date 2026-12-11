@@ -118,6 +118,11 @@
     transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+/* Icon-only in topbar — labels crowd laptop widths */
+.sh-toplinks a.sh-toplink-social span {
+    display: none;
+}
+
 .sh-toplinks a.sh-toplink-social svg {
     flex-shrink: 0;
 }
@@ -1123,12 +1128,6 @@
     .sh-mega-inner {
         grid-template-columns: 230px minmax(0, 1fr) 250px;
         gap: 28px;
-    }
-}
-
-@media (max-width: 1400px) {
-    .sh-toplink-social span {
-        display: none;
     }
 }
 

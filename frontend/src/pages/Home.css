@@ -3769,6 +3769,11 @@
 }
 
 /* Clients — compact trust strip */
+.hm-clients-band {
+    padding: 28px 0 8px;
+    background: #fff;
+}
+
 .hm-clients {
     margin-top: 0;
     padding: 20px 22px;
