@@ -24,7 +24,7 @@ import { openCookieSettings } from '../lib/consent';
 import NewsletterSignup from './NewsletterSignup';
 import './Footer.css';
 
-const WORDMARK = 'KAM GLOBAL AI';
+const WORDMARK = 'KAM GLOBAL';
 
 const trackWordmark = (event) => {
     const el = event.currentTarget;
@@ -95,6 +95,7 @@ const companyGroups = [
             { label: 'Kam Global HR', to: '/products/kam-global-hr' },
             { label: 'Resources', to: '/resources' },
             { label: 'Case Studies', to: '/resources/case-studies' },
+            { label: 'FAQ', to: '/faq' },
         ],
     },
 ];
@@ -288,7 +289,7 @@ const Footer = () => {
                                 AI-powered digital transformation connecting Gulf business vision with
                                 India&apos;s engineering excellence.
                             </p>
-                            <IsoBadge tone="dark" size="large" />
+                            <IsoBadge tone="dark" size="regular" />
                             <NewsletterSignup tone="dark" />
                         </motion.div>
 
@@ -305,8 +306,16 @@ const Footer = () => {
                         transition={{ duration: 0.7, ease: EASE_OUT }}
                     >
                         <div className="footer-loc-intro">
-                            <h3 id="footer-offices-title">Offices</h3>
-                            <p>Visit, call or email the team closest to you.</p>
+                            <div className="footer-loc-intro-text">
+                                <h3 id="footer-offices-title">Offices</h3>
+                                <p>Visit, call or email the team closest to you.</p>
+                            </div>
+                            <ul className="footer-network-pills" aria-label="Global delivery network">
+                                <li><span className="footer-net-dot" aria-hidden="true" />Kuwait HQ</li>
+                                <li><span className="footer-net-dot" aria-hidden="true" />Bengaluru Tech</li>
+                                <li><span className="footer-net-dot" aria-hidden="true" />Philippines BPO Hub</li>
+                                <li><span className="footer-net-dot" aria-hidden="true" />GCC · APAC · Global</li>
+                            </ul>
                         </div>
                         <div className="footer-loc-list">
                             {OFFICE_LOCATIONS.map((office) => (
@@ -339,6 +348,7 @@ const Footer = () => {
                     <div className="footer-bar-links">
                         <Link to="/privacy">Privacy</Link>
                         <Link to="/terms">Terms</Link>
+                        <Link to="/faq">FAQ</Link>
                         <Link to="/subscribe">Subscribe</Link>
                         <button type="button" className="footer-bar-btn" onClick={openCookieSettings}>
                             Cookie settings

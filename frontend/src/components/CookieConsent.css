@@ -175,9 +175,14 @@
 @media (max-width: 768px) {
     .cookie-consent-card {
         flex-direction: column;
-        padding: 15px 20px;
+        padding: 14px 18px;
         gap: 12px;
         text-align: left;
+    }
+
+    .cookie-content {
+        flex: 0 0 auto;
+        width: 100%;
     }
 
     .cookie-actions {

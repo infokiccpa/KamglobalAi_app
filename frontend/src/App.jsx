@@ -39,6 +39,7 @@ const Subscribe = lazy(() => import('./pages/Subscribe'));
 const Unsubscribe = lazy(() => import('./pages/Unsubscribe'));
 const TermsOfService = lazy(() => import('./pages/TermsOfService'));
 const Support = lazy(() => import('./pages/Support'));
+const FAQ = lazy(() => import('./pages/FAQ'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 
@@ -140,6 +141,7 @@ const Site = () => {
             <Route path="/newsletter" element={<Navigate to="/subscribe" replace />} />
             <Route path="/terms" element={<TermsOfService />} />
             <Route path="/support" element={<Support />} />
+            <Route path="/faq" element={<FAQ />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>

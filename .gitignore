@@ -1,5 +1,6 @@
 node_modules/
 .env
+backend/env
 dist/
 dist-ssr/
 build/
@@ -9,3 +10,6 @@ backend/uploads/resumes/*
 !backend/uploads/documents/.gitkeep
 .DS_Store
 *.log
+
+# Local-only archive of unused images
+_local_unused_images/

@@ -17,7 +17,7 @@
     background:
         radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px) 0 0 / 22px 22px,
         linear-gradient(180deg, var(--ft-navy) 0%, var(--ft-navy-dark) 100%);
-    padding: 72px 0 0;
+    padding: 48px 0 0;
 }
 
 .footer-body::before {
@@ -45,7 +45,7 @@
 .footer-layout {
     display: grid;
     grid-template-columns: 1.15fr 0.85fr 1.9fr;
-    gap: 48px;
+    gap: 36px;
     align-items: start;
 }
 
@@ -55,7 +55,7 @@
     display: inline-flex;
     align-items: center;
     gap: 16px;
-    margin-bottom: 22px;
+    margin-bottom: 16px;
     text-decoration: none;
 }
 
@@ -174,6 +174,7 @@
 
 .footer-social {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
     width: 100%;
 }
@@ -181,16 +182,16 @@
 .footer-social-link {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     width: 100%;
-    min-height: 42px;
+    min-height: 38px;
     padding: 0 12px;
-    border-radius: 12px;
+    border-radius: 10px;
     color: #ffffff;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    font-size: 13px;
-    font-weight: 650;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 12.5px;
+    font-weight: 600;
     text-decoration: none;
     transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
@@ -399,23 +400,47 @@
 
 .footer-loc-list {
     display: grid;
-    grid-template-columns: 1fr 1fr 0.8fr;
-    gap: 16px;
+    grid-template-columns: 1fr 1fr 0.85fr;
+    gap: 18px;
 }
 
 .footer-loc {
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    padding: 20px 20px 18px;
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--ft-line);
-    transition: border-color 0.3s ease, background 0.3s ease;
+    padding: 22px 22px 20px;
+    border-radius: 20px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.025) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    backdrop-filter: blur(8px);
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, background 0.28s ease, box-shadow 0.28s ease;
+}
+
+.footer-loc::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 20px;
+    right: 20px;
+    height: 2px;
+    border-radius: 0 0 999px 999px;
+    background: linear-gradient(90deg, transparent, #f7941d, transparent);
+    opacity: 0;
+    transform: scaleX(0.35);
+    transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .footer-loc:hover {
-    border-color: rgba(247, 148, 29, 0.4);
-    background: rgba(255, 255, 255, 0.06);
+    transform: translateY(-4px);
+    border-color: rgba(247, 148, 29, 0.45);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.035) 100%);
+    box-shadow: 0 22px 44px -24px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(247, 148, 29, 0.15);
+}
+
+.footer-loc:hover::before {
+    opacity: 1;
+    transform: scaleX(1);
 }
 
 .footer-loc-head {
@@ -624,28 +649,66 @@
 /* Large outlined wordmark */
 .footer-wordmark {
     position: relative;
-    margin-top: 56px;
+    margin-top: 40px;
+    padding: 30px 0 10px;
     font-family: var(--font-heading);
-    font-size: clamp(2.5rem, 11.2vw, 10.5rem);
+    font-size: clamp(2.8rem, 12.6vw, 11.4rem);
     font-weight: 800;
-    line-height: 0.78;
-    letter-spacing: -0.04em;
+    line-height: 0.86;
+    letter-spacing: -0.03em;
     text-align: center;
     white-space: nowrap;
     user-select: none;
     cursor: default;
-    -webkit-mask-image: linear-gradient(180deg, #000 20%, rgba(0, 0, 0, 0.25) 100%);
-    mask-image: linear-gradient(180deg, #000 20%, rgba(0, 0, 0, 0.25) 100%);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, #000 45%, rgba(0, 0, 0, 0.35) 100%);
+    mask-image: linear-gradient(180deg, #000 45%, rgba(0, 0, 0, 0.35) 100%);
+}
+
+/* Soft cursor-reactive floor aura behind the giant wordmark */
+.footer-wordmark::before {
+    content: '';
+    position: absolute;
+    inset: -20% 0 -10%;
+    background: radial-gradient(
+        circle 320px at var(--mx, 50%) var(--my, 60%),
+        rgba(247, 148, 29, 0.24),
+        rgba(56, 132, 230, 0.09) 45%,
+        transparent 72%
+    );
+    opacity: 0.45;
+    filter: blur(22px);
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+}
+
+.footer-wordmark:hover::before {
+    opacity: 1;
 }
 
 .footer-wordmark-base {
+    position: relative;
     display: block;
-    color: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.08);
+    -webkit-text-stroke: 1.2px rgba(255, 255, 255, 0.16);
+}
+
+.footer-wordmark-char {
+    display: inline-block;
+    white-space: pre;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), color 0.28s ease, -webkit-text-stroke-color 0.28s ease, text-shadow 0.28s ease;
+}
+
+.footer-wordmark-char:hover {
+    transform: translateY(-8px) scale(1.03);
+    color: rgba(247, 148, 29, 0.22);
+    -webkit-text-stroke-color: rgba(247, 148, 29, 0.95);
+    text-shadow: 0 0 36px rgba(247, 148, 29, 0.55);
 }
 
 .footer-wordmark-layer {
     position: absolute;
-    inset: 0;
+    inset: 30px 0 10px;
     display: block;
     color: transparent;
     -webkit-background-clip: text;
@@ -653,32 +716,34 @@
     pointer-events: none;
 }
 
-/* Light band that sweeps across the letters */
+/* Luminous prismatic gold + ice-blue light band sweeping across the letters */
 .footer-wordmark-shine {
     background-image: linear-gradient(
-        100deg,
-        transparent 40%,
-        rgba(255, 255, 255, 0.22) 47%,
-        rgba(247, 148, 29, 0.55) 50%,
-        rgba(255, 255, 255, 0.22) 53%,
-        transparent 60%
+        105deg,
+        transparent 34%,
+        rgba(96, 165, 250, 0.32) 43%,
+        rgba(255, 255, 255, 0.78) 48%,
+        rgba(247, 148, 29, 0.95) 51%,
+        rgba(255, 209, 138, 0.65) 54%,
+        transparent 64%
     );
-    background-size: 250% 100%;
+    background-size: 260% 100%;
     background-repeat: no-repeat;
     background-position: 150% 0;
     opacity: 0;
 }
 
-/* Warm glow that follows the cursor */
+/* High-definition warm spotlight following cursor */
 .footer-wordmark-spot {
     background-image: radial-gradient(
-        circle 220px at var(--mx, 50%) var(--my, 50%),
-        rgba(247, 148, 29, 0.6),
-        rgba(247, 148, 29, 0.18) 45%,
-        transparent 70%
+        circle 280px at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 232, 196, 0.96),
+        rgba(247, 148, 29, 0.85) 32%,
+        rgba(247, 148, 29, 0.24) 60%,
+        transparent 76%
     );
     opacity: 0;
-    transition: opacity 0.4s ease;
+    transition: opacity 0.35s ease;
 }
 
 .footer-wordmark:hover .footer-wordmark-spot {
@@ -687,37 +752,50 @@
 
 @media (prefers-reduced-motion: no-preference) {
     .footer-wordmark.is-lit .footer-wordmark-char {
-        animation: footer-char-glow 1.6s ease-out both;
-        animation-delay: calc(var(--i) * 70ms);
+        animation: footer-char-wave 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        animation-delay: calc(var(--i) * 110ms);
     }
 
     .footer-wordmark.is-lit .footer-wordmark-shine {
-        animation: footer-shine 7s ease-in-out 1.4s infinite;
+        animation: footer-shine 4.8s ease-in-out 0.6s infinite;
     }
 }
 
-@keyframes footer-char-glow {
-    0% {
-        color: rgba(255, 255, 255, 0.06);
-    }
-    35% {
-        color: rgba(247, 148, 29, 0.85);
-        text-shadow: 0 0 32px rgba(247, 148, 29, 0.5);
-    }
+@keyframes footer-char-wave {
+    0%,
     100% {
-        color: rgba(255, 255, 255, 0.08);
+        transform: translateY(0) scale(1);
+        color: rgba(255, 255, 255, 0.09);
+        -webkit-text-stroke-color: rgba(255, 255, 255, 0.18);
         text-shadow: none;
+    }
+    14% {
+        transform: translateY(-18px) scale(1.04);
+        color: rgba(247, 148, 29, 0.88);
+        -webkit-text-stroke-color: rgba(255, 224, 178, 0.98);
+        text-shadow: 0 12px 36px rgba(247, 148, 29, 0.6);
+    }
+    28% {
+        transform: translateY(3px) scale(0.99);
+        color: rgba(255, 255, 255, 0.14);
+        -webkit-text-stroke-color: rgba(247, 148, 29, 0.35);
+        text-shadow: none;
+    }
+    38% {
+        transform: translateY(0) scale(1);
+        color: rgba(255, 255, 255, 0.09);
+        -webkit-text-stroke-color: rgba(255, 255, 255, 0.18);
     }
 }
 
 @keyframes footer-shine {
     0% {
-        background-position: 150% 0;
+        background-position: 155% 0;
         opacity: 1;
     }
-    45%,
+    48%,
     100% {
-        background-position: -50% 0;
+        background-position: -55% 0;
         opacity: 1;
     }
 }
@@ -861,3 +939,105 @@
         text-align: center;
     }
 }
+
+/* Global operating network pills & animated card accents */
+.footer-loc-intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+}
+
+.footer-loc-intro-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 16px;
+}
+
+.footer-network-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.footer-network-pills li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.footer-net-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #f7941d;
+    flex-shrink: 0;
+}
+
+@keyframes ft-status-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45); }
+    60% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+}
+
+.footer-loc-status.is-open .footer-loc-status-dot {
+    animation: ft-status-pulse 2.2s ease-out infinite;
+}
+
+.footer-loc-links {
+    margin-top: auto;
+    gap: 7px;
+}
+
+.footer-loc-links a {
+    font-size: 12px;
+    padding: 7px 10px;
+    border-radius: 10px;
+}
+
+.footer-loc--cta {
+    background:
+        radial-gradient(circle at 85% 12%, rgba(247, 148, 29, 0.18) 0%, transparent 52%),
+        linear-gradient(160deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.025) 100%);
+}
+
+.footer-loc-cta-btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.footer-loc-cta-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.35) 50%, transparent 75%);
+    transform: translateX(-120%);
+    transition: transform 0.65s ease;
+}
+
+.footer-loc-cta-btn:hover::after {
+    transform: translateX(120%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .footer-loc,
+    .footer-loc::before,
+    .footer-loc-cta-btn::after,
+    .footer-loc-status.is-open .footer-loc-status-dot {
+        animation: none;
+        transition: none;
+    }
+}
+

@@ -18,6 +18,7 @@ const reveal = {
 const isExternal = (to = '') => /^(https?:|mailto:|tel:)/.test(to);
 
 /** Navy title + orange trailing accent — same pattern as About “How a partnership Starts”. */
+// eslint-disable-next-line react-refresh/only-export-components
 export const resolveAccentTitle = (title, accent) => {
     const full = String(title || '').trim();
     if (!full) return { text: '', accent: undefined };
@@ -380,7 +381,7 @@ export const Deliverables = ({ items, label = 'Typical deliverables' }) => (
     </ol>
 );
 
-export const Faq = ({ items }) => (
+export const Faq = ({ items, defaultOpenFirst = false }) => (
     <>
         <Helmet>
             <script type="application/ld+json">
@@ -392,13 +393,22 @@ export const Faq = ({ items }) => (
             </script>
         </Helmet>
         <div className="pg-faq">
-            {items.map(({ q, a }) => (
-                <details key={q} className="pg-faq-item">
+            {items.map(({ q, a }, idx) => (
+                <details key={q} className="pg-faq-item" open={defaultOpenFirst && idx === 0}>
                     <summary>
-                        <span>{q}</span>
-                        <Plus size={18} aria-hidden="true" />
+                        <span className="pg-faq-q">
+                            <span className="pg-faq-num" aria-hidden="true">
+                                {String(idx + 1).padStart(2, '0')}
+                            </span>
+                            <span>{q}</span>
+                        </span>
+                        <span className="pg-faq-toggle" aria-hidden="true">
+                            <Plus size={16} strokeWidth={2.4} />
+                        </span>
                     </summary>
-                    <p>{a}</p>
+                    <div className="pg-faq-answer">
+                        <p>{a}</p>
+                    </div>
                 </details>
             ))}
         </div>

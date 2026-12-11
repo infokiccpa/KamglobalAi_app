@@ -17,6 +17,7 @@ import './DualAudienceService.css';
 
 const DUAL_DIVISIONS = new Set(['business-outsourcing', 'hr-solutions']);
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const isDualAudienceDivision = (divisionId) => DUAL_DIVISIONS.has(divisionId);
 
 const contactMethods = ['Phone Call', 'Email', 'WhatsApp', 'Microsoft Teams'];

@@ -129,6 +129,7 @@ const ServiceStackExplorer = ({ items = [], emptyLabel = 'No services match that
 
     useEffect(() => {
         if (!items.length) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             setActiveIndex(0);
             return;
         }

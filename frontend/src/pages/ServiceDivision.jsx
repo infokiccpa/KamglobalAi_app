@@ -9,7 +9,9 @@ import {
     Notice,
     Section,
     Seo,
+    Faq,
 } from '../components/page/PageKit';
+import { DIVISION_FAQS } from '../data/marketingFaqs';
 import DivisionBanner from '../components/services/DivisionBanner';
 import ServiceStackExplorer from '../components/services/ServiceStackExplorer';
 import NotFound from './NotFound';
@@ -125,6 +127,18 @@ const ServiceDivision = () => {
                     })}
                 />
             </Section>
+            {DIVISION_FAQS[division.id]?.length > 0 && (
+                <Section
+                    id="faq"
+                    tone="white"
+                    eyebrow="FAQ"
+                    title={`Frequently asked questions about ${division.title}`}
+                    intro="Common questions businesses ask before getting started."
+                    align="left"
+                >
+                    <Faq items={DIVISION_FAQS[division.id]} />
+                </Section>
+            )}
             <CtaBand
                 title={`Discuss ${division.title}`}
                 text="Use the contact form and name this division. A person reviews the enquiry before anyone replies."

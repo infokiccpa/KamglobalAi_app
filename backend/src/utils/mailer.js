@@ -30,10 +30,12 @@ const createTransporter = () => {
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) return null;
     const auth = { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS };
     if (process.env.SMTP_HOST) {
+        const secure = process.env.SMTP_SECURE === '1';
         return nodemailer.createTransport({
             host: process.env.SMTP_HOST,
             port: Number(process.env.SMTP_PORT || 587),
-            secure: process.env.SMTP_SECURE === '1',
+            secure,
+            requireTLS: !secure,
             auth,
         });
     }
@@ -101,7 +103,7 @@ const notifyApplication = async ({ application, resumeFile, brand }) => {
     const dob = a.dateOfBirth ? new Date(a.dateOfBirth).toLocaleDateString('en-GB') : '';
     const internal = [
         ...(await staffEmails(APPLICATION_ROLES)),
-        ...listFromEnv('HR_NOTIFY_EMAILS', 'hr@kamglobalai.com,info@kamglobalai.com'),
+        ...listFromEnv('HR_NOTIFY_EMAILS', 'recruitment@kamglobalai.com,info@kamglobalai.com'),
     ];
     const attachment = resumeFile?.path
         ? [{ filename: resumeFile.originalname || 'resume', path: resumeFile.path }]
@@ -175,7 +177,7 @@ const notifyEnquiry = async (contact) => {
     const roles = rolesForEnquiry(contact.enquiryType);
     const internal = [
         ...(await staffEmails(roles)),
-        ...listFromEnv('ENQUIRY_NOTIFY_EMAILS', 'info@kamglobalai.com'),
+        ...listFromEnv('ENQUIRY_NOTIFY_EMAILS', 'connect@kamglobalai.com,info@kamglobalai.com'),
     ];
 
     if (contact.enquiryType === 'Product Demo' || contact.enquiryType === 'Partnership') {

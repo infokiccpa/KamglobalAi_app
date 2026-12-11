@@ -122,7 +122,7 @@ const titleParent = (reduced) => (
             animate: 'show',
             variants: {
                 hidden: {},
-                show: { transition: { staggerChildren: 0.14, delayChildren: 0.22 } },
+                show: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } },
             },
         }
 );
@@ -149,6 +149,12 @@ const SUBHEAD_PHRASES = [
     'Deliver with one partner.',
 ];
 
+const HERO_TRUST = [
+    'ISO/IEC 27001:2022 Certified',
+    '3 Global Hubs · 9 Countries',
+    '5 Integrated Service Divisions',
+];
+
 const HeroShowcase = () => {
     const reduced = useReducedMotion();
     const sectionRef = useRef(null);
@@ -160,26 +166,15 @@ const HeroShowcase = () => {
         target: sectionRef,
         offset: ['start start', 'end start'],
     });
-    const stageY = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 80]);
-    const stageScale = useTransform(scrollYProgress, [0, 1], [1, reduced ? 1 : 1.08]);
-    const contentY = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 28]);
-    const contentOpacity = useTransform(scrollYProgress, [0, 0.6], [1, reduced ? 1 : 0.25]);
+    const stageY = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 60]);
+    const stageScale = useTransform(scrollYProgress, [0, 1], [1, reduced ? 1 : 1.06]);
+    const contentY = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 18]);
+    const contentOpacity = useTransform(scrollYProgress, [0, 0.75], [1, reduced ? 1 : 0.7]);
 
     return (
         <section ref={sectionRef} className="hx hx--cinematic" aria-labelledby="hx-title">
             <div className="hx-stage">
-                <motion.div className="hx-stage-media" style={{ y: stageY, scale: stageScale }} aria-hidden="true">
-                    <img
-                        className="hx-stage-photo"
-                        src="/images/hero-generated/hx-hero-people.jpg?v=1"
-                        alt=""
-                        width={1600}
-                        height={900}
-                        loading="eager"
-                        fetchPriority="high"
-                        decoding="async"
-                    />
-                    <div className="hx-stage-shade" />
+                <div className="hx-stage-bg" aria-hidden="true">
                     {!reduced && (
                         <svg className="hx-stage-trails" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                             <defs>
@@ -198,7 +193,7 @@ const HeroShowcase = () => {
                             />
                         </svg>
                     )}
-                </motion.div>
+                </div>
 
                 <div className="container hx-stage-inner">
                     <motion.div className="hx-content" style={{ y: contentY, opacity: contentOpacity }}>
@@ -216,7 +211,7 @@ const HeroShowcase = () => {
                                 transition={{ duration: 0.55, delay: 0.2, ease: EASE }}
                                 style={{ transformOrigin: 'left center' }}
                             />
-                            KAM Global AI | Global Business Solutions
+                            Global Business Solutions
                         </motion.p>
 
                         <motion.h1
@@ -251,7 +246,7 @@ const HeroShowcase = () => {
                             variants={{
                                 hidden: {},
                                 show: {
-                                    transition: { staggerChildren: 0.12, delayChildren: 0.78 },
+                                    transition: { staggerChildren: 0.08, delayChildren: 0.35 },
                                 },
                             }}
                         >
@@ -267,7 +262,7 @@ const HeroShowcase = () => {
                                                 show: {
                                                     opacity: 1,
                                                     y: 0,
-                                                    transition: { duration: 0.45, ease: EASE },
+                                                    transition: { duration: 0.4, ease: EASE },
                                                 },
                                             }
                                     }
@@ -277,7 +272,7 @@ const HeroShowcase = () => {
                             ))}
                         </motion.p>
 
-                        <motion.div className="hx-description" {...entrance(reduced, 1)}>
+                        <motion.div className="hx-description" {...entrance(reduced, 0.48)}>
                             <p>
                                 We help businesses transform, scale and operate better through intelligent
                                 technology, AI-powered solutions, digital products, workforce services and
@@ -292,7 +287,7 @@ const HeroShowcase = () => {
                             variants={{
                                 hidden: {},
                                 show: {
-                                    transition: { staggerChildren: 0.1, delayChildren: 1.1 },
+                                    transition: { staggerChildren: 0.08, delayChildren: 0.58 },
                                 },
                             }}
                         >
@@ -302,7 +297,7 @@ const HeroShowcase = () => {
                                         ? undefined
                                         : {
                                             hidden: { opacity: 0, y: 14 },
-                                            show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE } },
+                                            show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE } },
                                         }
                                 }
                             >
@@ -317,7 +312,7 @@ const HeroShowcase = () => {
                                         ? undefined
                                         : {
                                             hidden: { opacity: 0, y: 14 },
-                                            show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE } },
+                                            show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE } },
                                         }
                                 }
                             >
@@ -326,6 +321,36 @@ const HeroShowcase = () => {
                                 </Link>
                             </motion.div>
                         </motion.div>
+
+                        <motion.ul className="hx-trust" aria-label="Key credentials" {...entrance(reduced, 0.72)}>
+                            {HERO_TRUST.map((item) => (
+                                <li key={item} className="hx-trust-item">
+                                    <span className="hx-trust-dot" aria-hidden="true" />
+                                    {item}
+                                </li>
+                            ))}
+                        </motion.ul>
+                    </motion.div>
+
+                    <motion.div
+                        className="hx-visual"
+                        style={{ y: stageY }}
+                        {...entrance(reduced, 0.22)}
+                    >
+                        <div className="hx-visual-frame">
+                            <motion.img
+                                className="hx-stage-photo"
+                                style={{ scale: stageScale }}
+                                src="/images/hero-generated/hx-hero-people.jpg?v=1"
+                                alt="KAM Global AI multidisciplinary team collaborating on technology and business solutions"
+                                width={1280}
+                                height={720}
+                                loading="eager"
+                                fetchPriority="high"
+                                decoding="async"
+                            />
+                            <div className="hx-visual-vignette" aria-hidden="true" />
+                        </div>
                     </motion.div>
                 </div>
             </div>

@@ -42,7 +42,8 @@ import Flag from '../components/Flag';
 import { networkCountries } from '../data/countries';
 import { OFFICE_SCHEDULES, localTime, useNow } from '../lib/officeHours';
 import { Reveal } from '../components/motion/Reveal';
-import { AccentTitle } from '../components/page/PageKit';
+import { AccentTitle, Faq } from '../components/page/PageKit';
+import { HOME_FAQS } from '../data/marketingFaqs';
 import {
     EASE_OUT,
     VIEWPORT,
@@ -906,6 +907,48 @@ const Home = () => {
                         </header>
                     </Reveal>
                     <PresenceNetwork />
+                </div>
+            </section>
+
+            {/* Frequently Asked Questions */}
+            <section className="hm-faq-section" id="faq" aria-labelledby="hm-faq-title">
+                <div className="container">
+                    <div className="hm-faq-grid">
+                        <div className="hm-faq-aside">
+                            <Reveal y={20}>
+                                <p className="hm-who-kicker">FAQ</p>
+                                <AccentTitle
+                                    as="h2"
+                                    id="hm-faq-title"
+                                    title="Frequently asked questions about"
+                                    accent="outsourcing."
+                                />
+                                <p className="hm-faq-lead">
+                                    Clear answers about our international operating model, services, markets and ISO 27001 security before you engage.
+                                </p>
+
+                                <div className="hm-faq-card">
+                                    <span className="hm-faq-card-badge">Still have questions?</span>
+                                    <h3>Work Smart. Outsource Smarter. Powered by AI.</h3>
+                                    <p>Talk to our team about BPO, IT, HR or AI-powered digital marketing tailored to your goals.</p>
+                                    <div className="hm-faq-card-actions">
+                                        <Link to="/contact" className="hm-faq-btn-primary">
+                                            Book a free consultation
+                                            <ArrowRight size={15} aria-hidden="true" />
+                                        </Link>
+                                        <Link to="/faq" className="hm-faq-btn-link">
+                                            Browse all 41 FAQs
+                                            <ArrowRight size={14} aria-hidden="true" />
+                                        </Link>
+                                    </div>
+                                </div>
+                            </Reveal>
+                        </div>
+
+                        <div className="hm-faq-list">
+                            <Faq items={HOME_FAQS} defaultOpenFirst />
+                        </div>
+                    </div>
                 </div>
             </section>
         </div>
