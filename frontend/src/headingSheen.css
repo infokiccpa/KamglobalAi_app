@@ -34,6 +34,15 @@ body .hx-title-mask > span:not(.hx-title-accent) {
     -webkit-text-fill-color: #0c213d !important;
 }
 
+/* Cinematic hero — white title words on dark stage */
+body .hx--cinematic .hx-title,
+body .hx--cinematic .hx-title-line,
+body .hx--cinematic .hx-title-mask,
+body .hx--cinematic .hx-title-mask > span:not(.hx-title-accent) {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
 body :is(h1, h2) .rv-word-inner.rv-accent,
 body .hx-title-accent,
 body .hm-title-accent {
@@ -60,7 +69,9 @@ body .car-hero h1,
 body .car-hero h1 .rv-word-inner:not(.rv-accent),
 body .pg-cta h2,
 body .pg-cta .pg-cta-copy h2,
-body .pg-cta .pg-cta-copy h2 .rv-word-inner:not(.rv-accent) {
+body .pg-cta .pg-cta-copy h2 .rv-word-inner:not(.rv-accent),
+body .hx--cinematic .hx-title,
+body .hx--cinematic .hx-title-mask > span:not(.hx-title-accent) {
     color: #fff !important;
     -webkit-text-fill-color: #fff !important;
 }

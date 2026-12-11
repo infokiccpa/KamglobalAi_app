@@ -146,6 +146,10 @@ body .hx-title-accent::after {
     display: none !important;
 }
 
+body .hx--cinematic .hx-title-accent::after {
+    display: block !important;
+}
+
 /* Dark surfaces — non-accent words must stay white (never navy-on-navy) */
 body .ab-head--light .ab-title,
 body .ab-head--light .ab-title .rv-word-inner:not(.rv-accent),
@@ -170,7 +174,12 @@ body .pg-cta h2,
 body .pg-cta .pg-cta-copy h2,
 body .pg-cta .pg-cta-copy h2 *,
 body .pg-cta .pg-cta-copy h2 .rv-word-inner:not(.rv-accent),
-body .pg-cta .pg-cta-copy h2 .rv-word:not(:has(.rv-accent)) .rv-word-inner {
+body .pg-cta .pg-cta-copy h2 .rv-word:not(:has(.rv-accent)) .rv-word-inner,
+body .hx--cinematic .hx-title,
+body .hx--cinematic .hx-title-line,
+body .hx--cinematic .hx-title-mask,
+body .hx--cinematic .hx-title-mask > span:not(.hx-title-accent),
+body .hx--cinematic .hx-title-mask > em:not(.hx-title-accent) {
     color: #fff !important;
     -webkit-text-fill-color: #fff !important;
 }

@@ -15,12 +15,10 @@ import {
     ArrowUpRight,
     Users,
     Handshake,
-    Shield,
     GraduationCap,
     BookOpen,
     Brain,
     Building2,
-    Layers,
     Headset,
     ClipboardCheck,
     UserSearch,
@@ -34,7 +32,6 @@ import {
     Rocket,
     Code2,
     Briefcase,
-    Clapperboard,
     RefreshCw,
     BarChart3,
     Clock,
@@ -141,23 +138,6 @@ const processPromises = [
     { icon: ClipboardCheck, text: 'Scope agreed before work begins' },
     { icon: RefreshCw, text: 'Regular reviews throughout delivery' },
     { icon: BarChart3, text: 'Transparent reporting as needs evolve' },
-];
-
-const advantages = [
-    { icon: Briefcase, title: 'One accountable partner', desc: 'Technology, AI media, operations and HR coordinated through one team.' },
-    { icon: Shield, title: 'KAM Group backing', desc: 'Enterprise stability and Gulf regional trust from Kuwait.' },
-    { icon: Code2, title: 'India engineering talent', desc: 'Software, cloud, AI and data delivery from Bengaluru.' },
-    { icon: Headset, title: 'Philippines operations', desc: 'Customer experience, sales support and back-office capacity.' },
-    { icon: UserSearch, title: 'HR & workforce reach', desc: 'Recruitment, staffing and payroll across India and the GCC.' },
-    { icon: Layers, title: 'Consult, build and run', desc: 'Consulting, build, staffing and operations — multi-hub execution.' },
-];
-
-const whyLines = [
-    { icon: Code2, label: 'IT & Technology', to: '/services/it-technology' },
-    { icon: Clapperboard, label: 'AI Media & Creative', to: '/services/ai-media-creative' },
-    { icon: Headset, label: 'Outsourcing Solutions', to: '/services/business-outsourcing' },
-    { icon: UserSearch, label: 'HR Solutions', to: '/services/hr-solutions' },
-    { icon: GraduationCap, label: 'EdTech', to: '/services/edtech' },
 ];
 
 const whoFocus = [
@@ -678,92 +658,13 @@ const Home = () => {
                 </div>
             </section>
 
-            {/* 11. Why */}
-            <section className="hm-why" id="why-us" aria-labelledby="hm-why-title">
+            <section className="hm-clients-band" aria-label="Client trust">
                 <div className="container">
-                    <Reveal y={18}>
-                        <header className="hm-band-head hm-band-head--compact hm-wy-head">
-                            <p className="hm-who-kicker">Why KAM Global AI</p>
-                            <AccentTitle
-                                as="h2"
-                                id="hm-why-title"
-                                className="hm-why-title"
-                                title="Global capability. Local trust."
-                                accent="Proven delivery."
-                            />
-                            <p className="hm-band-lead">
-                                One accountable partner across technology, AI media, operations and HR —
-                                regional trust with cost-efficient delivery.
-                            </p>
-                        </header>
-                    </Reveal>
-
-                    <div className="hm-wy">
-                        <Reveal className="hm-wy-visual" y={16}>
-                            <figure className="hm-wy-photo">
-                                <img
-                                    src="/office_team_collab.webp"
-                                    alt="KAM Global AI consultants reviewing a client delivery plan"
-                                    loading="lazy"
-                                    width="1024"
-                                    height="1024"
-                                />
-                                <figcaption className="hm-wy-badge">
-                                    <span className="hm-wy-badge-icon" aria-hidden="true">
-                                        <Handshake size={16} />
-                                    </span>
-                                    <span>
-                                        <strong>One accountable partner</strong>
-                                        <small>Across five divisions</small>
-                                    </span>
-                                </figcaption>
-                            </figure>
-                        </Reveal>
-
-                        <div className="hm-wy-content">
-                            <motion.ul className="hm-wy-grid" {...gridMotion(0.06, 0.05)}>
-                                {advantages.map((item) => {
-                                    const Icon = item.icon;
-                                    return (
-                                        <motion.li key={item.title} className="hm-wy-card" variants={fadeUpItem}>
-                                            <span className="hm-wy-icon" aria-hidden="true">
-                                                <Icon size={17} strokeWidth={2} />
-                                            </span>
-                                            <h3>{item.title}</h3>
-                                            <p>{item.desc}</p>
-                                        </motion.li>
-                                    );
-                                })}
-                            </motion.ul>
-
-                            <nav className="hm-wy-lines" aria-label="Service lines">
-                                {whyLines.map((line) => {
-                                    const Icon = line.icon;
-                                    return (
-                                        <Link key={line.to} to={line.to} className="hm-wy-line">
-                                            <Icon size={14} aria-hidden="true" />
-                                            {line.label}
-                                            <ArrowUpRight size={13} aria-hidden="true" className="hm-wy-line-arrow" />
-                                        </Link>
-                                    );
-                                })}
-                            </nav>
-
-                            <Reveal delay={0.08} y={10} className="hm-why-actions">
-                                <Link to="/about#why-us" className="hm-btn hm-btn-primary">
-                                    Why KAM Global AI <ArrowRight size={15} />
-                                </Link>
-                                <Link to="/contact" className="hm-why-talk">
-                                    Talk to our team <ArrowUpRight size={15} />
-                                </Link>
-                            </Reveal>
-                        </div>
-                    </div>
                     <ClientTrust />
                 </div>
             </section>
 
-            {/* 12. Global presence */}
+            {/* Global presence */}
             <section className="hm-presence" id="global-presence">
                 <div className="container">
                     <Reveal y={24}>
