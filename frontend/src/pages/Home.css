@@ -7609,15 +7609,30 @@ section.hm-products.hm-prod-section {
     position: sticky;
     top: 120px;
     min-width: 0;
+    overflow: hidden;
 }
 
 .hm-faq-aside h2 {
     margin: 6px 0 0;
     max-width: 100%;
+    font-size: clamp(1.85rem, 2.6vw, 2.55rem);
     white-space: normal !important;
     overflow-wrap: break-word;
     word-break: normal;
-    line-height: 1.06;
+    line-height: 1.02;
+    text-wrap: balance;
+}
+
+.hm-faq-aside h2 .rv-words,
+.hm-faq-aside h2 .rv-word {
+    white-space: normal !important;
+    max-width: 100%;
+}
+
+.hm-faq-list {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
 }
 
 .hm-faq-lead {

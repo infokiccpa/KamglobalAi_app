@@ -922,6 +922,7 @@ const Home = () => {
                                     id="hm-faq-title"
                                     title="Frequently asked questions about"
                                     accent="outsourcing."
+                                    breakBeforeAccent
                                 />
                                 <p className="hm-faq-lead">
                                     Clear answers about our international operating model, services, markets and ISO 27001 security before you engage.

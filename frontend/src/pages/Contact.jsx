@@ -51,8 +51,6 @@ import {
     VIEWPORT,
     fadeUpItem,
     staggerParent,
-    trackTilt,
-    resetTilt,
 } from '../components/motion/motionPresets';
 import './Contact.css';
 
@@ -63,14 +61,22 @@ const WhatsAppIcon = ({ size = 16 }) => (
 );
 
 const OFFICE_CONTACT = {
-    KW: { phone: COMPANY.kuwaitPhone, tel: COMPANY.kuwaitTel, email: COMPANY.email, whatsapp: COMPANY.kuwaitWhatsapp, hours: 'Sun–Thu: 9:00 AM – 6:00 PM' },
+    KW: {
+        phone: COMPANY.kuwaitPhone,
+        tel: COMPANY.kuwaitTel,
+        email: COMPANY.email,
+        whatsapp: COMPANY.kuwaitWhatsapp,
+        hours: 'Sun–Thu · 9:00 AM – 6:00 PM AST',
+        zone: 'AST',
+    },
     IN: {
         phone: COMPANY.phone,
         tel: COMPANY.tel,
         phones: COMPANY.phones,
         email: COMPANY.email,
         whatsapp: COMPANY.whatsapp,
-        hours: 'Mon–Sat: 9:00 AM – 7:00 PM IST',
+        hours: 'Mon–Sat · 9:00 AM – 7:00 PM IST',
+        zone: 'IST',
     },
 };
 
@@ -100,8 +106,101 @@ const officeStatus = (code, now) => {
     const part = (type) => parts.find((p) => p.type === type)?.value;
     const minutes = Number(part('hour')) * 60 + Number(part('minute'));
     const isOpen = days.includes(WEEKDAYS.indexOf(part('weekday'))) && minutes >= open * 60 && minutes < close * 60;
-    const time = new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit' }).format(now);
-    return { isOpen, time };
+    const clockParts = new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+    }).formatToParts(now);
+    const clockPart = (type) => clockParts.find((p) => p.type === type)?.value || '';
+    return {
+        isOpen,
+        hour: clockPart('hour'),
+        minute: clockPart('minute'),
+        dayPeriod: clockPart('dayPeriod').toUpperCase(),
+        time: `${clockPart('hour')}:${clockPart('minute')} ${clockPart('dayPeriod').toUpperCase()}`,
+        minuteOfDay: minutes,
+        openMin: open * 60,
+        closeMin: close * 60,
+        timeZone,
+    };
+};
+
+const skyPhase = (minuteOfDay) => {
+    if (minuteOfDay < 6 * 60 || minuteOfDay >= 20 * 60) return 'night';
+    if (minuteOfDay < 8 * 60) return 'dawn';
+    if (minuteOfDay < 17 * 60) return 'day';
+    return 'dusk';
+};
+
+const pctOfDay = (minutes) => `${Math.max(0, Math.min(100, (minutes / 1440) * 100)).toFixed(2)}%`;
+
+const formatClockHour = (hour24) => {
+    const period = hour24 >= 12 ? 'PM' : 'AM';
+    const hour12 = hour24 % 12 || 12;
+    return `${hour12}:00 ${period}`;
+};
+
+const deskHint = (code, status) => {
+    const schedule = OFFICE_SCHEDULE[code];
+    if (status.isOpen) {
+        const left = Math.max(0, status.closeMin - status.minuteOfDay);
+        if (left < 60) return `Closes in ${left} min`;
+        const hours = Math.floor(left / 60);
+        const mins = left % 60;
+        return mins ? `Closes in ${hours}h ${mins}m` : `Closes in ${hours}h`;
+    }
+
+    const weekday = new Intl.DateTimeFormat('en-US', {
+        timeZone: schedule.timeZone,
+        weekday: 'short',
+    }).format(new Date());
+    const dayIdx = WEEKDAYS.indexOf(weekday);
+
+    if (schedule.days.includes(dayIdx) && status.minuteOfDay < status.openMin) {
+        return `Opens today at ${formatClockHour(schedule.open)}`;
+    }
+
+    for (let step = 1; step <= 7; step += 1) {
+        const nextIdx = (dayIdx + step) % 7;
+        if (schedule.days.includes(nextIdx)) {
+            const label = step === 1 ? 'tomorrow' : WEEKDAYS[nextIdx];
+            return `Opens ${label} at ${formatClockHour(schedule.open)}`;
+        }
+    }
+
+    return 'Outside office hours';
+};
+
+const visitorClock = (now) => {
+    const parts = new Intl.DateTimeFormat('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+    }).formatToParts(now);
+    const part = (type) => parts.find((p) => p.type === type)?.value || '';
+    return `${part('hour')}:${part('minute')} ${part('dayPeriod').toUpperCase()}`;
+};
+
+const zoneDeltaLabel = (fromZone, toZone, peerName, now) => {
+    const fmt = (timeZone) => {
+        const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone,
+            hour: 'numeric',
+            minute: '2-digit',
+            hourCycle: 'h23',
+        }).formatToParts(now);
+        const hour = Number(parts.find((p) => p.type === 'hour')?.value || 0);
+        const minute = Number(parts.find((p) => p.type === 'minute')?.value || 0);
+        return hour * 60 + minute;
+    };
+    const delta = fmt(toZone) - fmt(fromZone);
+    if (delta === 0) return `${peerName} is on the same minute right now`;
+    const abs = Math.abs(delta);
+    const hours = Math.floor(abs / 60);
+    const mins = abs % 60;
+    const span = mins ? `${hours}h ${mins}m` : `${hours}h`;
+    return delta > 0 ? `${peerName} is ${span} ahead` : `${peerName} is ${span} behind`;
 };
 
 const useNow = (intervalMs = 30000) => {
@@ -248,12 +347,6 @@ const nextSteps = [
 ];
 
 const REQUIRED_FIELDS = ['name', 'email', 'enquiryType', 'subject', 'message', 'consent'];
-
-/* Pin % coords for earth-globe.jpg (Indian Ocean–centered Eastern Hemisphere) */
-const GLOBE_PINS = [
-    { code: 'KW', label: 'Kuwait HQ', x: 39, y: 36 },
-    { code: 'IN', label: 'Bengaluru', x: 54, y: 48 },
-];
 
 const Eyebrow = ({ children, center, lines = true }) => (
     <div className={`con-eyebrow${center ? ' con-eyebrow-center' : ''}`}>
@@ -583,110 +676,168 @@ const TopicRotator = () => {
     );
 };
 
-const OfficeClock = ({ code, label, office, contact, now, className = '' }) => {
-    const { isOpen, time } = officeStatus(code, now);
-    const [hours, rest] = time.split(':');
+const PresencePanel = ({ offices, now }) => {
+    const rows = offices.map((item) => {
+        const status = officeStatus(item.code, now);
+        return { ...item, status, hint: deskHint(item.code, status) };
+    });
+    const openIndex = rows.findIndex((row) => row.status.isOpen);
+    const [active, setActive] = useState(() => (openIndex >= 0 ? openIndex : 0));
+    const safeActive = Math.min(Math.max(active, 0), Math.max(rows.length - 1, 0));
+    const featured = rows[safeActive] || rows[0];
+    const peerIndex = rows.length > 1 ? (safeActive + 1) % rows.length : safeActive;
+    const peer = rows[peerIndex];
+    const phase = skyPhase(featured?.status.minuteOfDay || 0);
+    const reachLabel = openIndex >= 0
+        ? `Best to reach now · ${rows[openIndex].label}`
+        : 'Both desks are outside office hours';
+    const replyLabel = featured?.status.isOpen
+        ? 'Team is online · expect a faster reply'
+        : 'Typical reply within 1 business day';
+    const yourTime = visitorClock(now);
+    const deltaLabel = peer && featured
+        ? zoneDeltaLabel(featured.status.timeZone, peer.status.timeZone, peer.office?.shortName || peer.label, now)
+        : '';
+
+    if (!featured) return null;
+
+    const featuredPhone = (featured.contact.phones || [{ phone: featured.contact.phone, tel: featured.contact.tel }])[0];
+
     return (
-        <div className={`con-clock ${className}`.trim()}>
-            <div className="con-clock-head">
-                <Flag code={code} round className="con-clock-flag" />
-                <span>
-                    <strong>{label}</strong>
-                    <small>{office?.shortName}</small>
-                </span>
+        <motion.aside
+            className="con-visual"
+            aria-label="Live office hours across Kuwait and Bengaluru"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: EASE_OUT, delay: 0.1 }}
+        >
+            <div className={`con-presence is-${phase}`}>
+                <div className="con-presence-sky" aria-hidden="true">
+                    <span
+                        className="con-presence-orb"
+                        style={{ left: pctOfDay(featured.status.minuteOfDay) }}
+                    />
+                    <span className="con-presence-glow" />
+                </div>
+
+                <header className="con-presence-head">
+                    <div className="con-presence-kicker-row">
+                        <p className="con-presence-reach">
+                            <span className={`con-presence-reach-dot${openIndex >= 0 ? ' is-on' : ''}`} />
+                            {reachLabel}
+                        </p>
+                        <span className="con-presence-you">You · {yourTime}</span>
+                    </div>
+                </header>
+
+                <div className="con-presence-tabs" role="tablist" aria-label="Choose an office">
+                    {rows.map((row, index) => (
+                        <button
+                            key={row.code}
+                            type="button"
+                            role="tab"
+                            aria-selected={index === safeActive}
+                            className={`con-presence-tab${index === safeActive ? ' is-active' : ''}${row.status.isOpen ? ' is-open' : ''}`}
+                            onClick={() => setActive(index)}
+                        >
+                            <Flag code={row.code} round className="con-presence-tab-flag" />
+                            <span className="con-presence-tab-copy">
+                                <strong>{row.office?.shortName || row.label}</strong>
+                                <small>{row.status.hour}:{row.status.minute} {row.status.dayPeriod}</small>
+                            </span>
+                            <span className={`con-presence-tab-state${row.status.isOpen ? ' is-open' : ''}`}>
+                                {row.status.isOpen ? 'Open' : 'Closed'}
+                            </span>
+                        </button>
+                    ))}
+                </div>
+
+                <div
+                    key={featured.code}
+                    className={`con-presence-feature${featured.status.isOpen ? ' is-open' : ''}`}
+                >
+                    <div className="con-presence-feature-top">
+                        <p className="con-presence-time" aria-label={`${featured.status.time} ${featured.contact.zone || ''}`.trim()}>
+                            <span className="con-presence-hm">
+                                {featured.status.hour}
+                                <span className="con-presence-colon" aria-hidden="true">:</span>
+                                {featured.status.minute}
+                            </span>
+                            <span className="con-presence-ampm">{featured.status.dayPeriod} {featured.contact.zone}</span>
+                        </p>
+                        <span className={`con-status-pill${featured.status.isOpen ? ' is-open' : ' is-closed'}`}>
+                            <span className="con-status-dot" aria-hidden="true" />
+                            {featured.status.isOpen ? 'Open' : 'Closed'}
+                        </span>
+                    </div>
+
+                    <p className="con-presence-hint">
+                        <Clock size={13} aria-hidden="true" />
+                        <span>{featured.hint} · {featured.contact.hours}</span>
+                    </p>
+
+                    <div className="con-presence-actions">
+                        {featuredPhone && (
+                            <a href={`tel:${featuredPhone.tel}`} className="con-presence-btn is-primary">
+                                <Phone size={14} aria-hidden="true" /> Call
+                            </a>
+                        )}
+                        {featured.contact.whatsapp && (
+                            <a
+                                href={whatsappLink(undefined, featured.contact.whatsapp)}
+                                className="con-presence-btn is-wa"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <WhatsAppIcon size={14} /> WhatsApp
+                            </a>
+                        )}
+                        {featured.contact.email && (
+                            <a href={`mailto:${featured.contact.email}`} className="con-presence-btn is-mail">
+                                <Mail size={14} aria-hidden="true" /> Email
+                            </a>
+                        )}
+                    </div>
+
+                    <p className="con-presence-meta">
+                        {replyLabel}
+                        {deltaLabel ? ` · ${deltaLabel}` : ''}
+                    </p>
+                </div>
+
+                <div className="con-presence-day" aria-label="Office hours across the local day">
+                    {rows.map((row) => (
+                        <div key={row.code} className={`con-presence-track${row.status.isOpen ? ' is-open' : ''}`}>
+                            <span className="con-presence-track-label">{row.code}</span>
+                            <span className="con-presence-track-bar">
+                                <span
+                                    className="con-presence-track-open"
+                                    style={{
+                                        left: pctOfDay(row.status.openMin),
+                                        width: pctOfDay(row.status.closeMin - row.status.openMin),
+                                    }}
+                                />
+                                <span
+                                    className="con-presence-track-now"
+                                    style={{ left: pctOfDay(row.status.minuteOfDay) }}
+                                />
+                            </span>
+                        </div>
+                    ))}
+                </div>
+
+                <div className="con-presence-footer">
+                    <a href="#form" className="con-presence-link is-strong">
+                        Send enquiry <ArrowRight size={13} aria-hidden="true" />
+                    </a>
+                    <a href="#offices" className="con-presence-link">
+                        Addresses
+                    </a>
+                </div>
             </div>
-            <span className="con-clock-time" aria-label={`${time} local time`}>
-                {hours}
-                <span className="con-clock-colon" aria-hidden="true">:</span>
-                {rest}
-            </span>
-            <span className={`con-status-pill${isOpen ? ' is-open' : ''}`}>
-                <span className="con-status-dot" aria-hidden="true" />
-                {isOpen ? 'Office hours' : 'Outside office hours'}
-            </span>
-            {(contact.phones || [{ phone: contact.phone, tel: contact.tel }]).map((item) => (
-                <a key={item.tel} href={`tel:${item.tel}`} className="con-clock-phone">
-                    <Phone size={13} aria-hidden="true" /> {item.phone}
-                </a>
-            ))}
-            {contact.whatsapp && (
-                <a href={whatsappLink(undefined, contact.whatsapp)} className="con-clock-phone" target="_blank" rel="noopener noreferrer">
-                    <WhatsAppIcon size={13} /> WhatsApp {contact.phone}
-                </a>
-            )}
-            <span className="con-clock-hours">
-                <Clock size={12} aria-hidden="true" /> {contact.hours}
-            </span>
-        </div>
+        </motion.aside>
     );
 };
-
-const HeroGlobe = ({ offices, now }) => (
-    <motion.aside
-        className="con-visual"
-        aria-label="Reach our offices directly"
-        initial={{ opacity: 0, scale: 0.94 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.15 }}
-        onPointerMove={(e) => trackTilt(e, 10)}
-        onPointerLeave={resetTilt}
-    >
-        <div className="con-globe-stage">
-            <span className="con-orbit" aria-hidden="true">
-                <span className="con-orbit-item is-1"><Mail size={16} /></span>
-                <span className="con-orbit-item is-2"><Phone size={16} /></span>
-                <span className="con-orbit-item is-3"><MessageSquare size={16} /></span>
-            </span>
-            <div className="con-globe con-globe--photo" aria-hidden="true">
-                <img
-                    className="con-globe-photo"
-                    src="/images/contact/earth-globe.jpg"
-                    alt=""
-                    width={640}
-                    height={640}
-                    draggable={false}
-                />
-                <span className="con-globe-shine" />
-            </div>
-            <div className="con-globe-overlay" aria-hidden="true">
-                <svg className="con-globe-arc" viewBox="0 0 100 100">
-                    <path id="con-arc-path" d="M39 36 Q 48 30 54 48" />
-                    <circle r="1.4" className="con-globe-arc-dot">
-                        <animateMotion dur="3.2s" repeatCount="indefinite">
-                            <mpath href="#con-arc-path" />
-                        </animateMotion>
-                    </circle>
-                </svg>
-                {GLOBE_PINS.map((pin) => (
-                    <span
-                        key={pin.code}
-                        className={`con-pin is-${pin.code.toLowerCase()}`}
-                        style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
-                    >
-                        <span className="con-pin-dot" />
-                        <span className="con-pin-label">
-                            <Flag code={pin.code} round className="con-pin-flag" /> {pin.label}
-                        </span>
-                    </span>
-                ))}
-            </div>
-        </div>
-        {offices.map(({ code, label, office, contact }, i) => (
-            <OfficeClock
-                key={code}
-                code={code}
-                label={label}
-                office={office}
-                contact={contact}
-                now={now}
-                className={`con-visual-clock is-${i + 1}`}
-            />
-        ))}
-        <a href="#offices" className="con-visual-link">
-            View office details <ArrowRight size={14} aria-hidden="true" />
-        </a>
-    </motion.aside>
-);
 
 const mapEmbedUrl = (office) => {
     const query = office.placeId ? `${office.name}, ${office.streetAddress}` : `${office.latitude},${office.longitude}`;
@@ -1122,7 +1273,7 @@ const Contact = () => {
                         </Reveal>
                     </div>
 
-                    <HeroGlobe offices={offices} now={now} />
+                    <PresencePanel offices={offices} now={now} />
                 </div>
             </section>
 
