@@ -7,6 +7,7 @@ const Job = require('../models/Job');
 const { STATUSES, INTERVIEW_ROUNDS, INTERVIEW_MODES, INTERVIEW_OUTCOMES } = require('../models/Application');
 const { escapeRegex, csvCell } = require('../utils/http');
 const { notifyApplication } = require('../utils/mailer');
+const { interviewInvite, applicationStatus } = require('../services/customerMail');
 
 const RESUME_ROOT = path.resolve('uploads', 'resumes');
 const DOC_ROOT = path.resolve('uploads', 'documents');
@@ -249,6 +250,7 @@ const updateApplication = async (req, res) => {
     if (!application) return res.status(404).json({ success: false, error: 'Application not found' });
 
     const { status, note, interview, interviewUpdate } = req.body || {};
+    const before = application.status;
     const actor = { by: req.user._id, byName: req.user.name };
     if (status !== undefined) {
         if (!STATUSES.includes(status)) return res.status(400).json({ success: false, error: 'Invalid status' });
@@ -299,6 +301,9 @@ const updateApplication = async (req, res) => {
     }
     await application.save();
     await application.populate('job', 'title location board status serviceLine');
+    if (interview) interviewInvite(application, application.interviews.at(-1), application.job?.location);
+    // Only a status someone chose is announced; scheduling an interview already sends its own invitation.
+    if (status !== undefined && application.status !== before) applicationStatus(application);
     res.json({ success: true, data: application });
 };
 

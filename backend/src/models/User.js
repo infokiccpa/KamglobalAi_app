@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
-const ROLES = ['super_admin', 'admin', 'hr', 'recruiter', 'department_manager', 'sales', 'marketing', 'viewer'];
+const ROLES = ['super_admin', 'admin', 'hr', 'recruiter', 'department_manager', 'sales', 'marketing', 'viewer', 'employee', 'finance_manager', 'accountant'];
 
 const userSchema = new mongoose.Schema(
     {
@@ -15,9 +15,17 @@ const userSchema = new mongoose.Schema(
             match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Please add a valid email'],
         },
         passwordHash: { type: String, required: true, select: false },
-        role: { type: String, enum: ROLES, default: 'viewer' },
+        // Built-in role or a custom CRM role key; checked by the user controller.
+        role: { type: String, maxlength: 80, default: 'viewer' },
         active: { type: Boolean, default: true },
+        reportsTo: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },
+        branch: { type: mongoose.Schema.Types.ObjectId, ref: 'Branch', default: null },
+        twoFactorEnabled: { type: Boolean, default: false },
+        // Encrypted secret, recovery code hashes and failure count; never sent to anyone.
+        twoFactor: { type: mongoose.Schema.Types.Mixed, select: false },
         lastLoginAt: Date,
+        // Hash and expiry of a password reset link that has not been used yet.
+        reset: { type: mongoose.Schema.Types.Mixed, select: false },
         passwordChangedAt: Date,
     },
     { timestamps: true }
@@ -35,6 +43,8 @@ userSchema.methods.checkPassword = function checkPassword(password) {
 userSchema.set('toJSON', {
     transform: (_doc, ret) => {
         delete ret.passwordHash;
+        delete ret.twoFactor;
+        delete ret.reset;
         delete ret.__v;
         return ret;
     },

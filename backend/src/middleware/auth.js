@@ -39,6 +39,11 @@ const protect = async (req, res, next) => {
             return res.status(401).json({ success: false, error: 'Session expired, please sign in again' });
         }
         req.user = user;
+        // Loaded here because the permission service is only needed for this check.
+        const { mustEnableTwoFactor } = require('../services/access');
+        if (req.baseUrl !== '/api/auth' && await mustEnableTwoFactor(user)) {
+            return res.status(403).json({ success: false, error: 'Turn on two-step sign-in under My profile to continue' });
+        }
         next();
     } catch {
         res.status(401).json({ success: false, error: 'Session expired, please sign in again' });

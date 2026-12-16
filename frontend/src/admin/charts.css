@@ -1,0 +1,74 @@
+/* Series colours, in fixed order; checked for colour-blind separation on the panel surface. */
+.adm .chart-s1 { background: #2a78d6; }
+.adm .chart-s2 { background: #eb6834; }
+.adm .chart-s3 { background: #1baf7a; }
+
+.chart { margin: 0; }
+
+.chart-legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 0 0 14px; padding: 0; color: var(--adm-muted); font-size: 0.83rem; font-weight: 600; list-style: none; }
+
+.chart-legend li { display: flex; align-items: center; gap: 7px; }
+
+.chart-legend i { width: 11px; height: 11px; border-radius: 3px; }
+
+.chart-cols { display: flex; align-items: stretch; gap: 6px; height: 210px; }
+
+.chart-scale { display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 22px; color: var(--adm-muted); font-size: 0.72rem; text-align: right; }
+
+.chart-col { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; border-radius: 8px; }
+
+.chart-col:hover, .chart-col:focus-visible { background: rgba(255, 255, 255, 0.55); }
+
+.chart-bars { display: flex; flex: 1; align-items: flex-end; justify-content: center; gap: 2px; padding: 0 2px; border-bottom: 1px solid var(--adm-field-line); }
+
+.chart-bars i { flex: 1; max-width: 18px; border-radius: 4px 4px 0 0; }
+
+.chart-col small { height: 22px; overflow: hidden; color: var(--adm-muted); font-size: 0.72rem; line-height: 22px; text-align: center; white-space: nowrap; }
+
+.chart-tip { position: absolute; bottom: calc(100% - 26px); left: 50%; z-index: 4; display: none; gap: 2px; padding: 8px 11px; border-radius: 10px; background: #0c213d; color: #fff; font-size: 0.78rem; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
+
+.chart-col:nth-child(-n + 3) .chart-tip { left: 0; transform: none; }
+
+.chart-col:nth-last-child(-n + 2) .chart-tip { right: 0; left: auto; transform: none; }
+
+.chart-col:hover .chart-tip, .chart-col:focus-visible .chart-tip { display: grid; }
+
+.chart-table { margin-top: 14px; }
+
+.adm .chart-table > summary { padding: 4px 12px; font-size: 0.8rem; }
+
+.adm .chart-table th[scope='row'] { padding: 8px 14px; border-top: 1px solid var(--adm-line); font-size: 0.86rem; letter-spacing: 0; text-align: left; text-transform: none; }
+
+.chart-rows { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+
+.adm .adm-card > ul.chart-rows { padding-left: 0; }
+
+.chart-rows li { display: grid; grid-template-columns: minmax(90px, 30%) minmax(0, 1fr) auto; align-items: center; gap: 12px; font-size: 0.88rem; }
+
+.chart-rows li > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.chart-track { height: 12px; border-radius: 6px; box-shadow: var(--adm-press-sm); }
+
+.chart-track i { display: block; height: 100%; min-width: 3px; border-radius: 6px; background: #2a78d6; }
+
+.chart-rows strong { color: var(--adm-navy); font-variant-numeric: tabular-nums; text-align: right; }
+
+.dash-section + .adm-stats-row + .adm-muted { margin: -8px 0 20px; }
+
+/* The dashboard: tiles across, then charts two to a row where there is room. */
+.dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); align-items: start; gap: 0 26px; }
+
+.dash-section { margin: 8px 0 16px; color: var(--adm-navy); font-size: 1.15rem; font-weight: 800; }
+
+.dash-tasks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+
+.adm .adm-card > ul.dash-tasks { padding-left: 0; }
+
+.adm .dash-tasks a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; border-radius: 14px; box-shadow: var(--adm-raise-sm); font-weight: 600; text-decoration: none; }
+
+.adm .dash-tasks a:hover { box-shadow: var(--adm-press-sm); }
+
+.dash-tasks strong { min-width: 30px; padding: 2px 9px; border-radius: 999px; background: #fbe8cc; color: #7d4200; text-align: center; }
+
+.adm .dash-grid .adm-table th,
+.adm .dash-grid .adm-table td { padding-right: 9px; padding-left: 9px; }

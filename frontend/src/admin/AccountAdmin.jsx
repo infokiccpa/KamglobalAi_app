@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { KeyRound, Loader } from 'lucide-react';
-import { adminRequest, saveSession, useSession, ROLE_LABELS } from './session';
+import { adminRequest, saveSession, useSession, roleLabel } from './session';
 import { PageTitle, ErrorNote, Field } from './AdminUi';
+import TwoFactor from './TwoFactor';
+import ProfileDetails from './ProfileDetails';
 
 const AccountAdmin = ({ user }) => {
     const session = useSession();
@@ -38,7 +40,11 @@ const AccountAdmin = ({ user }) => {
 
     return (
         <>
-            <PageTitle title="My account" sub={`${user.name} · ${user.email} · ${ROLE_LABELS[user.role]}`} />
+            <PageTitle title="My profile" sub="Your details and sign-in security." />
+            {user.mustEnableTwoFactor && <p className="adm-error" role="alert">Your access includes money or personal records, so two-step sign-in is required. Turn it on to use the rest of the panel.</p>}
+            <ProfileDetails user={user} role={roleLabel(user)} />
+            <div className="adm-security">
+            <TwoFactor user={user} />
             <form className="adm-card adm-form adm-narrow" onSubmit={submit}>
                 <h2>Change password</h2>
                 <Field label="Current password">
@@ -58,6 +64,7 @@ const AccountAdmin = ({ user }) => {
                     </button>
                 </div>
             </form>
+            </div>
         </>
     );
 };
