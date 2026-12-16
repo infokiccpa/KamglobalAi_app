@@ -1,5 +1,12 @@
 import { Loader, AlertCircle } from 'lucide-react';
 
+// The person's picture, or their first letter when there is none.
+export const Avatar = ({ user }) => (
+    <span className="adm-avatar" aria-hidden="true">
+        {user.photo ? <img src={user.photo} alt="" /> : user.name?.[0]?.toUpperCase() || 'A'}
+    </span>
+);
+
 export const PageTitle = ({ title, sub, actions }) => (
     <header className="adm-head">
         <div>

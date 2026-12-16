@@ -46,6 +46,24 @@ const me = async (req, res) => res.json({ success: true, user: await sessionUser
 // The signed-in person's own details. Nothing here belongs to anyone else.
 const EMPLOYEE_FIELDS = 'code designation department type status joinedOn workEmail personalEmail phone dob address emergencyName emergencyRelation emergencyPhone';
 
+// The browser crops and shrinks the picture before sending it, so only a small JPEG is accepted.
+const MAX_PHOTO = 150000;
+const isJpeg = (value) => typeof value === 'string' && value.length <= MAX_PHOTO
+    && /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(value);
+
+// @route   PUT /api/auth/photo   { photo }
+const setPhoto = async (req, res) => {
+    if (!isJpeg(req.body?.photo)) return res.status(400).json({ success: false, error: 'Choose a JPG, PNG or WebP picture' });
+    await User.updateOne({ _id: req.user._id }, { photo: req.body.photo });
+    return res.json({ success: true });
+};
+
+// @route   DELETE /api/auth/photo
+const removePhoto = async (req, res) => {
+    await User.updateOne({ _id: req.user._id }, { $unset: { photo: 1 } });
+    res.json({ success: true });
+};
+
 // @route   GET /api/auth/profile
 const profile = async (req, res) => {
     const { user } = req;
@@ -150,4 +168,4 @@ const disableTwoFactor = async (req, res) => {
     res.json({ success: true });
 };
 
-module.exports = { login, me, profile, forgotPassword, resetPassword, changePassword, setupTwoFactor, enableTwoFactor, disableTwoFactor, validPassword, PASSWORD_RULE };
+module.exports = { login, me, setPhoto, removePhoto, profile, forgotPassword, resetPassword, changePassword, setupTwoFactor, enableTwoFactor, disableTwoFactor, validPassword, PASSWORD_RULE };

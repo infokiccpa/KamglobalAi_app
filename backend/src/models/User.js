@@ -27,6 +27,8 @@ const userSchema = new mongoose.Schema(
         // Hash and expiry of a password reset link that has not been used yet.
         reset: { type: mongoose.Schema.Types.Mixed, select: false },
         passwordChangedAt: Date,
+        // Profile picture as a small JPEG data URL. Kept out of user lists; only the person's own session carries it.
+        photo: { type: String, select: false },
     },
     { timestamps: true }
 );

@@ -1338,3 +1338,17 @@ test('Gap batch: leaver login, password reset, loans, tax, advances, imports, ch
     assert.equal((await call('PATCH', '/api/admin/hr/employees/' + employee._id, { status: 'exited', exitedOn: '2026-01-31' })).status, 200);
     assert.equal((await api('GET', '/api/auth/me', { token: fresh })).status, 401);
 });
+
+test('profile picture: only a small JPEG, only for oneself', async () => {
+    const photo = `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]).toString('base64')}`;
+    assert.equal((await api('PUT', '/api/auth/photo', { body: { photo } })).status, 401);
+    for (const bad of ['data:image/svg+xml;base64,PHN2Zz4=', 'https://example.com/a.jpg', `data:image/jpeg;base64,/9j/${'A'.repeat(160000)}`]) {
+        assert.equal((await api('PUT', '/api/auth/photo', { token: ctx.admin, body: { photo: bad } })).status, 400);
+    }
+    assert.equal((await api('PUT', '/api/auth/photo', { token: ctx.admin, body: { photo } })).status, 200);
+    assert.equal((await api('GET', '/api/auth/me', { token: ctx.admin })).data.user.photo, photo);
+    const list = await api('GET', '/api/admin/users', { token: ctx.admin });
+    assert.ok(!JSON.stringify(list.data).includes('base64'));
+    assert.equal((await api('DELETE', '/api/auth/photo', { token: ctx.admin })).status, 200);
+    assert.equal((await api('GET', '/api/auth/me', { token: ctx.admin })).data.user.photo, '');
+});

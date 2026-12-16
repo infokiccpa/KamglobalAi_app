@@ -1,5 +1,6 @@
 import { useAdminData } from './useAdminData';
-import { Spinner, ErrorNote } from './AdminUi';
+import { Spinner, ErrorNote, Avatar } from './AdminUi';
+import PhotoPicker from './PhotoPicker';
 import { formatDate } from './format';
 import { showDay } from './hr/shared';
 import './hr/hr.css';
@@ -22,11 +23,12 @@ const ProfileDetails = ({ user, role }) => {
     return (
         <>
             <section className="adm-card adm-profile">
-                <span className="adm-avatar" aria-hidden="true">{user.name?.[0]?.toUpperCase() || 'A'}</span>
+                <Avatar user={user} />
                 <div>
                     <h2>{user.name}</h2>
                     <p>{e?.designation ? `${e.designation} · ${role}` : role}</p>
                     <p>{user.email}</p>
+                    <PhotoPicker user={user} />
                 </div>
             </section>
             <ErrorNote>{error}</ErrorNote>

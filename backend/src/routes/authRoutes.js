@@ -1,6 +1,6 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
-const { login, me, profile, forgotPassword, resetPassword, changePassword, setupTwoFactor, enableTwoFactor, disableTwoFactor } = require('../controllers/authController');
+const { login, me, setPhoto, removePhoto, profile, forgotPassword, resetPassword, changePassword, setupTwoFactor, enableTwoFactor, disableTwoFactor } = require('../controllers/authController');
 const { protect } = require('../middleware/auth');
 const { asyncHandler } = require('../utils/http');
 
@@ -25,6 +25,8 @@ router.post('/2fa/enable', protect, twoFactorLimiter, asyncHandler(enableTwoFact
 router.post('/2fa/disable', protect, twoFactorLimiter, asyncHandler(disableTwoFactor));
 router.get('/me', protect, asyncHandler(me));
 router.get('/profile', protect, asyncHandler(profile));
+router.put('/photo', protect, asyncHandler(setPhoto));
+router.delete('/photo', protect, asyncHandler(removePhoto));
 router.put('/password', protect, asyncHandler(changePassword));
 
 module.exports = router;

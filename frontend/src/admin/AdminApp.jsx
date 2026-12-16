@@ -4,6 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import { LayoutDashboard, Briefcase, Inbox, MessageSquare, Users, LogOut, Menu, X, ExternalLink, FolderOpen, Newspaper, Megaphone, Target, Building2, Kanban, AlarmClock, Handshake, Settings2, Landmark, History, UserRound, IdCard, CheckSquare, CalendarDays, SlidersHorizontal, PieChart, FileText, Contact, Network, FileSignature, Gauge, Banknote, Laptop, Star, GraduationCap, Clock, DoorOpen, Goal, Scale, PiggyBank, BookOpen, Send, ReceiptText, Wallet, Cog, ChevronDown, Globe, UserCheck, ShieldCheck, HandCoins } from 'lucide-react';
 import { useSession, clearSession, saveSession, adminRequest, isSuperAdmin, can, roleLabel, isCrmOnly, isCurrent } from './session';
 import AdminLogin from './AdminLogin';
+import { Avatar } from './AdminUi';
 import Dashboard from './Dashboard';
 import JobsAdmin from './JobsAdmin';
 import JobEditor from './JobEditor';
@@ -207,7 +208,7 @@ const AdminShell = ({ session }) => {
                     {!locked && <SearchBox />}
                     {!locked && <Notifications />}
                     <Link to="/admin/account" className="adm-user" title="My profile">
-                        <span className="adm-avatar" aria-hidden="true">{user.name?.[0]?.toUpperCase() || 'A'}</span>
+                        <Avatar user={user} />
                         <span>
                             <strong>{user.name}</strong>
                             <small>{roleLabel(user)}</small>

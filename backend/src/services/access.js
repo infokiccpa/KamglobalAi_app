@@ -88,6 +88,7 @@ const sessionUser = async (user) => {
     const hrm = await grantFor(user.role, 'hrm');
     return {
         ...user.toJSON(),
+        photo: (await User.findById(user._id).select('photo').lean())?.photo || '',
         mustEnableTwoFactor: await mustEnableTwoFactor(user),
         crm: crm.actions,
         crmScope: crm.scope,
