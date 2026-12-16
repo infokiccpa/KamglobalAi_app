@@ -1,11 +1,13 @@
 const mongoose = require('mongoose');
 const Branch = require('../models/Branch');
 const AuditLog = require('../models/AuditLog');
+const Notification = require('../models/Notification');
+const { runReminders } = require('../services/reminders');
 const { audit, diff } = require('../services/audit');
 const { allBranches } = require('../services/hr');
 
 const fail = (res, status, error) => res.status(status).json({ success: false, error });
-const BRANCH_FIELDS = ['code', 'name', 'country', 'currency', 'timezone', 'weekend', 'shiftStart', 'active'];
+const BRANCH_FIELDS = ['code', 'name', 'country', 'currency', 'timezone', 'weekend', 'shiftStart', 'active', 'officeIps', 'officeLocation'];
 const problemWith = (branch) => {
     if (!/^[A-Z]{2}$/.test(branch.country)) return 'Country is a two letter code, such as IN or KW';
     if (!Intl.supportedValuesOf('currency').includes(branch.currency)) return 'Currency is a three letter code, such as INR or KWD';
@@ -21,8 +23,30 @@ const assign = (branch, body) => {
     BRANCH_FIELDS.forEach((key) => { if (body[key] !== undefined) branch[key] = body[key]; });
 };
 
+// @route   GET /api/admin/core/notifications   (your own only)
+const listNotifications = async (req, res) => {
+    const [data, unread] = await Promise.all([
+        Notification.find({ user: req.user._id }).sort({ createdAt: -1 }).limit(30).lean(),
+        Notification.countDocuments({ user: req.user._id, readAt: null }),
+    ]);
+    res.json({ success: true, data, unread });
+};
+
+// @route   POST /api/admin/core/notifications/read
+const readNotifications = async (req, res) => {
+    await Notification.updateMany({ user: req.user._id, readAt: null }, { readAt: new Date() });
+    res.json({ success: true });
+};
+
+// Sends anything due now instead of waiting for the hourly check.
+// @route   POST /api/admin/core/reminders
+const sendReminders = async (_req, res) => {
+    await runReminders();
+    res.json({ success: true });
+};
+
 // @route   GET /api/admin/core/branches
-const listBranches = async (_req, res) => res.json({ success: true, data: await allBranches() });
+const listBranches = async (req, res) => res.json({ success: true, data: await allBranches(), yourAddress: (req.ip || '').replace(/^::ffff:/, '') });
 
 // @route   POST /api/admin/core/branches  and  PATCH /api/admin/core/branches/:id
 const saveBranch = async (req, res) => {
@@ -58,4 +82,4 @@ const listAudit = async (req, res) => {
     res.json({ success: true, total, page, pages: Math.max(1, Math.ceil(total / limit)), entities, data });
 };
 
-module.exports = { listBranches, saveBranch, listAudit };
+module.exports = { listNotifications, readNotifications, sendReminders, listBranches, saveBranch, listAudit };

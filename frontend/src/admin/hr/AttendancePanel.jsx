@@ -7,6 +7,15 @@ import { HR, showDay, thisMonth } from './shared';
 const BLANK = { date: '', in: '', out: '', reason: '' };
 
 // Own panel: check in/out and ask for corrections. With employeeId (HR): view and, if allowed, enter times.
+const whereAmI = () => new Promise((resolve) => {
+    if (!navigator.geolocation) return resolve(null);
+    return navigator.geolocation.getCurrentPosition(
+        ({ coords }) => resolve({ lat: coords.latitude, lng: coords.longitude }),
+        () => resolve(null),
+        { enableHighAccuracy: true, timeout: 10000 }
+    );
+});
+
 const AttendancePanel = ({ employeeId, canMark = false }) => {
     const [month, setMonth] = useState(thisMonth);
     const who = employeeId ? `employee=${employeeId}&` : '';
@@ -35,6 +44,27 @@ const AttendancePanel = ({ employeeId, canMark = false }) => {
         }
     };
 
+    const punch = async () => {
+        const done = view.checkedIn ? 'Checked out.' : 'Checked in.';
+        setActionError('');
+        setNotice('');
+        setBusy(true);
+        const call = (body) => adminRequest(`${HR}/attendance/punch`, { method: 'POST', body });
+        try {
+            await call().catch(async (err) => {
+                const place = err.message.startsWith('Check in from the office') ? await whereAmI() : null;
+                if (!place) throw err;
+                return call(place);
+            });
+            setNotice(done);
+            reload();
+        } catch (err) {
+            setActionError(err.message);
+        } finally {
+            setBusy(false);
+        }
+    };
+
     const submit = async (e) => {
         e.preventDefault();
         const ok = employeeId
@@ -54,7 +84,7 @@ const AttendancePanel = ({ employeeId, canMark = false }) => {
             </div>
             {!employeeId && (
                 <p>
-                    <button type="button" className="adm-btn adm-btn--primary" disabled={busy || view.doneToday} onClick={() => send('/attendance/punch', { method: 'POST' }, view.checkedIn ? 'Checked out.' : 'Checked in.')}>
+                    <button type="button" className="adm-btn adm-btn--primary" disabled={busy || view.doneToday} onClick={punch}>
                         {view.doneToday ? 'Done for today' : view.checkedIn ? 'Check out' : 'Check in'}
                     </button>
                 </p>

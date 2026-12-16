@@ -5,6 +5,7 @@ import { adminRequest, can } from '../session';
 import { PageTitle, Spinner, ErrorNote } from '../AdminUi';
 import EmployeeForm from './EmployeeForm';
 import Checklist from './Checklist';
+import EmailBox from '../core/EmailBox';
 import LeavePanel from './LeavePanel';
 import AttendancePanel from './AttendancePanel';
 import { PrivateDetails, Documents } from './Documents';
@@ -44,6 +45,7 @@ const EmployeeDetail = ({ user }) => {
                     <Documents employee={employee} documents={view.documents} canEdit={canPrivate} onChanged={reload} />
                 </>
             )}
+            {canEdit && !view.own && <EmailBox key={id} type="employee" id={id} />}
             <LeavePanel employeeId={id} canApply={canEdit} canCancel={canEdit} canAdjust={others} />
             <AttendancePanel employeeId={id} canMark={others} />
         </>

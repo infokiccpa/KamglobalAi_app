@@ -151,11 +151,29 @@ const attendanceMonth = async (req, res) => {
     res.json({ success: true, data: { month, today: now.day, days, checkedIn: Boolean(open), doneToday: Boolean(today?.out) } });
 };
 
+// Metres between two points on the earth.
+const distance = (a, b) => {
+    const rad = (d) => (d * Math.PI) / 180;
+    const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
+    return 2 * 6371000 * Math.asin(Math.sqrt(h));
+};
+// Inside the office network or near enough to the office; anywhere when neither is set.
+const atOffice = (req, branch) => {
+    const ips = branch.officeIps || [];
+    const place = branch.officeLocation;
+    const fenced = place?.radius > 0 && Number.isFinite(place.lat) && Number.isFinite(place.lng);
+    if (!ips.length && !fenced) return true;
+    if (ips.includes((req.ip || '').replace(/^::ffff:/, ''))) return true;
+    const at = { lat: Number(req.body?.lat), lng: Number(req.body?.lng) };
+    return fenced && req.body?.lat !== undefined && distance(place, at) <= place.radius;
+};
+
 // @route   POST /api/admin/hr/attendance/punch   (check in, or check out if already in)
 const punch = async (req, res) => {
     const employee = await myEmployee(req);
     if (!employee || employee.status === 'exited') return fail(res, 404, 'No employee record');
     const branch = await Branch.findById(employee.branch);
+    if (!atOffice(req, branch)) return fail(res, 403, 'Check in from the office: connect to the office network, or allow your location when you are there. Otherwise ask for an attendance correction.');
     const now = hr.clock(branch.timezone);
     // A shift that runs past midnight is closed on the day it started.
     const open = await Attendance.findOne({ employee: employee._id, in: { $ne: '' }, out: '', date: { $gte: hr.addDays(now.day, -1) } }).sort({ date: -1 });

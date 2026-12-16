@@ -18,6 +18,8 @@ const DocumentForm = ({ doc, meta, onSave, onCancel, submitLabel = 'Save draft' 
         currency: doc?.currency || meta.branches[0]?.currency || 'INR',
         taxType: doc?.taxType || '',
         notes: doc?.notes || '',
+        bankAccount: doc?.bankAccount || '',
+        exchangeRate: doc?.status === 'draft' ? doc?.exchangeRate || '' : '',
     }));
     const [lines, setLines] = useState(() => (doc?.lines || [LINE]).map((l) => ({ ...l })));
     const [error, setError] = useState('');
@@ -32,6 +34,14 @@ const DocumentForm = ({ doc, meta, onSave, onCancel, submitLabel = 'Save draft' 
         setForm((f) => ({ ...f, [key]: value, ...(branch ? { currency: branch.currency } : {}) }));
     };
     const setLine = (i, key) => (e) => setLines((all) => all.map((l, n) => (n === i ? { ...l, [key]: e.target.value } : l)));
+    const services = company?.services || [];
+    // Typing or picking a saved service fills in the rest of the line.
+    const describe = (i) => (e) => {
+        const description = e.target.value;
+        const found = services.find((s) => s.name === description);
+        setLines((all) => all.map((l, n) => (n === i ? { ...l, description, ...(found && { hsn: found.hsn, rate: found.rate, taxRate: found.taxRate }) } : l)));
+    };
+    const foreign = form.currency !== meta.branches.find((b) => b._id === form.branch)?.currency;
 
     const estimate = lines.reduce((sum, l) => sum + (Number(l.qty) || 0) * (Number(l.rate) || 0), 0);
 
@@ -88,6 +98,15 @@ const DocumentForm = ({ doc, meta, onSave, onCancel, submitLabel = 'Save draft' 
                         </Field>
                     </>
                 )}
+                {company?.bankAccounts?.length > 0 && (
+                    <Field label="Bank account to print">
+                        <select value={form.bankAccount} onChange={set('bankAccount')}>
+                            <option value="">Standard bank details</option>
+                            {company.bankAccounts.map((a) => <option key={a.label} value={a.label}>{a.label}</option>)}
+                        </select>
+                    </Field>
+                )}
+                {foreign && <Field label="Exchange rate" hint="Leave empty to use the saved rate."><input type="number" min="0" step="any" value={form.exchangeRate} onChange={set('exchangeRate')} /></Field>}
                 <Field label="Date *"><input type="date" required value={form.date} onChange={set('date')} /></Field>
                 {form.kind !== 'credit_note' && <Field label={form.kind === 'quote' ? 'Valid until' : 'Due date'} hint="Leave empty to use the usual terms."><input type="date" value={form.dueDate} onChange={set('dueDate')} /></Field>}
             </div>
@@ -96,7 +115,7 @@ const DocumentForm = ({ doc, meta, onSave, onCancel, submitLabel = 'Save draft' 
             {lines.map((line, i) => (
                 // Rows are only appended or removed whole, so the position identifies them.
                 <div className="fin-line" key={i}>
-                    <input required aria-label={`Line ${i + 1} description`} placeholder="Description" maxLength={500} value={line.description} onChange={setLine(i, 'description')} />
+                    <input required aria-label={`Line ${i + 1} description`} placeholder="Description" maxLength={500} list="fin-services" value={line.description} onChange={describe(i)} />
                     <input aria-label={`Line ${i + 1} HSN or SAC`} placeholder="HSN/SAC" maxLength={10} value={line.hsn} onChange={setLine(i, 'hsn')} />
                     <input required type="number" min="0.001" step="any" aria-label={`Line ${i + 1} quantity`} placeholder="Qty" value={line.qty} onChange={setLine(i, 'qty')} />
                     <input required type="number" min="0" step="any" aria-label={`Line ${i + 1} rate`} placeholder="Rate" value={line.rate} onChange={setLine(i, 'rate')} />
@@ -110,6 +129,7 @@ const DocumentForm = ({ doc, meta, onSave, onCancel, submitLabel = 'Save draft' 
                 <button type="button" className="adm-btn" onClick={() => setLines((all) => [...all, { ...LINE, taxRate: all.at(-1).taxRate }])}>Add line</button>
                 <span className="adm-muted"> Before tax: {amt(estimate, form.currency)}</span>
             </p>
+            <datalist id="fin-services">{services.map((s) => <option key={s.name} value={s.name} />)}</datalist>
             <Field label="Notes" full><textarea rows={2} maxLength={1000} value={form.notes} onChange={set('notes')} /></Field>
             <ErrorNote>{error}</ErrorNote>
             <div className="adm-form-actions">

@@ -80,7 +80,7 @@ export const can = (user, area, level = 'read') => {
     // Self service: anyone whose login is connected to an employee record.
     if (area === 'self') return Boolean(user?.employee);
     // CRM, HR, Finance and the audit log carry their permissions on the user record.
-    if (area === 'crm' || area === 'hrm' || area === 'fin' || area === 'audit') return Boolean(user?.[area]?.includes(CRM_LEVELS[level] || level));
+    if (area === 'crm' || area === 'hrm' || area === 'fin' || area === 'pay' || area === 'audit') return Boolean(user?.[area]?.includes(CRM_LEVELS[level] || level));
     const value = ACCESS[user?.role]?.[area];
     if (!value || value === 'none' || value === false) return false;
     if (level === 'write') return value === 'write' || value === true;

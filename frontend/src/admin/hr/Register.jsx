@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { useAdminData } from '../useAdminData';
 import { downloadFile } from '../session';
 import { PageTitle, Spinner, ErrorNote, Empty } from '../AdminUi';
+import AttendanceImport from './AttendanceImport';
+import { useSession, can } from '../session';
 import { HR, MARK_LABELS, thisMonth } from './shared';
 
 const Register = () => {
@@ -23,6 +25,7 @@ const Register = () => {
         }
     };
 
+    const session = useSession();
     return (
         <>
             <PageTitle
@@ -60,6 +63,7 @@ const Register = () => {
                     </table>
                 </div>
             )}
+            {can(session?.user, 'hrm', 'write') && <AttendanceImport />}
         </>
     );
 };

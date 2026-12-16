@@ -1,13 +1,6 @@
 /* CRM additions on top of the shared admin styles. */
 .crm-overdue { color: var(--adm-red); font-weight: 600; }
 .crm-plain { border: 0; margin: 0; padding: 0; min-width: 0; }
-.crm-stack > select {
-    padding: 10px 12px;
-    border: 1px solid var(--adm-line);
-    border-radius: 10px;
-    background: #fff;
-    font: inherit;
-}
 .crm-stack { display: grid; gap: 10px; margin-bottom: 16px; }
 
 .adm-badge--new-lead { background: #eef2ff; color: #3730a3; }
@@ -20,10 +13,10 @@
 .crm-board {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(230px, 1fr);
-    gap: 12px;
+    grid-auto-columns: minmax(240px, 1fr);
+    gap: 18px;
     overflow-x: auto;
-    padding-bottom: 10px;
+    padding: 6px 6px 16px;
 }
 
 .crm-col {
@@ -31,10 +24,9 @@
     flex-direction: column;
     gap: 10px;
     min-height: 320px;
-    padding: 12px;
-    border: 1px solid var(--adm-line);
-    border-radius: 14px;
-    background: #fff;
+    padding: 14px;
+    border-radius: 18px;
+    box-shadow: var(--adm-press);
 }
 
 .crm-col h2 { display: flex; justify-content: space-between; margin: 0; font-size: 0.95rem; }
@@ -44,25 +36,16 @@
 .crm-card {
     display: grid;
     gap: 4px;
-    padding: 10px;
-    border: 1px solid var(--adm-line);
-    border-radius: 10px;
-    background: var(--adm-soft);
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--adm-bg);
+    box-shadow: var(--adm-raise-sm);
 }
 
 .crm-card[draggable='true'] { cursor: grab; }
 .crm-card a { font-weight: 600; color: var(--adm-ink); overflow-wrap: anywhere; }
 .crm-card small { color: var(--adm-muted); }
 .crm-card select { width: 100%; }
-
-.adm-filters input[type='date'],
-.crm-card select {
-    padding: 8px 10px;
-    border: 1px solid var(--adm-line);
-    border-radius: 10px;
-    background: #fff;
-    font: inherit;
-}
 
 .crm-print-only { display: none; }
 
@@ -76,13 +59,6 @@
 }
 
 .crm-new-role { margin-top: 12px; }
-.crm-new-role input {
-    padding: 10px 12px;
-    border: 1px solid var(--adm-line);
-    border-radius: 10px;
-    background: #fff;
-    font: inherit;
-}
 
 .adm .crm-days { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0; }
 .crm-days legend { width: 100%; margin-bottom: 6px; font-weight: 600; }

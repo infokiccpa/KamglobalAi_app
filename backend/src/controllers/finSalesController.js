@@ -2,13 +2,14 @@
 const mongoose = require('mongoose');
 const Branch = require('../models/Branch');
 const CrmLead = require('../models/CrmLead');
-const { TAX_TYPES, Company, Party, FinDocument, Bill, Payment } = require('../models/Finance');
+const { TAX_TYPES, Company, Party, FinDocument, Bill, Payment, ExchangeRate } = require('../models/Finance');
 const { audit, diff } = require('../services/audit');
 const { escapeRegex } = require('../utils/http');
 const { allBranches, isDay, addDays, clock } = require('../services/hr');
 const fin = require('../services/finance');
 const { inWords } = require('../services/words');
 const { planFor } = require('../services/recurring');
+const { documentIssued, paymentReceipt } = require('../services/customerMail');
 
 const fail = (res, status, error) => res.status(status).json({ success: false, error });
 const oid = (id) => mongoose.isValidObjectId(id);
@@ -34,7 +35,7 @@ const getMeta = async (req, res) => {
 };
 
 const COMPANY_FIELDS = ['legalName', 'address', 'state', 'taxId', 'email', 'phone', 'bankDetails', 'prefix', 'fiscalStartMonth',
-    'dueDays', 'taxRates', 'exportNote', 'terms', 'lockedThrough'];
+    'dueDays', 'city', 'pincode', 'taxRates', 'exportNote', 'terms', 'lockedThrough', 'services', 'bankAccounts', 'managerClaimLimit', 'issueLimit'];
 
 // @route   PUT /api/admin/fin/company/:branch
 const saveCompany = async (req, res) => {
@@ -54,7 +55,7 @@ const saveCompany = async (req, res) => {
 };
 
 // ---- Customers and vendors ----
-const PARTY_FIELDS = ['name', 'email', 'phone', 'address', 'state', 'country', 'taxId'];
+const PARTY_FIELDS = ['name', 'email', 'phone', 'address', 'city', 'pincode', 'state', 'country', 'taxId'];
 
 // @route   GET /api/admin/fin/parties?kind=&q=
 const listParties = async (req, res) => {
@@ -145,7 +146,8 @@ const applyDraft = async (req, doc, body) => {
         dueDate: dueDate || (doc.kind === 'invoice' ? addDays(date, company.dueDays) : ''),
         ...totals,
     });
-    ['notes', 'terms'].forEach((key) => { if (body[key] !== undefined) doc[key] = body[key]; });
+    ['notes', 'terms', 'bankAccount'].forEach((key) => { if (body[key] !== undefined) doc[key] = body[key]; });
+    if (body.exchangeRate !== undefined) doc.exchangeRate = Number(body.exchangeRate) > 0 ? Number(body.exchangeRate) : undefined;
     if (doc.isNew && body.terms === undefined) doc.terms = company.terms;
     return null;
 };
@@ -159,6 +161,13 @@ const createDocument = async (req, res) => {
     await doc.save();
     await audit(req, 'create', kind.replace('_', ' '), label(doc));
     res.status(201).json({ success: true, data: presentDoc(doc) });
+};
+
+const sellerFor = (company, doc) => {
+    const seller = company.toObject();
+    const account = seller.bankAccounts?.find((a) => a.label === doc.bankAccount);
+    if (account) seller.bankDetails = account.details;
+    return seller;
 };
 
 // @route   GET /api/admin/fin/documents/:id
@@ -178,9 +187,12 @@ const getDocument = async (req, res) => {
         data: {
             ...presentDoc(doc),
             // A draft shows today's details; an issued document keeps what was printed.
-            seller: doc.seller || company,
+            seller: doc.seller || sellerFor(company, doc),
             buyer: doc.buyer || customer,
             country: branch.country,
+            baseCurrency: branch.currency,
+            baseTotal: fin.inBase(doc.total, doc.currency, branch.currency, doc.exchangeRate || await fin.rateOn(doc.currency, branch.currency, doc.date)),
+            rate: doc.exchangeRate || await fin.rateOn(doc.currency, branch.currency, doc.date),
             inWords: inWords(doc.total, doc.currency),
             repeats: Boolean(await planFor(doc)),
             customerEmail: customer?.email || '',
@@ -234,6 +246,13 @@ const issueDocument = async (req, res) => {
         if (later) return fail(res, 400, `Numbers follow the dates: ${later.number} is already dated ${later.date}`);
     }
 
+    const rate = doc.exchangeRate || await fin.rateOn(doc.currency, branch.currency, doc.date);
+    if (company.issueLimit && req.user.role !== 'super_admin') {
+        const value = fin.inBase(doc.total, doc.currency, branch.currency, rate);
+        if (value === null) return fail(res, 400, `Enter an exchange rate for ${doc.currency} under Finance settings first`);
+        if (value > company.issueLimit) return fail(res, 403, `Above ${branch.currency} ${company.issueLimit} only a Super Admin can issue`);
+    }
+
     // Claim the draft first, so two people pressing Issue cannot use up two numbers.
     const claimed = await FinDocument.findOneAndUpdate({ _id: doc._id, status: 'draft' }, { status: 'issued', issuedBy: req.user._id }, { new: true });
     if (!claimed) return fail(res, 409, 'Someone else just issued this document');
@@ -248,11 +267,24 @@ const issueDocument = async (req, res) => {
             return fail(res, 400, 'The credit is larger than what is still unpaid on the invoice');
         }
     }
-    claimed.number = await fin.nextNumber(company, claimed.kind, claimed.date);
-    claimed.seller = company.toObject();
+    if (claimed.revisionOf) {
+        // A new version keeps the quotation's number and retires the earlier one.
+        const earlier = await FinDocument.findOneAndUpdate({ _id: claimed.revisionOf, status: { $in: ['issued', 'rejected'] } }, { status: 'superseded' });
+        if (!earlier) {
+            await FinDocument.updateOne({ _id: claimed._id }, { status: 'draft', $unset: { issuedBy: 1 } });
+            return fail(res, 400, 'The earlier version has since been accepted or cancelled');
+        }
+        claimed.number = `${earlier.number.replace(/-R\d+$/, '')}-R${claimed.revision}`;
+    } else {
+        claimed.number = await fin.nextNumber(company, claimed.kind, claimed.date);
+    }
+    claimed.seller = sellerFor(company, claimed);
+    // Kept as it was on the day of issue.
+    if (rate) claimed.exchangeRate = rate;
     claimed.buyer = (await Party.findById(claimed.customer))?.toObject();
     await claimed.save();
     await audit(req, 'issue', claimed.kind.replace('_', ' '), label(claimed));
+    documentIssued(claimed);
     res.json({ success: true, data: presentDoc(claimed) });
 };
 
@@ -310,6 +342,19 @@ const convertQuote = async (req, res) => {
     res.status(201).json({ success: true, data: presentDoc(invoice) });
 };
 
+// @route   POST /api/admin/fin/documents/:id/revise   (quotation -> draft of its next version)
+const reviseQuote = async (req, res) => {
+    const quote = await findDoc(req, req.params.id);
+    if (!quote || quote.kind !== 'quote') return fail(res, 404, 'Not found');
+    if (!['issued', 'rejected'].includes(quote.status)) return fail(res, 400, 'Only a sent or rejected quotation can be revised');
+    if (await FinDocument.exists({ revisionOf: quote._id, status: { $ne: 'cancelled' } })) return fail(res, 409, 'A newer version is already being prepared');
+    const next = await draftFrom(req, quote, 'quote');
+    next.set({ source: undefined, revisionOf: quote._id, revision: (quote.revision || 1) + 1 });
+    await next.save();
+    await audit(req, 'revise', 'quote', label(quote));
+    res.status(201).json({ success: true, data: presentDoc(next) });
+};
+
 // @route   POST /api/admin/fin/documents/:id/credit-note
 const creditNote = async (req, res) => {
     const invoice = await findDoc(req, req.params.id);
@@ -321,6 +366,20 @@ const creditNote = async (req, res) => {
 };
 
 // ---- Money received and paid ----
+// Shared by invoices and vendor bills: records the payment only if it fits in what is still owed.
+const listRates = async (_req, res) => res.json({ success: true, data: await ExchangeRate.find().sort({ date: -1, from: 1 }).limit(200) });
+
+// @route   POST /api/admin/fin/rates   { from, to, date, rate }
+const saveRate = async (req, res) => {
+    const { date, rate } = req.body || {};
+    const [from, to] = [req.body?.from, req.body?.to].map((c) => String(c || '').toUpperCase());
+    if (!fin.isCurrency(from) || !fin.isCurrency(to) || from === to) return fail(res, 400, 'Choose two different currencies');
+    if (!isDay(date) || !(Number(rate) > 0 && Number(rate) <= 1000000)) return fail(res, 400, 'Enter the date and the rate');
+    await ExchangeRate.updateOne({ from, to, date }, { rate: Number(rate) }, { upsert: true });
+    await audit(req, 'update', 'exchange rate', { label: `1 ${from} = ${rate} ${to} from ${date}` });
+    return res.status(201).json({ success: true });
+};
+
 // Shared by invoices and vendor bills: records the payment only if it fits in what is still owed.
 const settle = async (req, res, { target, Model, filter, direction, link, what }) => {
     const { date, method = '', reference = '' } = req.body || {};
@@ -340,6 +399,7 @@ const settle = async (req, res, { target, Model, filter, direction, link, what }
         direction, branch: target.branch, date, currency: target.currency, amount, tds, method, reference, [link]: target._id, createdBy: req.user._id,
     });
     await audit(req, 'record', 'payment', { id: payment._id, label: `${what}: ${target.currency} ${fin.fromMinor(amount, target.currency)}` });
+    if (direction === 'in') paymentReceipt(target._id, payment);
     return res.status(201).json({ success: true, data: presentPayment(payment) });
 };
 
@@ -356,16 +416,17 @@ const voidPayment = async (req, res) => {
     if (!payment || payment.claim) return fail(res, 404, 'Payment not found');
     const locked = fin.lockError(await fin.companyFor(await Branch.findById(payment.branch)), payment.date);
     if (locked) return fail(res, 400, locked);
-    const updated = await Payment.findOneAndUpdate({ _id: payment._id, voided: false }, { voided: true });
-    if (!updated) return fail(res, 400, 'This payment is already voided');
+    // An advance that has been set off stays until the set-off is removed.
+    const updated = await Payment.findOneAndUpdate({ _id: payment._id, voided: false, $or: [{ used: { $exists: false } }, { used: 0 }] }, { voided: true });
+    if (!updated) return fail(res, 400, payment.voided ? 'This payment is already voided' : 'Remove the set-offs of this advance first');
     const Model = payment.document ? FinDocument : Bill;
-    await Model.updateOne({ _id: payment.document || payment.bill }, { $inc: { paid: -(payment.amount + payment.tds) } });
+    if (payment.document || payment.bill) await Model.updateOne({ _id: payment.document || payment.bill }, { $inc: { paid: -(payment.amount + payment.tds) } });
     await audit(req, 'void', 'payment', { id: payment._id, label: `${payment.currency} ${fin.fromMinor(payment.amount, payment.currency)} of ${payment.date}` });
     res.json({ success: true });
 };
 
 module.exports = {
     getMeta, saveCompany, listParties, saveParty, wonLeads, customerFromLead, listDocuments, createDocument, getDocument,
-    updateDocument, deleteDocument, issueDocument, cancelDocument, answerQuote, convertQuote, creditNote, receivePayment,
-    voidPayment, settle, presentPayment,
+    updateDocument, deleteDocument, issueDocument, cancelDocument, answerQuote, convertQuote, reviseQuote, creditNote, receivePayment,
+    voidPayment, settle, presentPayment, listRates, saveRate,
 };

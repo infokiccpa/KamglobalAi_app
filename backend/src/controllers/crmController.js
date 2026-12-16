@@ -9,6 +9,7 @@ const C = require('../config/crm');
 const { rolesWithAction } = require('../services/access');
 const { audit, diff } = require('../services/audit');
 const { escapeRegex } = require('../utils/http');
+const notify = require('../services/notify');
 
 // A function, because the stage list can be changed while the server runs.
 const openStages = () => C.STAGES.filter((s) => s !== 'Won' && s !== 'Lost');
@@ -49,6 +50,11 @@ const pick = (list, value, fallback) => {
 const log = (req, lead, type, text) =>
     CrmActivity.create({ lead, type, text, by: req.user._id, byName: req.user.name });
 
+// Tells a person that someone else has given them leads.
+const tellOwner = (req, owner, title, detail, link) => {
+    if (owner && String(owner) !== String(req.user._id)) notify.toUser(owner, title, [detail], link);
+};
+
 /*
  * Stage, lead status and current status describe the same outcome, so a change to one is carried
  * to the others. When several change at once the stage wins.
@@ -87,6 +93,13 @@ const applyLead = (lead, body) => {
     if (body.leadStatus !== undefined) lead.leadStatus = pick(C.LEAD_STATUSES, body.leadStatus, lead.leadStatus);
     if (body.currentStatus !== undefined) {
         lead.currentStatus = pick(C.CURRENT_STATUSES, body.currentStatus, lead.currentStatus);
+    }
+    if (body.contacts !== undefined) {
+        if (!Array.isArray(body.contacts) || body.contacts.length > 30) return 'A lead can have at most 30 more contacts';
+        const people = body.contacts.map((c) => Object.fromEntries(['name', 'designation', 'email', 'phone'].map((k) => [k, String(c?.[k] ?? '').trim()])));
+        if (people.some((c) => !c.name)) return 'Give each contact a name';
+        if (people.some((c) => c.email && !EMAIL_RE.test(c.email))) return 'Enter a valid email address for each contact';
+        lead.contacts = people;
     }
     if (body.services !== undefined) {
         const list = Array.isArray(body.services) ? body.services : String(body.services).split(',');
@@ -238,6 +251,7 @@ const createLead = async (req, res) => {
     [lead.leadId] = await CrmCounter.reserve('lead', 'KG-LD');
     await lead.save();
     await log(req, lead._id, 'created', 'Lead created');
+    tellOwner(req, lead.owner, `New lead for you: ${lead.companyName}`, `${req.user.name} assigned it to you.`, `/admin/crm/leads/${lead._id}`);
     await auditLead(req, 'create', lead);
     res.status(201).json({ success: true, data: lead });
 };
@@ -398,6 +412,7 @@ const updateLead = async (req, res) => {
     if (String(lead.owner || '') !== previous.owner) {
         const owner = lead.owner ? await User.findById(lead.owner).select('name') : null;
         await log(req, lead._id, 'assignment', owner ? `Assigned to ${owner.name}` : 'Owner removed');
+        tellOwner(req, lead.owner, `New lead for you: ${lead.companyName}`, `${req.user.name} assigned it to you.`, `/admin/crm/leads/${lead._id}`);
     }
     res.json({ success: true, data: lead });
 };
@@ -415,6 +430,7 @@ const assignLeads = async (req, res) => {
         await log(req, lead._id, 'assignment', `Assigned to ${to.name}`);
     }
     if (moving.length) {
+        tellOwner(req, to._id, `${moving.length} lead(s) assigned to you`, moving.slice(0, 10).map((l) => l.companyName).join(', '), '/admin/crm/leads');
         await audit(req, 'assign', 'lead', { label: `${moving.length} lead(s) to ${to.name}: ${moving.slice(0, 20).map((l) => l.leadId).join(', ')}` });
     }
     res.json({ success: true, data: { assigned: moving.length } });

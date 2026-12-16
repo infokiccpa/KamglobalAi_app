@@ -11,6 +11,7 @@ const documentSchema = new mongoose.Schema({
     type: { type: String, enum: DOCUMENT_TYPES, default: 'other' },
     title: { type: String, required: [true, 'Give the document a title'], trim: true, maxlength: 120 },
     expiresOn: { type: String, default: '', match: [/^(\d{4}-\d{2}-\d{2})?$/, 'Use a date'] },
+    remindedFor: { type: String, default: '' },
     storedName: { type: String, required: true },
     originalName: { type: String, required: true },
 }, { timestamps: true });
@@ -63,7 +64,7 @@ const attendanceSchema = new mongoose.Schema({
     in: { type: String, default: '' },
     out: { type: String, default: '' },
     late: { type: Boolean, default: false },
-    source: { type: String, enum: ['self', 'hr', 'correction'], default: 'self' },
+    source: { type: String, enum: ['self', 'hr', 'correction', 'import'], default: 'self' },
     // A correction the employee has asked for and nobody has decided yet.
     request: {
         type: new mongoose.Schema({ in: String, out: String, reason: { type: String, maxlength: 300 } }, { _id: false }),
@@ -104,13 +105,21 @@ const settingsSchema = new mongoose.Schema({
     _id: String,
     onboarding: { type: [String], default: DEFAULT_ONBOARDING },
     offerTemplate: { type: String, maxlength: 8000, default: DEFAULT_OFFER },
+    departments: [String],
+    designations: [String],
 });
 const HrSettings = mongoose.model('HrSettings', settingsSchema, 'hr_settings');
 const onboardingItems = async () => (await HrSettings.findById('hr').lean())?.onboarding ?? DEFAULT_ONBOARDING;
 
 const offerTemplate = async () => (await HrSettings.findById('hr').lean())?.offerTemplate || DEFAULT_OFFER;
 
+const namedLists = async () => {
+    const saved = await HrSettings.findById('hr').lean();
+    return { departments: saved?.departments || [], designations: saved?.designations || [] };
+};
+
 module.exports = {
+    namedLists,
     offerTemplate,
     HrSettings,
     onboardingItems,

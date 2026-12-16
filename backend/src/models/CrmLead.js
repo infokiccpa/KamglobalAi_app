@@ -21,6 +21,8 @@ const leadSchema = new mongoose.Schema(
         email: { ...text(), lowercase: true },
         phone: text(60),
         linkedin: text(300),
+        // Other people at the same company; the main contact stays in the fields above.
+        contacts: [{ name: { type: String, required: true, trim: true, maxlength: 120 }, designation: text(), email: text(), phone: text(60) }],
         notes: text(5000),
         serialNo: text(40),
         source: { type: String, default: 'Others' },
@@ -38,6 +40,7 @@ const leadSchema = new mongoose.Schema(
         owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },
         nextAction: text(500),
         nextFollowupAt: { type: Date, default: null, index: true },
+        followupReminded: Date,
         // Website enquiries (Contact documents) that belong to this lead.
         enquiries: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Contact' }], index: true },
         deletedAt: { type: Date, default: null, index: true },

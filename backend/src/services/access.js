@@ -13,16 +13,17 @@ const MODULES = {
     crm: { actions: ['view', 'edit', 'delete', 'export'], scopes: ['own', 'team', 'all'] },
     hrm: { actions: ['view', 'edit', 'approve', 'sensitive'], scopes: ['own', 'team', 'branch', 'all'] },
     fin: { actions: ['view', 'edit', 'approve', 'export'], scopes: ['branch', 'all'] },
+    pay: { actions: ['view', 'edit', 'approve'], scopes: ['branch', 'all'] },
     audit: { actions: ['view'], scopes: ['all'] },
 };
 
 const grant = (actions, scope = 'all') => ({ actions, scope });
 const DEFAULTS = {
-    super_admin: { crm: grant(MODULES.crm.actions), hrm: grant(MODULES.hrm.actions), fin: grant(MODULES.fin.actions), audit: grant(['view']) },
+    super_admin: { pay: grant(MODULES.pay.actions), crm: grant(MODULES.crm.actions), hrm: grant(MODULES.hrm.actions), fin: grant(MODULES.fin.actions), audit: grant(['view']) },
     admin: { crm: grant(MODULES.crm.actions), hrm: grant(['view', 'edit', 'approve']), fin: grant(['view', 'export']), audit: grant(['view']) },
-    finance_manager: { crm: grant(['view']), fin: grant(MODULES.fin.actions) },
-    accountant: { fin: grant(['view', 'edit', 'export']) },
-    hr: { hrm: grant(MODULES.hrm.actions) },
+    finance_manager: { crm: grant(['view']), fin: grant(MODULES.fin.actions), pay: grant(['view', 'approve']) },
+    accountant: { fin: grant(['view', 'edit', 'export']), pay: grant(['view']) },
+    hr: { hrm: grant(MODULES.hrm.actions), pay: grant(['view', 'edit']) },
     recruiter: { hrm: grant(['view', 'edit']) },
     sales: { crm: grant(['view', 'edit', 'export'], 'own') },
     department_manager: { crm: grant(['view'], 'team'), hrm: grant(['view', 'approve'], 'team') },
@@ -76,8 +77,8 @@ const isRole = async (role) => ROLES.includes(role) || Boolean(await Role.exists
 const mustEnableTwoFactor = async (user) => {
     if (process.env.REQUIRE_2FA !== 'true' || user.twoFactorEnabled || !secrets.ready()) return false;
     if (user.role === 'super_admin') return true;
-    const [hrm, money] = await Promise.all([grantFor(user.role, 'hrm'), grantFor(user.role, 'fin')]);
-    return hrm.actions.includes('sensitive') || money.actions.some((a) => a === 'edit' || a === 'approve');
+    const [hrm, money, pay] = await Promise.all(['hrm', 'fin', 'pay'].map((m) => grantFor(user.role, m)));
+    return hrm.actions.includes('sensitive') || [...money.actions, ...pay.actions].some((a) => a === 'edit' || a === 'approve');
 };
 
 // The signed-in user as the admin panel sees it.
@@ -94,6 +95,7 @@ const sessionUser = async (user) => {
         fin: (await grantFor(user.role, 'fin')).actions,
         employee: Boolean(await Employee.exists({ user: user._id })),
         audit: (await grantFor(user.role, 'audit')).actions,
+        pay: (await grantFor(user.role, 'pay')).actions,
         ...(custom ? { roleName: custom.name } : {}),
     };
 };

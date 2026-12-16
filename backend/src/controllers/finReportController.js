@@ -28,7 +28,7 @@ const overview = async (req, res) => {
     const overdue = [];
     invoices.forEach((d) => {
         const row = of(d.currency);
-        if (d.date.slice(0, 7) === today.slice(0, 7)) row.invoicedThisMonth += d.kind === 'invoice' ? d.subtotal : -d.subtotal;
+        if (!d.opening && d.date.slice(0, 7) === today.slice(0, 7)) row.invoicedThisMonth += d.kind === 'invoice' ? d.subtotal : -d.subtotal;
         const open = d.kind === 'invoice' ? d.total - d.paid - d.credited : 0;
         if (open <= 0) return;
         const age = bucket(d.dueDate, today);
@@ -52,20 +52,20 @@ const money = (row, key) => fin.fromMinor(row[key], row.currency);
 // Each register: which records, in which date range, and one CSV line per record.
 const REGISTERS = {
     sales: {
-        header: ['Number', 'Date', 'Type', 'Customer', 'Customer tax ID', 'State', 'Country', 'Tax type', 'Currency', 'Taxable', 'CGST', 'SGST', 'IGST', 'Other tax', 'Total', 'Status'],
-        load: (filter) => FinDocument.find({ ...filter, kind: { $in: ['invoice', 'credit_note'] }, number: { $type: 'string' } }),
+        header: ['Number', 'Date', 'Type', 'Customer', 'Customer tax ID', 'State', 'Country', 'Tax type', 'Currency', 'Taxable', 'CGST', 'SGST', 'IGST', 'Other tax', 'Total', 'Status', 'Exchange rate'],
+        load: (filter) => FinDocument.find({ ...filter, kind: { $in: ['invoice', 'credit_note'] }, number: { $type: 'string' }, opening: { $ne: true } }),
         line: (d) => {
             // A cancelled document keeps its place in the series but adds nothing.
             const sign = d.status === 'cancelled' ? 0 : d.kind === 'credit_note' ? -1 : 1;
             const value = (key) => sign * money(d, key);
             return [d.number, d.date, d.kind === 'invoice' ? 'Invoice' : 'Credit note', d.buyer?.name, d.buyer?.taxId, d.buyer?.state, d.buyer?.country, d.taxType, d.currency,
-                value('subtotal'), value('cgst'), value('sgst'), value('igst'), d.taxType === 'simple' ? value('taxTotal') : 0, value('total'), d.status];
+                value('subtotal'), value('cgst'), value('sgst'), value('igst'), d.taxType === 'simple' ? value('taxTotal') : 0, value('total'), d.status, d.exchangeRate || ''];
         },
     },
     receipts: {
         header: ['Date', 'Invoice', 'Customer', 'Currency', 'Received', 'TDS', 'Method', 'Reference'],
-        load: (filter) => Payment.find({ ...filter, direction: 'in', voided: false }).populate({ path: 'document', select: 'number buyer' }),
-        line: (p) => [p.date, p.document?.number, p.document?.buyer?.name, p.currency, money(p, 'amount'), money(p, 'tds'), p.method, p.reference],
+        load: (filter) => Payment.find({ ...filter, direction: 'in', voided: false }).populate({ path: 'document', select: 'number buyer' }).populate('party', 'name'),
+        line: (p) => [p.date, p.document?.number || 'Advance', p.document?.buyer?.name || p.party?.name, p.currency, money(p, 'amount'), money(p, 'tds'), p.method, p.reference],
     },
     purchases: {
         header: ['Date', 'Vendor', 'Vendor tax ID', 'Bill number', 'Category', 'Currency', 'Taxable', 'Tax', 'Total', 'Paid'],
@@ -73,11 +73,11 @@ const REGISTERS = {
         line: (b) => [b.date, b.vendor?.name, b.vendor?.taxId, b.billNo, b.category, b.currency, money(b, 'amount'), money(b, 'tax'), money(b, 'total'), money(b, 'paid')],
     },
     payments: {
-        header: ['Date', 'For', 'Paid to', 'Currency', 'Amount', 'Method', 'Reference'],
+        header: ['Date', 'For', 'Paid to', 'Currency', 'Amount', 'TDS', 'Method', 'Reference'],
         load: (filter) => Payment.find({ ...filter, direction: 'out', voided: false })
             .populate({ path: 'bill', select: 'billNo vendor', populate: { path: 'vendor', select: 'name' } })
-            .populate({ path: 'claim', select: 'category employee', populate: { path: 'employee', select: 'name' } }),
-        line: (p) => [p.date, p.bill ? `Bill ${p.bill.billNo}` : `Expense: ${p.claim?.category}`, p.bill?.vendor?.name || p.claim?.employee?.name, p.currency, money(p, 'amount'), p.method, p.reference],
+            .populate({ path: 'claim', select: 'category employee', populate: { path: 'employee', select: 'name' } }).populate('party', 'name'),
+        line: (p) => [p.date, p.bill ? `Bill ${p.bill.billNo}` : p.claim ? `Expense: ${p.claim.category}` : 'Advance', p.bill?.vendor?.name || p.claim?.employee?.name || p.party?.name, p.currency, money(p, 'amount'), money(p, 'tds'), p.method, p.reference],
     },
     expenses: {
         header: ['Date', 'Employee', 'Category', 'Description', 'Currency', 'Amount', 'Status', 'Paid on'],

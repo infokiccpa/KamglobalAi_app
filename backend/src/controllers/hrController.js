@@ -2,10 +2,12 @@
 const fs = require('fs');
 const path = require('path');
 const mongoose = require('mongoose');
+const { closeLogins } = require('../services/reminders');
 const Employee = require('../models/Employee');
 const User = require('../models/User');
 const CrmCounter = require('../models/CrmCounter');
-const { DOCUMENT_TYPES, EmployeeDocument, Holiday, LeaveType, HrSettings, onboardingItems, offerTemplate } = require('../models/Hr');
+const { DOCUMENT_TYPES, EmployeeDocument, Holiday, LeaveType, HrSettings, onboardingItems, offerTemplate, namedLists } = require('../models/Hr');
+const Application = require('../models/Application');
 const { Company } = require('../models/Finance');
 const { audit, diff } = require('../services/audit');
 const secrets = require('../services/secrets');
@@ -15,7 +17,7 @@ const { EMPLOYMENT_TYPES, EMPLOYEE_STATUSES, PRIVATE_FIELDS } = Employee;
 const HR_DIR = 'uploads/hr';
 const fail = (res, status, error) => res.status(status).json({ success: false, error });
 
-const FIELDS = ['name', 'branch', 'department', 'designation', 'type', 'status', 'joinedOn', 'exitedOn', 'workEmail',
+const FIELDS = ['name', 'branch', 'department', 'designation', 'type', 'status', 'joinedOn', 'exitedOn', 'probationEnds', 'workEmail',
     'personalEmail', 'phone', 'dob', 'address', 'emergencyName', 'emergencyRelation', 'emergencyPhone'];
 const AUDITED = ['name', 'user', 'branch', 'department', 'designation', 'type', 'status', 'joinedOn', 'exitedOn'];
 const record = (e) => ({ id: e._id, label: `${e.code} ${e.name}` });
@@ -52,14 +54,17 @@ const getMeta = async (req, res) => {
     const branches = await hr.allBranches();
     const canEdit = req.hr.includes('edit');
     const users = canEdit ? await User.find({ active: true }).select('name email').sort({ name: 1 }) : [];
-    const [departments, designations] = await Promise.all([Employee.distinct('department'), Employee.distinct('designation')]);
+    // The lists set under HR settings, plus anything already typed on a record.
+    const set = await namedLists();
+    const merged = async (field, list) => [...new Set([...list, ...(await Employee.distinct(field)).filter(Boolean)])].sort();
+    const [departments, designations] = await Promise.all([merged('department', set.departments), merged('designation', set.designations)]);
     res.json({
         success: true,
         data: {
             branches,
             users,
-            departments: departments.filter(Boolean),
-            designations: designations.filter(Boolean),
+            departments,
+            designations,
             types: EMPLOYMENT_TYPES,
             statuses: EMPLOYEE_STATUSES,
             documentTypes: DOCUMENT_TYPES,
@@ -113,7 +118,7 @@ const assign = async (req, employee, body) => {
     FIELDS.forEach((key) => { if (body[key] !== undefined) employee[key] = body[key]; });
     if (!employee.branch || !(await hr.allBranches()).some((b) => String(b._id) === String(employee.branch))) return 'Choose a branch';
     if (req.hrScope === 'branch' && String(employee.branch) !== String(req.user.branch)) return 'You can only manage employees of your own branch';
-    const badDate = ['joinedOn', 'exitedOn', 'dob'].find((k) => employee[k] && !hr.isDay(employee[k]));
+    const badDate = ['joinedOn', 'exitedOn', 'probationEnds', 'dob'].find((k) => employee[k] && !hr.isDay(employee[k]));
     if (badDate) return 'Check the dates';
     if (body.user !== undefined) return linkProblem(req, employee, body.user);
     return null;
@@ -141,9 +146,11 @@ const updateEmployee = async (req, res) => {
     const before = employee.toObject();
     const problem = await assign(req, employee, req.body || {});
     if (problem) return fail(res, 400, problem);
+    if (employee.status !== 'exited') employee.loginClosed = false;
     await employee.save();
     const changes = diff(before, employee.toObject(), AUDITED);
     await audit(req, 'update', 'employee', record(employee), changes);
+    await closeLogins();
     res.json({ success: true, data: present(employee, { withPrivate: false }) });
 };
 
@@ -248,7 +255,7 @@ const expiring = async (req, res) => {
 // ---- Holidays and leave types ----
 const listSetup = async (_req, res) => {
     const [holidays, types] = await Promise.all([Holiday.find().sort({ date: 1 }), LeaveType.find().sort({ name: 1 })]);
-    res.json({ success: true, data: { holidays, types, onboarding: await onboardingItems(), offerTemplate: await offerTemplate() } });
+    res.json({ success: true, data: { holidays, types, onboarding: await onboardingItems(), offerTemplate: await offerTemplate(), ...(await namedLists()) } });
 };
 
 const addHoliday = async (req, res) => {
@@ -331,6 +338,41 @@ const offerLetter = async (req, res) => {
     });
 };
 
+// @route   PUT /api/admin/hr/lists   { departments: [text], designations: [text] }
+const saveLists = async (req, res) => {
+    const clean = (list) => [...new Set((Array.isArray(list) ? list : []).map((t) => String(t).trim().slice(0, 80)).filter(Boolean))].slice(0, 100);
+    const lists = { departments: clean(req.body?.departments), designations: clean(req.body?.designations) };
+    await HrSettings.updateOne({ _id: 'hr' }, lists, { upsert: true });
+    await audit(req, 'update', 'departments and designations', { label: 'HR settings' });
+    res.json({ success: true, data: lists });
+};
+
+// Starts an employee record from a hired application, so nothing is typed twice.
+// @route   POST /api/admin/hr/employees/from-application/:id   { branch }
+const fromApplication = async (req, res) => {
+    const application = mongoose.isValidObjectId(req.params.id) ? await Application.findById(req.params.id) : null;
+    if (!application) return fail(res, 404, 'Application not found');
+    if (application.status !== 'hired') return fail(res, 400, 'Mark the application as hired first');
+    const existing = await Employee.findOne({ application: application._id }).select('_id');
+    if (existing) return res.json({ success: true, data: { _id: existing._id } });
+    const employee = new Employee({ code: 'new', application: application._id });
+    const problem = await assign(req, employee, {
+        branch: req.body?.branch,
+        name: [application.firstName, application.middleName, application.lastName].filter(Boolean).join(' '),
+        personalEmail: application.email,
+        phone: [application.countryCode, application.phone].filter(Boolean).join(' '),
+        designation: application.position,
+    });
+    if (problem) return fail(res, 400, problem);
+    await employee.validate();
+    const [number] = await CrmCounter.reserve('employee', 'KG-EMP', 1);
+    employee.code = number;
+    employee.checklist = (await onboardingItems()).map((text) => ({ text }));
+    await employee.save();
+    await audit(req, 'create', 'employee', record(employee), diff({}, employee.toObject(), AUDITED));
+    return res.status(201).json({ success: true, data: { _id: employee._id } });
+};
+
 // @route   GET /api/admin/hr/org
 const orgChart = async (req, res) => {
     const employees = await Employee.find({ $and: [await hr.employeeFilter(req), { status: { $ne: 'exited' } }] })
@@ -361,5 +403,5 @@ const saveLeaveType = async (req, res) => {
 
 module.exports = {
     HR_DIR, getMe, getMeta, listEmployees, getEmployee, createEmployee, updateEmployee, readPrivate, savePrivate,
-    addDocument, downloadDocument, deleteDocument, expiring, listSetup, addHoliday, removeHoliday, saveLeaveType, saveOnboarding, updateChecklist, orgChart, saveOfferTemplate, offerLetter,
+    addDocument, downloadDocument, deleteDocument, expiring, listSetup, addHoliday, removeHoliday, saveLeaveType, saveOnboarding, updateChecklist, orgChart, saveOfferTemplate, offerLetter, saveLists, fromApplication,
 };

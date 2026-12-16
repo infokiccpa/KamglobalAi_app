@@ -5,6 +5,7 @@ import { adminRequest, can } from '../session';
 import { PageTitle, Spinner, ErrorNote, Badge, Empty } from '../AdminUi';
 import { label } from '../crm/shared';
 import EmployeeForm from './EmployeeForm';
+import ImportBox from '../ImportBox';
 import { HR, showDay } from './shared';
 
 const Expiring = () => {
@@ -31,7 +32,7 @@ const Employees = ({ user }) => {
     const [adding, setAdding] = useState(false);
     const navigate = useNavigate();
     const meta = useAdminData(`${HR}/meta`).data?.data;
-    const { data, error, loading, stale } = useAdminData(`${HR}/employees?status=${status}&branch=${branch}`);
+    const { data, error, loading, stale, reload } = useAdminData(`${HR}/employees?status=${status}&branch=${branch}`);
     const employees = (data || stale)?.data || [];
     const branchName = (id) => meta?.branches.find((b) => b._id === id)?.name || '';
 
@@ -48,6 +49,14 @@ const Employees = ({ user }) => {
                 actions={can(user, 'hrm', 'write') && !adding && <button type="button" className="adm-btn adm-btn--primary" onClick={() => setAdding(true)}>Add employee</button>}
             />
             {adding && meta && <EmployeeForm meta={meta} onSave={create} onCancel={() => setAdding(false)} submitLabel="Create employee" />}
+            {can(user, 'hrm', 'write') && (
+                <ImportBox
+                    title="Import employees" hint="Branch is its code or name. Type is full_time, contract, intern or part_time. Names already in the branch are left out."
+                    columns={['name', 'branch', 'department', 'designation', 'joinedon', 'workemail', 'phone', 'type']}
+                    sample={['Asha Rao', meta?.branches[0]?.name || 'India', 'Sales', 'Executive', '2025-04-01', 'asha@example.com', '', 'full_time']}
+                    path={`${HR}/employees/import`} onDone={reload}
+                />
+            )}
             {can(user, 'hrm', 'sensitive') && <Expiring />}
             <div className="adm-filters">
                 <select aria-label="Branch" value={branch} onChange={(e) => setBranch(e.target.value)}>

@@ -2,7 +2,7 @@
 const mongoose = require('mongoose');
 const Branch = require('../models/Branch');
 const CrmCounter = require('../models/CrmCounter');
-const { Company } = require('../models/Finance');
+const { Company, ExchangeRate } = require('../models/Finance');
 
 const CURRENCIES = Intl.supportedValuesOf('currency');
 const isCurrency = (code) => CURRENCIES.includes(code);
@@ -83,6 +83,13 @@ const lockError = (company, day) => (company.lockedThrough && day <= company.loc
     ? `The books are closed up to ${company.lockedThrough}. Use a later date.`
     : null);
 
+// The latest rate on or before the day; 1 when no conversion is needed, undefined when none is entered.
+const rateOn = async (from, to, day) => {
+    if (from === to) return 1;
+    return (await ExchangeRate.findOne({ from, to, date: { $lte: day } }).sort({ date: -1 }))?.rate;
+};
+const inBase = (minor, currency, base, rate) => (rate ? Math.round(fromMinor(minor, currency) * rate * factor(base)) / factor(base) : null);
+
 // ---- Visibility ----
 // A branch-limited finance role reaches only its own branch (and nothing when no branch is set).
 const branchFilter = (req, filter = {}) => (req.finScope === 'all'
@@ -96,5 +103,5 @@ const findBranch = async (req, id) => {
 };
 
 module.exports = {
-    isCurrency, toMinor, fromMinor, major, computeTotals, defaultTaxType, companyFor, nextNumber, lockError, branchFilter, findBranch,
+    isCurrency, toMinor, fromMinor, major, computeTotals, defaultTaxType, companyFor, nextNumber, lockError, rateOn, inBase, branchFilter, findBranch,
 };

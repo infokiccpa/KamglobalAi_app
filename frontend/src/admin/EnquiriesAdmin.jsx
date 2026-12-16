@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ChevronDown, Mail, Target } from 'lucide-react';
 import { useAdminData } from './useAdminData';
+import EmailBox from './core/EmailBox';
 import { adminRequest, can } from './session';
 import { PageTitle, Spinner, ErrorNote, Badge, Empty, Pager } from './AdminUi';
 import { ENQUIRY_STATUSES, formatDate, toQuery } from './format';
@@ -10,7 +11,7 @@ const EnquiriesAdmin = ({ user }) => {
     const [params, setParams] = useSearchParams();
     const status = params.get('status') || '';
     const page = params.get('page') || '';
-    const { data, error, loading, reload } = useAdminData(`/api/admin/enquiries${toQuery({ status, page })}`);
+    const { data: fresh, error, stale, reload } = useAdminData(`/api/admin/enquiries${toQuery({ status, page })}`);
     const [openId, setOpenId] = useState(null);
     const [actionError, setActionError] = useState('');
     const editable = can(user, 'enquiries', 'write');
@@ -54,6 +55,8 @@ const EnquiriesAdmin = ({ user }) => {
         if (opening && editable && item.status === 'new') setStatus(item, 'read');
     };
 
+    const data = fresh || stale;
+    const loading = !data && !error;
     const items = data?.data || [];
 
     return (
@@ -96,9 +99,10 @@ const EnquiriesAdmin = ({ user }) => {
                                                 {details.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
                                             </dl>
                                             <p className="adm-pre">{item.message}</p>
+                                            {editable && <EmailBox plain type="enquiry" id={item._id} onSent={reload} />}
                                             <div className="adm-form-actions">
-                                                <a className="adm-btn adm-btn--primary" href={`mailto:${item.email}?subject=${encodeURIComponent(`Re: ${item.subject}`)}`}>
-                                                    <Mail size={16} aria-hidden="true" /> Reply by email
+                                                <a className="adm-btn" href={`mailto:${item.email}?subject=${encodeURIComponent(`Re: ${item.subject}`)}`}>
+                                                    <Mail size={16} aria-hidden="true" /> Open in my mail app
                                                 </a>
                                                 {canAddLead && (
                                                     <button type="button" className="adm-btn" disabled={adding} onClick={() => addToCrm(item)}>

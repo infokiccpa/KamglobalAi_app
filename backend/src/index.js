@@ -7,6 +7,7 @@ const connectDB = require('./config/db');
 const { getSecret } = require('./middleware/auth');
 const { ensureSuperAdmin } = require('./seed');
 const { runRecurring } = require('./services/recurring');
+const { runReminders } = require('./services/reminders');
 
 getSecret();
 fs.mkdirSync('uploads/resumes', { recursive: true });
@@ -20,8 +21,8 @@ const app = express();
 connectDB()
     .then(ensureSuperAdmin)
     .then(() => {
-        // Repeating invoices are checked at start-up and then every hour.
-        const check = () => runRecurring().catch((err) => console.error(`Repeating invoices: ${err.message}`));
+        // Repeating invoices and reminders are checked at start-up and then every hour.
+        const check = () => runRecurring().then(runReminders).catch((err) => console.error(`Scheduled checks: ${err.message}`));
         check();
         setInterval(check, 60 * 60 * 1000).unref();
     })
@@ -37,7 +38,8 @@ if (process.env.NODE_ENV === 'production' && origins.length === 0) {
 app.use(cors({ ...(origins.length ? { origin: origins } : {}), exposedHeaders: ['Content-Disposition'] }));
 const jsonBody = express.json({ limit: '200kb' });
 // The CRM spreadsheet import has its own larger parser (see crmRoutes).
-app.use((req, res, next) => (req.path === '/api/admin/crm/leads/import' ? next() : jsonBody(req, res, next)));
+const OWN_PARSER = ['/api/admin/crm/leads/import', '/api/admin/hr/employees/import', '/api/admin/fin/parties/import', '/api/admin/fin/opening-invoices'];
+app.use((req, res, next) => (OWN_PARSER.includes(req.path) ? next() : jsonBody(req, res, next)));
 app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -59,6 +61,7 @@ app.use('/api/admin/crm', require('./routes/crmRoutes'));
 app.use('/api/admin/core', require('./routes/coreRoutes'));
 app.use('/api/admin/hr', require('./routes/hrRoutes'));
 app.use('/api/admin/fin', require('./routes/finRoutes'));
+app.use('/api/admin/pay', require('./routes/payRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 
 app.get('/', (req, res) => {

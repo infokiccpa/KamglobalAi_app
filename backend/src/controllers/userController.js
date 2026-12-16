@@ -4,6 +4,7 @@ const Branch = require('../models/Branch');
 const { isRole, teamIds } = require('../services/access');
 const { audit, diff } = require('../services/audit');
 const twoFactor = require('../services/twoFactor');
+const notify = require('../services/notify');
 const { validPassword, PASSWORD_RULE } = require('./authController');
 
 const activeSuperAdmins = (excludeId) =>
@@ -51,6 +52,8 @@ const createUser = async (req, res) => {
     await user.setPassword(password);
     await user.save();
     await audit(req, 'create', 'user', record(user), diff({}, user.toObject(), AUDITED));
+    // The password is never emailed.
+    notify.toAddress(user.email, 'Your KAM Global admin account is ready', ['Sign in with this email address. Your administrator gives you the first password; change it under My profile.'], '/admin');
     res.status(201).json({ success: true, data: user });
 };
 

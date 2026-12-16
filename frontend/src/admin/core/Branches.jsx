@@ -7,8 +7,14 @@ const CORE = '/api/admin/core';
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const BLANK = { code: '', name: '', country: '', currency: '', timezone: '', weekend: [0, 6], shiftStart: '09:30', active: true };
 
-const BranchForm = ({ branch, onDone, onCancel }) => {
-    const [form, setForm] = useState(branch ? { ...BLANK, ...branch } : BLANK);
+const toForm = (branch) => ({
+    ...BLANK, ...branch,
+    officeIps: (branch?.officeIps || []).join(', '),
+    officeLocation: { lat: '', lng: '', radius: '', ...branch?.officeLocation },
+});
+
+const BranchForm = ({ branch, yourAddress, onDone, onCancel }) => {
+    const [form, setForm] = useState(() => toForm(branch));
     const [error, setError] = useState('');
     const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
     const toggleDay = (day) => setForm((f) => ({
@@ -19,8 +25,8 @@ const BranchForm = ({ branch, onDone, onCancel }) => {
         e.preventDefault();
         setError('');
         try {
-            await adminRequest(`${CORE}/branches${branch ? `/${branch._id}` : ''}`, { method: branch ? 'PATCH' : 'POST', body: form });
-            if (!branch) setForm(BLANK);
+            await adminRequest(`${CORE}/branches${branch ? `/${branch._id}` : ''}`, { method: branch ? 'PATCH' : 'POST', body: { ...form, officeIps: form.officeIps.split(/[\s,]+/).filter(Boolean) } });
+            if (!branch) setForm(toForm());
             onDone();
         } catch (err) {
             setError(err.message);
@@ -44,6 +50,14 @@ const BranchForm = ({ branch, onDone, onCancel }) => {
                     <label key={d}><input type="checkbox" checked={form.weekend.includes(i)} onChange={() => toggleDay(i)} /> {d}</label>
                 ))}
             </fieldset>
+            <h3>Check-in only from the office (optional)</h3>
+            <p className="adm-muted">Fill in either or both. With both empty, people can check in from anywhere.</p>
+            <div className="adm-grid">
+                <Field label="Office internet addresses (IP)" hint={yourAddress ? `Separate with commas. You are connected from ${yourAddress}.` : 'Separate with commas.'}><input maxLength={500} value={form.officeIps} onChange={set('officeIps')} /></Field>
+                {[['lat', 'Office latitude'], ['lng', 'Office longitude'], ['radius', 'Allowed distance in metres']].map(([key, title]) => (
+                    <Field key={key} label={title}><input type="number" step="any" value={form.officeLocation[key] ?? ''} onChange={(e) => setForm((f) => ({ ...f, officeLocation: { ...f.officeLocation, [key]: e.target.value } }))} /></Field>
+                ))}
+            </div>
             {branch && <label className="crm-check"><input type="checkbox" checked={form.active} onChange={(e) => setForm((f) => ({ ...f, active: e.target.checked }))} /> Active</label>}
             <ErrorNote>{error}</ErrorNote>
             <div className="adm-form-actions">
@@ -92,8 +106,8 @@ const Branches = () => {
                 </div>
             )}
             {editing
-                ? <BranchForm key={editing._id} branch={editing} onDone={() => { setEditing(null); reload(); }} onCancel={() => setEditing(null)} />
-                : <BranchForm key="new" onDone={reload} />}
+                ? <BranchForm key={editing._id} branch={editing} yourAddress={data?.yourAddress} onDone={() => { setEditing(null); reload(); }} onCancel={() => setEditing(null)} />
+                : <BranchForm key="new" yourAddress={data?.yourAddress} onDone={reload} />}
         </>
     );
 };

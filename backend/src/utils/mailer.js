@@ -1,5 +1,7 @@
 const nodemailer = require('nodemailer');
 const User = require('../models/User');
+const { EmailLog } = require('../models/Email');
+const { enabled } = require('../services/mailSettings');
 const { escapeHtml } = require('./http');
 
 const APPLICATION_ROLES = ['super_admin', 'admin', 'hr', 'recruiter', 'department_manager'];
@@ -27,6 +29,8 @@ const listFromEnv = (name, fallback) => {
 };
 
 const createTransporter = () => {
+    // For tests and the local demo: builds each message and sends nothing.
+    if (process.env.MAIL_CAPTURE === '1' && process.env.NODE_ENV !== 'production') return nodemailer.createTransport({ jsonTransport: true });
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) return null;
     const auth = { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS };
     if (process.env.SMTP_HOST) {
@@ -42,7 +46,22 @@ const createTransporter = () => {
     return nodemailer.createTransport({ service: 'gmail', auth });
 };
 
-const fromAddress = () => `"KAM Global AI" <${process.env.EMAIL_USER}>`;
+const fromAddress = () => `"KAM Global AI" <${process.env.EMAIL_USER || 'no-reply@localhost'}>`;
+
+const record = (message, status, meta, error = '') => EmailLog
+    .create({ ...meta, to: message.to, subject: String(message.subject || '').slice(0, 300), status, error: String(error).slice(0, 300) })
+    .catch((err) => console.error(`Email log failed: ${err.message}`));
+
+// Sends one message and writes it to the log, whether or not it went.
+const deliver = async (transporter, message, meta = {}) => {
+    try {
+        await transporter.sendMail({ ...message, from: fromAddress() });
+    } catch (err) {
+        await record(message, 'failed', meta, err.message);
+        throw err;
+    }
+    await record(message, 'sent', meta);
+};
 
 const layout = (title, body) => `<!DOCTYPE html><html><head><style>
     body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
@@ -72,35 +91,36 @@ const staffEmails = async (roles) => {
 
 let mailboxWarningShown = false;
 
-const sendEach = async (addresses, message) => {
+const sendEach = async (addresses, message, meta) => {
     const transporter = createTransporter();
     if (!transporter) {
         if (!mailboxWarningShown) {
             console.warn('Email skipped: set EMAIL_USER and EMAIL_PASS to send mail');
             mailboxWarningShown = true;
         }
+        await Promise.all(uniqueEmails(addresses).map((to) => record({ ...message, to }, 'skipped', meta, 'Email is not set up')));
         return;
     }
     const recipients = uniqueEmails(addresses);
     await Promise.all(recipients.map(async (to) => {
         try {
-            await transporter.sendMail({ ...message, from: fromAddress(), to });
+            await deliver(transporter, { ...message, to }, meta);
         } catch (err) {
             console.error(`Email to ${to} failed: ${err.message}`);
         }
     }));
 };
 
-const confirmToSender = (to, subject, title, paragraphs) => sendEach([to], {
-    subject,
-    html: layout(title, paragraphs.map((text) => `<p>${text}</p>`).join('')),
-});
+const confirmToSender = async (key, to, subject, title, paragraphs) => {
+    if (!await enabled(key)) return;
+    await sendEach([to], { subject, html: layout(title, paragraphs.map((text) => `<p>${text}</p>`).join('')) });
+};
 
 const mailReady = () => Boolean(createTransporter());
 // For mail a person is waiting on: throws when it could not be sent.
-const sendToCustomer = (to, subject, body, replyTo) => createTransporter().sendMail({
-    from: fromAddress(), to, subject, html: layout(subject, body), ...(EMAIL_RE.test(replyTo || '') && { replyTo }),
-});
+const sendToCustomer = (to, subject, body, replyTo, meta, attachments) => deliver(createTransporter(), {
+    to, subject, html: layout(subject, body), attachments, ...(EMAIL_RE.test(replyTo || '') && { replyTo }),
+}, meta);
 
 const sendNotice = (addresses, subject, paragraphs) => sendEach(addresses, {
     subject,
@@ -148,6 +168,7 @@ const notifyApplication = async ({ application, resumeFile, brand }) => {
     });
 
     await confirmToSender(
+        'application_received',
         a.email,
         `Application received - ${brand}`,
         'Application received',
@@ -226,6 +247,7 @@ const notifyEnquiry = async (contact) => {
 
     const firstName = String(contact.name || '').trim().split(/\s+/)[0] || 'there';
     await confirmToSender(
+        'enquiry_received',
         contact.email,
         `We received your message - KAM Global AI`,
         'Message received',

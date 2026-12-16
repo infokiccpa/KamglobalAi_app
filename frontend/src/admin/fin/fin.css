@@ -1,6 +1,6 @@
 .fin-line { display: grid; grid-template-columns: minmax(0, 3fr) repeat(4, minmax(0, 1fr)) auto; gap: 8px; margin-bottom: 8px; }
 .adm .fin-line input,
-.adm .fin-line select { min-width: 0; padding: 10px 12px; border: 1px solid var(--adm-line); border-radius: 10px; background: #fff; font: inherit; }
+.adm .fin-line select { min-width: 0; }
 .fin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
 .fin-sheet header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 2px solid var(--adm-line); }
 .adm .fin-sheet p { margin: 2px 0; white-space: pre-line; }
@@ -22,5 +22,14 @@
 
 @media print {
     .fin-noprint { display: none !important; }
-    .adm .fin-sheet { border: 0; box-shadow: none; padding: 0; }
+    .adm .fin-sheet { border: 0; box-shadow: none; padding: 0; background: #fff; }
 }
+
+.fin-rows { margin: 14px 0 0; padding: 0; border: 0; }
+.fin-rows legend { padding: 0; font-weight: 700; color: var(--adm-navy); }
+.fin-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.adm .fin-row input { flex: 1 1 140px; min-width: 0; }
+
+.adm .fin-row select { flex: 1 1 140px; min-width: 0; }
+.fin-einvoice { margin: 10px 0; overflow-wrap: anywhere; }
+.fin-qr { display: block; margin-top: 6px; }

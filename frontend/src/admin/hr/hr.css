@@ -1,10 +1,10 @@
 .hr-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .adm .hr-stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; padding: 0; list-style: none; }
-.hr-stats li { display: grid; min-width: 150px; padding: 12px 16px; border: 1px solid var(--adm-line, #e3e8f0); border-radius: 12px; }
+.hr-stats li { display: grid; flex: 1 1 180px; gap: 2px; min-width: 150px; padding: 14px 18px; border-radius: 14px; box-shadow: var(--adm-press-sm); }
 .hr-stats strong { font-size: 1.6rem; }
-.hr-stats small { color: #667085; }
+.hr-stats small { color: var(--adm-muted); }
 .adm .hr-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin: 12px 0; }
-.hr-facts dt { color: #667085; font-size: 0.82rem; }
+.hr-facts dt { color: var(--adm-muted); font-size: 0.82rem; }
 .adm .hr-facts dd { margin: 0; font-weight: 600; }
 .adm .hr-register th,
 .adm .hr-register td { padding: 6px 5px; text-align: center; white-space: nowrap; }
@@ -25,3 +25,5 @@
 .hr-node span { color: var(--adm-muted); font-size: 0.88rem; }
 
 .adm .hr-letter p { line-height: 1.6; overflow-wrap: anywhere; }
+
+.hr-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 14px; }

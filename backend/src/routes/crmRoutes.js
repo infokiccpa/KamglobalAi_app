@@ -6,6 +6,8 @@ const { grantFor, visibleOwners } = require('../services/access');
 const { loadLists } = require('../services/crmLists');
 const crm = require('../controllers/crmController');
 const settings = require('../controllers/crmSettingsController');
+const contracts = require('../controllers/crmContractController');
+const targets = require('../controllers/crmTargetController');
 
 const router = express.Router();
 
@@ -50,6 +52,12 @@ router.patch('/leads/:id', write, asyncHandler(crm.updateLead));
 router.delete('/leads/:id', need('delete'), asyncHandler(crm.deleteLead));
 router.post('/leads/:id/activities', write, asyncHandler(crm.addActivity));
 router.post('/leads/:id/deals', write, asyncHandler(crm.createDeal));
+router.get('/targets', asyncHandler(targets.listTargets));
+// The controller also checks that the person manages others.
+router.post('/targets', asyncHandler(targets.saveTarget));
+router.get('/contracts', asyncHandler(contracts.listContracts));
+router.post('/leads/:id/contracts', write, asyncHandler(contracts.createContract));
+router.patch('/contracts/:id', write, asyncHandler(contracts.updateContract));
 router.get('/deals', asyncHandler(crm.listDeals));
 router.patch('/deals/:id', write, asyncHandler(crm.updateDeal));
 

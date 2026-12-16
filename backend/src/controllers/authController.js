@@ -1,6 +1,11 @@
+const crypto = require('crypto');
 const User = require('../models/User');
+const { mailReady, sendToCustomer } = require('../utils/mailer');
+const { escapeHtml } = require('../utils/http');
+const Branch = require('../models/Branch');
+const Employee = require('../models/Employee');
 const { signToken } = require('../middleware/auth');
-const { sessionUser } = require('../services/access');
+const { sessionUser, mustEnableTwoFactor } = require('../services/access');
 const twoFactor = require('../services/twoFactor');
 const secrets = require('../services/secrets');
 const { audit } = require('../services/audit');
@@ -37,6 +42,64 @@ const login = async (req, res) => {
 
 // @route   GET /api/auth/me
 const me = async (req, res) => res.json({ success: true, user: await sessionUser(req.user) });
+
+// The signed-in person's own details. Nothing here belongs to anyone else.
+const EMPLOYEE_FIELDS = 'code designation department type status joinedOn workEmail personalEmail phone dob address emergencyName emergencyRelation emergencyPhone';
+
+// @route   GET /api/auth/profile
+const profile = async (req, res) => {
+    const { user } = req;
+    // Personal records wait until a required second sign-in step is on.
+    const locked = await mustEnableTwoFactor(user);
+    const [branch, manager, employee] = await Promise.all([
+        user.branch ? Branch.findById(user.branch).select('name').lean() : null,
+        user.reportsTo ? User.findById(user.reportsTo).select('name').lean() : null,
+        locked ? null : Employee.findOne({ user: user._id }).select(EMPLOYEE_FIELDS).lean(),
+    ]);
+    res.json({
+        success: true,
+        data: {
+            account: {
+                branch: branch?.name || '', reportsTo: manager?.name || '',
+                createdAt: user.createdAt, lastLoginAt: user.lastLoginAt || null, passwordChangedAt: user.passwordChangedAt || null,
+            },
+            employee,
+        },
+    });
+};
+
+const RESET_MINUTES = 30;
+const hashOf = (token) => crypto.createHash('sha256').update(String(token)).digest('hex');
+
+// @route   POST /api/auth/forgot   { email }
+// The answer is the same whether or not the address has an account.
+const forgotPassword = async (req, res) => {
+    if (!mailReady()) return res.status(503).json({ success: false, error: 'Email is not set up. Ask your Super Admin to reset the password.' });
+    const user = await User.findOne({ email: String(req.body?.email || '').toLowerCase().trim(), active: true });
+    if (user) {
+        const token = crypto.randomBytes(32).toString('hex');
+        await User.updateOne({ _id: user._id }, { reset: { hash: hashOf(token), expires: Date.now() + RESET_MINUTES * 60000 } });
+        const link = `${process.env.SITE_URL || 'https://kamglobalai.com'}/admin?reset=${token}`;
+        // Not awaited, so the reply takes the same time for an unknown address.
+        sendToCustomer(user.email, 'Set a new password', `<p>Hello ${escapeHtml(user.name)},</p><p><a href="${escapeHtml(link)}">Set a new password</a>. The link works once, for ${RESET_MINUTES} minutes.</p><p>If you did not ask for this, ignore this email.</p>`)
+            .catch((err) => console.error(`Reset email failed: ${err.message}`));
+    }
+    return res.json({ success: true, message: 'If that address has an account, a link has been sent to it.' });
+};
+
+// @route   POST /api/auth/reset   { token, password }
+const resetPassword = async (req, res) => {
+    const { token, password } = req.body || {};
+    if (!validPassword(password)) return res.status(400).json({ success: false, error: PASSWORD_RULE });
+    // Taken off the account in the same step, so a link cannot be used twice.
+    const user = await User.findOneAndUpdate({ 'reset.hash': hashOf(token), 'reset.expires': { $gt: Date.now() }, active: true }, { $unset: { reset: 1 } });
+    if (!user) return res.status(400).json({ success: false, error: 'This link has been used or has run out. Ask for a new one.' });
+    await user.setPassword(password);
+    await user.save();
+    req.user = user;
+    await audit(req, 'reset', 'password', { id: user._id, label: user.email });
+    return res.json({ success: true });
+};
 
 // @route   PUT /api/auth/password
 const changePassword = async (req, res) => {
@@ -87,4 +150,4 @@ const disableTwoFactor = async (req, res) => {
     res.json({ success: true });
 };
 
-module.exports = { login, me, changePassword, setupTwoFactor, enableTwoFactor, disableTwoFactor, validPassword, PASSWORD_RULE };
+module.exports = { login, me, profile, forgotPassword, resetPassword, changePassword, setupTwoFactor, enableTwoFactor, disableTwoFactor, validPassword, PASSWORD_RULE };

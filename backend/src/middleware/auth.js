@@ -42,7 +42,7 @@ const protect = async (req, res, next) => {
         // Loaded here because the permission service is only needed for this check.
         const { mustEnableTwoFactor } = require('../services/access');
         if (req.baseUrl !== '/api/auth' && await mustEnableTwoFactor(user)) {
-            return res.status(403).json({ success: false, error: 'Turn on two-step sign-in under My account to continue' });
+            return res.status(403).json({ success: false, error: 'Turn on two-step sign-in under My profile to continue' });
         }
         next();
     } catch {

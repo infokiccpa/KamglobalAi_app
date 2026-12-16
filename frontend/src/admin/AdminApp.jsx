@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Routes, Route, NavLink, Navigate, Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { LayoutDashboard, Briefcase, Inbox, MessageSquare, Users, KeyRound, LogOut, Menu, X, ExternalLink, FolderOpen, Newspaper, Megaphone, Target, Building2, Kanban, AlarmClock, Handshake, Settings2, Landmark, History, UserRound, IdCard, CheckSquare, CalendarDays, SlidersHorizontal, PieChart, FileText, Contact, Network, ReceiptText, Wallet, Cog } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Inbox, MessageSquare, Users, LogOut, Menu, X, ExternalLink, FolderOpen, Newspaper, Megaphone, Target, Building2, Kanban, AlarmClock, Handshake, Settings2, Landmark, History, UserRound, IdCard, CheckSquare, CalendarDays, SlidersHorizontal, PieChart, FileText, Contact, Network, FileSignature, Gauge, Banknote, Laptop, Star, GraduationCap, Clock, DoorOpen, Goal, Scale, PiggyBank, BookOpen, Send, ReceiptText, Wallet, Cog, ChevronDown, Globe, UserCheck, ShieldCheck, HandCoins } from 'lucide-react';
 import { useSession, clearSession, saveSession, adminRequest, isSuperAdmin, can, roleLabel, isCrmOnly, isCurrent } from './session';
 import AdminLogin from './AdminLogin';
 import Dashboard from './Dashboard';
@@ -20,6 +20,25 @@ import CrmLeads from './crm/Leads';
 import CrmLeadDetail from './crm/LeadDetail';
 import CrmPipeline from './crm/Pipeline';
 import CrmDeals from './crm/Deals';
+import CrmContracts from './crm/Contracts';
+import Notifications from './core/Notifications';
+import SearchBox from './core/SearchBox';
+import Announcements from './core/Announcements';
+import FinAdvances from './fin/Advances';
+import PayLoans from './pay/Loans';
+import EmailAdmin from './core/EmailAdmin';
+import Payroll from './pay/Payroll';
+import PayRun from './pay/Run';
+import PaySetup from './pay/Setup';
+import Assets from './hr/Assets';
+import Reviews from './hr/Reviews';
+import Training from './hr/Training';
+import Timesheets from './hr/Timesheets';
+import Exits from './hr/Exits';
+import Targets from './crm/Targets';
+import FinBank from './fin/Bank';
+import FinBudgets from './fin/Budgets';
+import FinBooks from './fin/Books';
 import CrmSettings from './crm/Settings';
 import Branches from './core/Branches';
 import AuditLog from './core/AuditLog';
@@ -43,37 +62,117 @@ import './crm/crm.css';
 import './hr/hr.css';
 import './fin/fin.css';
 
+// The sidebar, module by module. A person sees a module only if it holds something their role may open.
 const NAV = [
-    { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true, staffOnly: true },
-    { to: '/admin/me', label: 'My HR', icon: UserRound, area: 'self' },
-    { to: '/admin/jobs', label: 'Job openings', icon: Briefcase, area: 'jobs' },
-    { to: '/admin/applications', label: 'Applications', icon: Inbox, area: 'applications' },
-    { to: '/admin/enquiries', label: 'Enquiries', icon: MessageSquare, area: 'enquiries' },
-    { to: '/admin/crm', label: 'CRM overview', icon: Target, area: 'crm', end: true },
-    { to: '/admin/crm/leads', label: 'Leads', icon: Building2, area: 'crm' },
-    { to: '/admin/crm/pipeline', label: 'Sales pipeline', icon: Kanban, area: 'crm' },
-    { to: '/admin/crm/followups', label: 'Follow-ups', icon: AlarmClock, area: 'crm' },
-    { to: '/admin/crm/deals', label: 'Deals', icon: Handshake, area: 'crm' },
-    { to: '/admin/crm/settings', label: 'CRM settings', icon: Settings2, superOnly: true },
-    { to: '/admin/hr/employees', label: 'Employees', icon: IdCard, area: 'hrm' },
-    { to: '/admin/hr/org', label: 'Org chart', icon: Network, area: 'hrm' },
-    { to: '/admin/hr/approvals', label: 'Approvals', icon: CheckSquare, area: 'hrm', level: 'approve' },
-    { to: '/admin/hr/attendance', label: 'Attendance', icon: CalendarDays, area: 'hrm' },
-    { to: '/admin/hr/settings', label: 'HR settings', icon: SlidersHorizontal, area: 'hrm', level: 'write' },
-    { to: '/admin/fin', label: 'Finance overview', icon: PieChart, area: 'fin', end: true },
-    { to: '/admin/fin/documents', label: 'Quotes & invoices', icon: FileText, area: 'fin' },
-    { to: '/admin/fin/parties', label: 'Customers & vendors', icon: Contact, area: 'fin' },
-    { to: '/admin/fin/bills', label: 'Vendor bills', icon: ReceiptText, area: 'fin' },
-    { to: '/admin/fin/claims', label: 'Expense claims', icon: Wallet, area: 'fin' },
-    { to: '/admin/fin/settings', label: 'Finance settings', icon: Cog, area: 'fin', level: 'approve' },
-    { to: '/admin/resources', label: 'Resources', icon: FolderOpen, area: 'resources' },
-    { to: '/admin/articles', label: 'Articles', icon: Newspaper, area: 'resources' },
-    { to: '/admin/ads', label: 'Ads', icon: Megaphone, area: 'resources' },
-    { to: '/admin/users', label: 'Users & access', icon: Users, superOnly: true },
-    { to: '/admin/branches', label: 'Branches', icon: Landmark, superOnly: true },
-    { to: '/admin/audit', label: 'Audit log', icon: History, area: 'audit' },
-    { to: '/admin/account', label: 'My account', icon: KeyRound },
+    { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
+    {
+        label: 'My work', icon: UserCheck, items: [
+            { to: '/admin/me', label: 'My HR', icon: UserRound, area: 'self' },
+            { to: '/admin/announcements', label: 'Announcements', icon: Megaphone },
+            { to: '/admin/timesheets', label: 'Timesheets', icon: Clock, show: (u) => can(u, 'self') || can(u, 'hrm') },
+            { to: '/admin/reviews', label: 'Reviews', icon: Star, show: (u) => can(u, 'self') || can(u, 'hrm') },
+            { to: '/admin/training', label: 'Training', icon: GraduationCap, show: (u) => can(u, 'self') || can(u, 'hrm') },
+        ],
+    },
+    {
+        label: 'CRM', icon: Target, items: [
+            { to: '/admin/crm', label: 'CRM overview', icon: Target, area: 'crm', end: true },
+            { to: '/admin/crm/leads', label: 'Leads', icon: Building2, area: 'crm' },
+            { to: '/admin/crm/pipeline', label: 'Sales pipeline', icon: Kanban, area: 'crm' },
+            { to: '/admin/crm/followups', label: 'Follow-ups', icon: AlarmClock, area: 'crm' },
+            { to: '/admin/crm/deals', label: 'Deals', icon: Handshake, area: 'crm' },
+            { to: '/admin/crm/contracts', label: 'Contracts', icon: FileSignature, area: 'crm' },
+            { to: '/admin/crm/targets', label: 'Sales targets', icon: Goal, area: 'crm' },
+            { to: '/admin/crm/settings', label: 'CRM settings', icon: Settings2, superOnly: true },
+        ],
+    },
+    {
+        label: 'HR & payroll', icon: IdCard, items: [
+            { to: '/admin/hr/employees', label: 'Employees', icon: IdCard, area: 'hrm' },
+            { to: '/admin/hr/org', label: 'Org chart', icon: Network, area: 'hrm' },
+            { to: '/admin/hr/approvals', label: 'Approvals', icon: CheckSquare, area: 'hrm', level: 'approve' },
+            { to: '/admin/hr/attendance', label: 'Attendance', icon: CalendarDays, area: 'hrm' },
+            { to: '/admin/pay', label: 'Payroll', icon: Banknote, area: 'pay' },
+            { to: '/admin/hr/assets', label: 'Assets', icon: Laptop, area: 'hrm' },
+            { to: '/admin/hr/exits', label: 'Exits', icon: DoorOpen, show: (u) => can(u, 'hrm') && can(u, 'hrm', 'sensitive') },
+            { to: '/admin/hr/settings', label: 'HR settings', icon: SlidersHorizontal, area: 'hrm', level: 'write' },
+        ],
+    },
+    {
+        label: 'Finance', icon: PieChart, items: [
+            { to: '/admin/fin', label: 'Finance overview', icon: PieChart, area: 'fin', end: true },
+            { to: '/admin/fin/documents', label: 'Quotes & invoices', icon: FileText, area: 'fin' },
+            { to: '/admin/fin/parties', label: 'Customers & vendors', icon: Contact, area: 'fin' },
+            { to: '/admin/fin/bills', label: 'Vendor bills', icon: ReceiptText, area: 'fin' },
+            { to: '/admin/fin/advances', label: 'Advances', icon: HandCoins, area: 'fin' },
+            { to: '/admin/fin/claims', label: 'Expense claims', icon: Wallet, area: 'fin' },
+            { to: '/admin/fin/bank', label: 'Bank', icon: Scale, area: 'fin' },
+            { to: '/admin/fin/budgets', label: 'Budgets', icon: PiggyBank, area: 'fin' },
+            { to: '/admin/fin/books', label: 'Books', icon: BookOpen, show: (u) => Boolean(u.fin?.includes('export')) },
+            { to: '/admin/fin/settings', label: 'Finance settings', icon: Cog, area: 'fin', level: 'approve' },
+        ],
+    },
+    {
+        label: 'Recruitment', icon: Briefcase, items: [
+            { to: '/admin/jobs', label: 'Job openings', icon: Briefcase, area: 'jobs', staffOnly: true },
+            { to: '/admin/applications', label: 'Applications', icon: Inbox, area: 'applications' },
+        ],
+    },
+    {
+        label: 'Website', icon: Globe, items: [
+            { to: '/admin/enquiries', label: 'Enquiries', icon: MessageSquare, area: 'enquiries' },
+            { to: '/admin/resources', label: 'Resources', icon: FolderOpen, area: 'resources' },
+            { to: '/admin/articles', label: 'Articles', icon: Newspaper, area: 'resources' },
+            { to: '/admin/ads', label: 'Ads', icon: Megaphone, area: 'resources' },
+        ],
+    },
+    {
+        label: 'Administration', icon: ShieldCheck, items: [
+            { to: '/admin/users', label: 'Users & access', icon: Users, superOnly: true },
+            { to: '/admin/branches', label: 'Branches', icon: Landmark, superOnly: true },
+            { to: '/admin/email', label: 'Email', icon: Send, superOnly: true },
+            { to: '/admin/audit', label: 'Audit log', icon: History, area: 'audit' },
+        ],
+    },
+    { to: '/admin/account', label: 'My profile', icon: UserRound },
 ];
+
+const allowed = (user, locked) => (n) => (!locked || n.to === '/admin/account') && (!n.staffOnly || !isCrmOnly(user))
+    && (!n.superOnly || isSuperAdmin(user)) && (!n.area || can(user, n.area, n.level)) && (!n.show || n.show(user));
+const holds = (path) => (n) => (n.end ? path === n.to : path === n.to || path.startsWith(`${n.to}/`));
+
+const SideNav = ({ user, locked, onPick }) => {
+    const { pathname } = useLocation();
+    const groups = NAV.map((n) => (n.items ? { ...n, items: n.items.filter(allowed(user, locked)) } : n))
+        .filter((n) => (n.items ? n.items.length : allowed(user, locked)(n)));
+    const current = groups.find((g) => g.items?.some(holds(pathname)))?.label;
+    // What the person opened or closed themselves; the module of the open page starts open.
+    const [chosen, setChosen] = useState({});
+    const link = ({ to, label, icon: Icon, end }) => (
+        <NavLink key={to} to={to} end={end} onClick={onPick}>
+            <Icon size={18} aria-hidden="true" /> {label}
+        </NavLink>
+    );
+
+    return (
+        <nav>
+            {groups.map((g) => {
+                if (!g.items) return link(g);
+                const open = chosen[g.label] ?? g.label === current;
+                const id = `nav-${g.label.replace(/\W+/g, '-').toLowerCase()}`;
+                return (
+                    <div className="adm-group" key={g.label}>
+                        <button type="button" className="adm-group-head" aria-expanded={open} aria-controls={id} onClick={() => setChosen((c) => ({ ...c, [g.label]: !open }))}>
+                            <g.icon size={18} aria-hidden="true" /> {g.label}
+                            <ChevronDown size={16} className="adm-chevron" aria-hidden="true" />
+                        </button>
+                        <div className="adm-group-items" id={id} hidden={!open}>{g.items.map(link)}</div>
+                    </div>
+                );
+            })}
+        </nav>
+    );
+};
 
 const AdminShell = ({ session }) => {
     const { user } = session;
@@ -96,35 +195,29 @@ const AdminShell = ({ session }) => {
                     <span>KAM Global <small>Admin</small></span>
                     <button type="button" className="adm-nav-close" aria-label="Close menu" onClick={() => setOpen(false)}><X size={20} /></button>
                 </div>
-                <nav>
-                    {NAV.filter((n) => (!locked || n.to === '/admin/account') && (!n.staffOnly || !isCrmOnly(user)) && (!n.superOnly || isSuperAdmin(user)) && (!n.area || can(user, n.area, n.level))).map(({ to, label, icon: Icon, end }) => (
-                        <NavLink key={to} to={to} end={end} onClick={() => setOpen(false)}>
-                            <Icon size={18} aria-hidden="true" /> {label}
-                        </NavLink>
-                    ))}
-                </nav>
+                <SideNav user={user} locked={locked} onPick={() => setOpen(false)} />
                 <div className="adm-side-foot">
                     <Link to="/" target="_blank" rel="noopener"><ExternalLink size={16} aria-hidden="true" /> View website</Link>
+                    <button type="button" onClick={clearSession}><LogOut size={16} aria-hidden="true" /> Sign out</button>
                 </div>
             </aside>
             <div className="adm-main">
                 <div className="adm-topbar">
                     <button type="button" className="adm-nav-open" aria-label="Open menu" onClick={() => setOpen(true)}><Menu size={20} /></button>
-                    <div className="adm-user">
+                    {!locked && <SearchBox />}
+                    {!locked && <Notifications />}
+                    <Link to="/admin/account" className="adm-user" title="My profile">
                         <span className="adm-avatar" aria-hidden="true">{user.name?.[0]?.toUpperCase() || 'A'}</span>
                         <span>
                             <strong>{user.name}</strong>
                             <small>{roleLabel(user)}</small>
                         </span>
-                    </div>
-                    <button type="button" className="adm-btn adm-btn--ghost" onClick={clearSession}>
-                        <LogOut size={16} aria-hidden="true" /> Sign out
-                    </button>
+                    </Link>
                 </div>
                 <div className="adm-content">
                     {locked && pathname !== '/admin/account' ? <Navigate to="/admin/account" replace /> : (
                         <Routes>
-                            <Route index element={isCrmOnly(user) ? <Navigate to={can(user, 'self') ? '/admin/me' : can(user, 'fin') ? '/admin/fin' : can(user, 'crm') ? '/admin/crm' : can(user, 'hrm') ? '/admin/hr/employees' : '/admin/account'} replace /> : <Dashboard user={user} />} />
+                            <Route index element={<Dashboard user={user} />} />
                             <Route path="jobs" element={<JobsAdmin user={user} />} />
                             <Route path="jobs/new" element={<JobEditor user={user} />} />
                             <Route path="jobs/:id" element={<JobEditor user={user} />} />
@@ -137,6 +230,24 @@ const AdminShell = ({ session }) => {
                             <Route path="crm/followups" element={can(user, 'crm') ? <CrmLeads key="followups" user={user} followups /> : <Navigate to="/admin" replace />} />
                             <Route path="crm/pipeline" element={can(user, 'crm') ? <CrmPipeline user={user} /> : <Navigate to="/admin" replace />} />
                             <Route path="crm/deals" element={can(user, 'crm') ? <CrmDeals user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="crm/contracts" element={can(user, 'crm') ? <CrmContracts user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="overview" element={<Navigate to="/admin" replace />} />
+                            <Route path="announcements" element={<Announcements />} />
+                            <Route path="fin/advances" element={can(user, 'fin') ? <FinAdvances user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="pay/loans" element={can(user, 'pay') ? <PayLoans user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="email" element={user.role === 'super_admin' ? <EmailAdmin /> : <Navigate to="/admin" replace />} />
+                            <Route path="timesheets" element={<Timesheets user={user} />} />
+                            <Route path="reviews" element={<Reviews user={user} />} />
+                            <Route path="training" element={<Training user={user} />} />
+                            <Route path="hr/assets" element={can(user, 'hrm') ? <Assets user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="hr/exits" element={can(user, 'hrm') ? <Exits user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="pay" element={can(user, 'pay') ? <Payroll user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="pay/setup" element={can(user, 'pay') ? <PaySetup user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="pay/runs/:id" element={can(user, 'pay') ? <PayRun user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="crm/targets" element={can(user, 'crm') ? <Targets /> : <Navigate to="/admin" replace />} />
+                            <Route path="fin/bank" element={can(user, 'fin') ? <FinBank user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="fin/budgets" element={can(user, 'fin') ? <FinBudgets user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="fin/books" element={can(user, 'fin') ? <FinBooks user={user} /> : <Navigate to="/admin" replace />} />
                             <Route path="crm/settings" element={isSuperAdmin(user) ? <CrmSettings /> : <Navigate to="/admin" replace />} />
                             <Route path="resources" element={can(user, 'resources') ? <ResourcesAdmin user={user} /> : <Navigate to="/admin" replace />} />
                             <Route path="articles" element={can(user, 'resources') ? <PostsAdmin user={user} /> : <Navigate to="/admin" replace />} />

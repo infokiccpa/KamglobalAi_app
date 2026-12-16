@@ -18,6 +18,8 @@ const HrSettings = ({ user }) => {
     const [steps, setSteps] = useState(null);
     const [stepsSaved, setStepsSaved] = useState(false);
     const [letter, setLetter] = useState(null);
+    const [lists, setLists] = useState({});
+    const [listsSaved, setListsSaved] = useState(false);
     const [letterSaved, setLetterSaved] = useState(false);
     const branchName = (id) => branches.find((b) => b._id === id)?.name || 'All branches';
     const setT = (key) => (e) => setType((t) => ({ ...t, [key]: e.target.value }));
@@ -58,6 +60,16 @@ const HrSettings = ({ user }) => {
         if (await send('/offer-template', { method: 'PUT', body: { text: letter ?? view.offerTemplate } })) {
             setLetter(null);
             setLetterSaved(true);
+        }
+    };
+
+    const listText = (key) => lists[key] ?? (view?.[key] || []).join('\n');
+    const saveLists = async (e) => {
+        e.preventDefault();
+        const body = { departments: listText('departments').split('\n'), designations: listText('designations').split('\n') };
+        if (await send('/lists', { method: 'PUT', body })) {
+            setLists({});
+            setListsSaved(true);
         }
     };
 
@@ -143,6 +155,22 @@ const HrSettings = ({ user }) => {
                         </div>
                         <div className="adm-form-actions">
                             <button type="submit" className="adm-btn adm-btn--primary">Add holiday</button>
+                        </div>
+                    </form>
+
+                    <form className="adm-card adm-form" onSubmit={saveLists}>
+                        <h2>Departments and designations</h2>
+                        <p className="adm-muted">Offered as suggestions on the employee form. One per line.</p>
+                        <div className="adm-grid">
+                            {[['departments', 'Departments'], ['designations', 'Designations']].map(([key, title]) => (
+                                <Field key={key} label={title}>
+                                    <textarea rows={6} value={listText(key)} onChange={(e) => { setLists((l) => ({ ...l, [key]: e.target.value })); setListsSaved(false); }} />
+                                </Field>
+                            ))}
+                        </div>
+                        {listsSaved && <p className="adm-success" role="status">Lists saved.</p>}
+                        <div className="adm-form-actions">
+                            <button type="submit" className="adm-btn adm-btn--primary">Save lists</button>
                         </div>
                     </form>
 

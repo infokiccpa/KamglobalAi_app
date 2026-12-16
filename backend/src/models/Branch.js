@@ -11,6 +11,13 @@ const branchSchema = new mongoose.Schema(
         weekend: [{ type: Number, min: 0, max: 6 }], // 0 = Sunday
         shiftStart: { type: String, default: '09:30', match: [/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:MM'] },
         active: { type: Boolean, default: true },
+        // Check-in limits. Empty = from anywhere.
+        officeIps: [{ type: String, trim: true, maxlength: 45 }],
+        officeLocation: {
+            lat: { type: Number, min: -90, max: 90 },
+            lng: { type: Number, min: -180, max: 180 },
+            radius: { type: Number, min: 0, max: 100000 },
+        },
     },
     { timestamps: true }
 );

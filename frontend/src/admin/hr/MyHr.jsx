@@ -1,6 +1,7 @@
 import { useAdminData } from '../useAdminData';
 import { PageTitle, Spinner, ErrorNote } from '../AdminUi';
 import LeavePanel from './LeavePanel';
+import Payslips from '../pay/Payslips';
 import { MyClaims } from '../fin/Claims';
 import AttendancePanel from './AttendancePanel';
 import { PrivateDetails, Documents } from './Documents';
@@ -15,6 +16,7 @@ const Profile = ({ id }) => {
 
     return (
         <>
+            <Payslips name={e.name} code={e.code} />
             <section className="adm-card">
                 <h2>My profile</h2>
                 <dl className="hr-facts">

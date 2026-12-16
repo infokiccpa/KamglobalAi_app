@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Download, Mail, Phone, Send, Loader } from 'lucide-react';
 import { useAdminData } from './useAdminData';
-import { adminRequest, canEdit, downloadFile } from './session';
+import { adminRequest, can, canEdit, downloadFile } from './session';
+import HireCard from './hr/HireCard';
+import EmailBox from './core/EmailBox';
 import { PageTitle, Spinner, ErrorNote, Badge, Field } from './AdminUi';
 import { APP_STATUSES, INTERVIEW_MODES, INTERVIEW_OUTCOMES, INTERVIEW_ROUNDS, appStatusLabel, boardLabel, formatDate, serviceLineLabel } from './format';
 
@@ -118,6 +120,8 @@ const ApplicationDetail = ({ user }) => {
                         </>
                     )}
                 </section>
+                {a.status === 'hired' && can(user, 'hrm', 'write') && <HireCard applicationId={a._id} />}
+                {editable && <EmailBox key={id} type="application" id={id} onSent={reload} />}
                 <section className="adm-card">
                     <h2>Status</h2>
                     <p><Badge value={a.status} label={appStatusLabel(a.status)} /></p>

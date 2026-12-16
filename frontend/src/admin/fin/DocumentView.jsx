@@ -8,9 +8,11 @@ import { showDay } from '../hr/shared';
 import DocumentForm from './DocumentForm';
 import StatusBadge from './StatusBadge';
 import { RepeatForm } from './Repeating';
+import EInvoice from './EInvoice';
+import QrCode from './QrCode';
 import { FIN, KIND_LABELS, METHODS, amt, useFinMeta } from './shared';
 
-export const PaymentForm = ({ due, currency, onSave, withTds }) => {
+export const PaymentForm = ({ due, currency, onSave, tdsLabel }) => {
     const [form, setForm] = useState(() => ({ date: dateInput(new Date()), amount: due, tds: '', method: METHODS[0], reference: '' }));
     const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
     return (
@@ -18,7 +20,7 @@ export const PaymentForm = ({ due, currency, onSave, withTds }) => {
             <div className="adm-grid">
                 <Field label="Payment date *"><input type="date" required value={form.date} onChange={set('date')} /></Field>
                 <Field label={`Amount (${currency}) *`}><input type="number" min="0" step="any" required value={form.amount} onChange={set('amount')} /></Field>
-                {withTds && <Field label="TDS deducted by customer"><input type="number" min="0" step="any" value={form.tds} onChange={set('tds')} /></Field>}
+                {tdsLabel && <Field label={tdsLabel}><input type="number" min="0" step="any" value={form.tds} onChange={set('tds')} /></Field>}
                 <Field label="Method"><select value={form.method} onChange={set('method')}>{METHODS.map((m) => <option key={m} value={m}>{m}</option>)}</select></Field>
                 <Field label="Reference"><input maxLength={100} value={form.reference} onChange={set('reference')} /></Field>
             </div>
@@ -77,6 +79,14 @@ const Sheet = ({ d }) => {
                 <div className="fin-grand"><dt>Total</dt><dd>{amt(d.total, currency)}</dd></div>
             </dl>
             <p><b>In words:</b> {d.inWords}</p>
+            {d.currency !== d.baseCurrency && d.baseTotal !== null && <p>Equivalent: {amt(d.baseTotal, d.baseCurrency)} at 1 {d.currency} = {d.rate} {d.baseCurrency}</p>}
+            {d.einvoice?.irn && (
+                <div className="fin-einvoice">
+                    <p>IRN: {d.einvoice.irn}</p>
+                    {d.einvoice.ackNo && <p>Ack: {d.einvoice.ackNo} {d.einvoice.ackDate}</p>}
+                    {d.einvoice.qr && <QrCode text={d.einvoice.qr} />}
+                </div>
+            )}
             {d.taxType === 'export' && seller.exportNote && <p>{seller.exportNote}</p>}
             {d.notes && <p>{d.notes}</p>}
             {d.kind !== 'credit_note' && seller.bankDetails && <p><b>Payment to:</b> {seller.bankDetails}</p>}
@@ -148,6 +158,7 @@ const DocumentView = ({ user }) => {
                             {button('Rejected', () => act(`/documents/${id}/answer`, { body: { status: 'rejected' } }))}
                         </>
                     )}
+                    {d.kind === 'quote' && ['issued', 'rejected'].includes(d.status) && edit && button('New version', () => open(`/documents/${id}/revise`))}
                     {d.kind === 'quote' && ['issued', 'accepted'].includes(d.status) && edit && button('Make invoice', () => open(`/documents/${id}/convert`))}
                     {d.kind === 'invoice' && d.status === 'issued' && d.outstanding > 0 && edit && button('Credit note', () => open(`/documents/${id}/credit-note`))}
                     {['issued', 'accepted'].includes(d.status) && approve && button('Cancel document', () => act(`/documents/${id}/cancel`, {}, 'Cancel this document? Its number stays used.'))}
@@ -198,9 +209,10 @@ const DocumentView = ({ user }) => {
                             </table>
                         </div>
                     )}
-                    {edit && d.outstanding > 0 && <PaymentForm key={d.outstanding} due={d.outstanding} currency={d.currency} withTds onSave={(body) => act(`/documents/${id}/payments`, { body })} />}
+                    {edit && d.outstanding > 0 && <PaymentForm key={d.outstanding} due={d.outstanding} currency={d.currency} tdsLabel="TDS deducted by customer" onSave={(body) => act(`/documents/${id}/payments`, { body })} />}
                 </section>
             )}
+            {d.country === 'IN' && d.kind !== 'quote' && d.number && d.status !== 'cancelled' && !d.opening && <EInvoice key={`${id}-e`} doc={d} user={user} onSaved={reload} />}
             {d.kind === 'invoice' && d.status === 'issued' && edit && (d.repeats
                 ? <p className="adm-muted fin-noprint">This invoice repeats. See or stop it under <Link to="/admin/fin/documents">Quotes &amp; invoices</Link>.</p>
                 : <RepeatForm key={id} id={id} onSaved={reload} />)}

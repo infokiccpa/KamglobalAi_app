@@ -119,6 +119,7 @@ const Bills = ({ user }) => {
                         key={`${target._id}-${target.outstanding}`}
                         due={target.outstanding}
                         currency={target.currency}
+                        tdsLabel="TDS you deduct from the vendor"
                         onSave={(body) => act(async () => { await adminRequest(`${FIN}/bills/${target._id}/payments`, { body }); setPaying(''); })}
                     />
                 </section>

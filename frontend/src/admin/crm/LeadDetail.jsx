@@ -6,6 +6,9 @@ import { adminRequest, can } from '../session';
 import { PageTitle, Spinner, ErrorNote, Badge, Field } from '../AdminUi';
 import { formatDate } from '../format';
 import LeadForm from './LeadForm';
+import LeadContacts from './LeadContacts';
+import EmailBox from '../core/EmailBox';
+import { LeadContracts } from './Contracts';
 import { CRM, useCrmMeta, money, label, webLink, followupValue } from './shared';
 
 const BLANK_NOTE = { type: 'note', text: '', nextFollowupAt: '', nextAction: '' };
@@ -97,9 +100,12 @@ const LeadDetail = ({ user }) => {
                     <fieldset className="crm-plain" disabled={!editable}>
                         <LeadForm key={`${saved}-${lead.updatedAt}`} lead={lead} meta={meta} onSave={save} submitLabel="Save changes" readOnly={!editable} />
                     </fieldset>
+                    <LeadContacts contacts={lead.contacts} editable={editable} onSave={async (contacts) => { await adminRequest(`${CRM}/leads/${id}`, { method: 'PATCH', body: { contacts } }); reload(); }} />
+                    <LeadContracts lead={lead} editable={editable} />
                 </div>
 
                 <div>
+                    {editable && <EmailBox key={id} type="lead" id={id} onSent={reload} />}
                     <section className="adm-card">
                         <h2>Activity</h2>
                         {editable && (

@@ -62,6 +62,7 @@ const buildBill = async (req) => {
     if (billNo && await Bill.exists({ vendor: vendor._id, billNo, status: 'open' })) return { error: 'This bill of this vendor is already entered' };
     return {
         bill: new Bill({
+            exchangeRate: await fin.rateOn(currency, branch.currency, body.date),
             branch: branch._id, vendor: vendor._id, billNo, date: body.date, dueDate: body.dueDate || '', category: body.category,
             currency, amount, tax, total: amount + tax, note: body.note, createdBy: req.user._id, ...fileFields(req.file),
         }),
@@ -188,6 +189,12 @@ const decideClaim = async (req, res) => {
     if (!found) return fail(res, 404, 'Claim not found');
     const { claim, own, managed } = found;
     const { status, note = '' } = req.body || {};
+    // A manager's say ends at the branch limit; above it Finance decides.
+    if (status === 'approved' && !own && !req.fin.includes('approve')) {
+        const branch = await Branch.findById(claim.branch);
+        const limit = (await fin.companyFor(branch)).managerClaimLimit;
+        if (limit && claim.amount > fin.toMinor(limit, claim.currency)) return fail(res, 403, `Above ${claim.currency} ${limit} Finance has to approve`);
+    }
     if (status === 'cancelled') {
         if (!own) return fail(res, 403, 'Only the person who claimed it can cancel it');
     } else if (['approved', 'rejected'].includes(status)) {
@@ -217,6 +224,7 @@ const payClaim = async (req, res) => {
     if (!updated) return fail(res, 400, 'Only an approved claim can be paid');
     await Payment.create({ direction: 'out', branch: claim.branch, date, currency: claim.currency, amount: claim.amount, method, reference, claim: claim._id, createdBy: req.user._id });
     await audit(req, 'pay', 'expense', claimLabel(updated, claim.employee.name));
+    notify.toEmployee(claim.employee, 'Your expense claim was paid', [`${updated.category} of ${updated.date}, paid on ${date}.`]);
     res.json({ success: true, data: presentClaim(updated) });
 };
 

@@ -1,10 +1,13 @@
 const express = require('express');
-const { protect } = require('../middleware/auth');
+const { protect, authorize } = require('../middleware/auth');
+const { rolesWith } = require('../permissions');
 const { asyncHandler } = require('../utils/http');
 const { privateUpload } = require('../utils/upload');
 const { grantFor } = require('../services/access');
 const people = require('../controllers/hrController');
 const time = require('../controllers/timeController');
+const extras = require('../controllers/extrasController');
+const imports = require('../controllers/importController');
 
 const router = express.Router();
 
@@ -34,6 +37,28 @@ router.get('/employees/:id', asyncHandler(people.getEmployee));
 router.get('/employees/:id/private', asyncHandler(people.readPrivate));
 router.get('/documents/:id', asyncHandler(people.downloadDocument));
 
+// Reviews, training and timesheets: everyone sees their own.
+router.get('/reviews', asyncHandler(extras.listReviews));
+router.patch('/reviews/:id', asyncHandler(extras.updateReview));
+router.get('/training', asyncHandler(extras.listTraining));
+router.get('/timesheets', asyncHandler(extras.listTimesheets));
+router.post('/timesheets', asyncHandler(extras.addTimesheet));
+router.patch('/timesheets/:id', need('approve'), asyncHandler(extras.decideTimesheet));
+router.post('/timesheets/invoice', asyncHandler(extras.invoiceHours));
+
+router.post('/reviews', need('approve'), asyncHandler(extras.createReview));
+router.post('/training', need('edit'), asyncHandler(extras.saveTraining));
+router.patch('/training/:id', need('edit'), asyncHandler(extras.saveTraining));
+router.get('/assets', need('view'), asyncHandler(extras.listAssets));
+router.post('/assets', need('edit'), asyncHandler(extras.saveAsset));
+router.patch('/assets/:id', need('edit'), asyncHandler(extras.saveAsset));
+router.post('/assets/:id/move', need('edit'), asyncHandler(extras.moveAsset));
+router.get('/exits', need('view', 'sensitive'), asyncHandler(extras.listExits));
+router.post('/exits', need('edit', 'sensitive'), asyncHandler(extras.startExit));
+router.patch('/exits/:id', need('edit', 'sensitive'), asyncHandler(extras.updateExit));
+router.post('/attendance/import', need('edit'), asyncHandler(extras.importAttendance));
+router.post('/employees/import', need('edit'), express.json({ limit: '2mb' }), asyncHandler(imports.importEmployees));
+
 // For people whose role reaches other employees.
 router.get('/meta', need('view'), asyncHandler(people.getMeta));
 router.get('/employees', need('view'), asyncHandler(people.listEmployees));
@@ -46,6 +71,9 @@ router.get('/expiring', need('view', 'sensitive'), asyncHandler(people.expiring)
 
 router.put('/offer-template', need('edit'), asyncHandler(people.saveOfferTemplate));
 router.get('/employees/:id/offer', need('edit'), asyncHandler(people.offerLetter));
+router.put('/lists', need('edit'), asyncHandler(people.saveLists));
+// Needs access to applications too, so HR rights alone do not reveal applicants.
+router.post('/employees/from-application/:id', need('edit'), authorize(...rolesWith('applications')), asyncHandler(people.fromApplication));
 router.get('/org', need('view'), asyncHandler(people.orgChart));
 router.put('/onboarding', need('edit'), asyncHandler(people.saveOnboarding));
 router.post('/employees/:id/checklist', need('edit'), asyncHandler(people.updateChecklist));

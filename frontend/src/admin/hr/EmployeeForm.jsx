@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ErrorNote, Field } from '../AdminUi';
 import { label } from '../crm/shared';
 
-const TEXT = ['name', 'department', 'designation', 'joinedOn', 'exitedOn', 'workEmail', 'personalEmail', 'phone', 'dob',
+const TEXT = ['name', 'department', 'designation', 'joinedOn', 'probationEnds', 'exitedOn', 'workEmail', 'personalEmail', 'phone', 'dob',
     'address', 'emergencyName', 'emergencyRelation', 'emergencyPhone'];
 
 const toForm = (employee, meta) => ({
@@ -65,6 +65,7 @@ const EmployeeForm = ({ employee, meta, onSave, onCancel, submitLabel = 'Save em
                     </select>
                 </Field>
                 {input('joinedOn', 'Joining date', { type: 'date' })}
+                {input('probationEnds', 'Probation ends', { type: 'date' })}
                 {form.status !== 'active' && input('exitedOn', 'Last working day', { type: 'date' })}
                 {input('workEmail', 'Work email', { type: 'email' })}
                 {input('personalEmail', 'Personal email', { type: 'email' })}

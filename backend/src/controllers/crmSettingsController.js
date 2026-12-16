@@ -59,6 +59,7 @@ const roleRows = async () => {
             scope: crm.scope,
             hrm: { permissions: hrm.actions, scope: hrm.scope },
             fin: { permissions: money.actions, scope: money.scope },
+            pay: await grantFor(row.key, 'pay').then((g) => ({ permissions: g.actions, scope: g.scope })),
             audit: (await grantFor(row.key, 'audit')).actions.includes('view'),
             users: await User.countDocuments({ role: row.key }),
         };
@@ -73,7 +74,7 @@ const summary = (row) => ({
 
 // @route   GET /api/admin/crm/roles
 const listRoles = async (_req, res) => res.json({
-    success: true, permissions: MODULES.crm.actions, scopes: MODULES.crm.scopes, hrm: MODULES.hrm, fin: MODULES.fin, data: await roleRows(),
+    success: true, permissions: MODULES.crm.actions, scopes: MODULES.crm.scopes, hrm: MODULES.hrm, fin: MODULES.fin, pay: MODULES.pay, data: await roleRows(),
 });
 
 // @route   POST /api/admin/crm/roles
@@ -109,7 +110,7 @@ const updateRole = async (req, res) => {
         scope: req.body?.scope ?? crm.scope,
     });
     if (req.body?.audit !== undefined) grants.audit = cleanGrant('audit', { actions: req.body.audit ? ['view'] : [] });
-    for (const module of ['hrm', 'fin']) {
+    for (const module of ['hrm', 'fin', 'pay']) {
         const change = req.body?.[module];
         if (change === undefined) continue;
         const current = await grantFor(key, module);

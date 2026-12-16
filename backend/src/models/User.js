@@ -24,6 +24,8 @@ const userSchema = new mongoose.Schema(
         // Encrypted secret, recovery code hashes and failure count; never sent to anyone.
         twoFactor: { type: mongoose.Schema.Types.Mixed, select: false },
         lastLoginAt: Date,
+        // Hash and expiry of a password reset link that has not been used yet.
+        reset: { type: mongoose.Schema.Types.Mixed, select: false },
         passwordChangedAt: Date,
     },
     { timestamps: true }
@@ -42,6 +44,7 @@ userSchema.set('toJSON', {
     transform: (_doc, ret) => {
         delete ret.passwordHash;
         delete ret.twoFactor;
+        delete ret.reset;
         delete ret.__v;
         return ret;
     },

@@ -21,6 +21,10 @@ const employeeSchema = new mongoose.Schema(
         status: { type: String, enum: EMPLOYEE_STATUSES, default: 'active' },
         joinedOn: day,
         exitedOn: day,
+        // Set once the leaver's login has been switched off, so an admin can turn it on again if needed.
+        loginClosed: { type: Boolean, default: false },
+        // End of probation: HR is reminded before it.
+        probationEnds: day,
         workEmail: text(),
         personalEmail: text(),
         phone: text(40),
@@ -30,6 +34,8 @@ const employeeSchema = new mongoose.Schema(
         emergencyRelation: text(60),
         emergencyPhone: text(40),
         private: { type: mongoose.Schema.Types.Mixed, default: {} },
+        // The job application this person was hired from.
+        application: { type: mongoose.Schema.Types.ObjectId, ref: 'Application' },
         checklist: [{
             text: { type: String, required: true, trim: true, maxlength: 200 },
             done: { type: Boolean, default: false },
