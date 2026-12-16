@@ -16,7 +16,7 @@ body::-webkit-scrollbar {
 
 @font-face {
     font-family: 'Teko';
-    src: url('/fonts/Teko-Variable.ttf') format('truetype');
+    src: url('/fonts/Teko-Variable.woff2') format('woff2');
     font-weight: 300 700;
     font-style: normal;
     font-display: swap;
@@ -438,4 +438,4 @@ img {
     object-position: center;
     transform: none !important;
     rotate: none !important;
-}
+}
