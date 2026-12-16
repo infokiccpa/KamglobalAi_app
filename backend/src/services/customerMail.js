@@ -82,20 +82,40 @@ const overdueReminders = async () => {
 const ROUNDS = { screening: 'screening call', interview: 'interview', final: 'final discussion' };
 const MODES = { phone: 'by phone', video: 'by video call', in_person: 'in person' };
 
-const candidateMail = (application, subject, paragraphs) => sendToCustomer(
+const candidateMail = (application, subject, paragraphs, attachments) => application.email && sendToCustomer(
     application.email, subject,
     [`Dear ${application.firstName},`, ...paragraphs, 'Regards,\nKAM Global AI Recruitment Team'].map((p) => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`).join(''),
-    process.env.EMAIL_USER, { refType: 'application', refId: application._id }
+    process.env.EMAIL_USER, { refType: 'application', refId: application._id }, attachments
 );
+
+// A calendar file the candidate can open to put the interview in their diary. The same UID on a
+// change or cancellation updates the entry instead of adding another.
+const calendarFile = (application, interview, cancelled) => {
+    const stamp = (d) => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
+    const safe = (s) => String(s || '').replace(/([\;,])/g, '\\$1').replace(/\r?\n/g, '\\n');
+    return [
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//KAM Global//Recruitment//EN', `METHOD:${cancelled ? 'CANCEL' : 'PUBLISH'}`, 'BEGIN:VEVENT',
+        `UID:${interview._id}@kamglobalai.com`, `DTSTAMP:${stamp(new Date())}`, `SEQUENCE:${Math.floor(Date.now() / 1000)}`,
+        `DTSTART:${stamp(interview.scheduledAt)}`, `DTEND:${stamp(new Date(interview.scheduledAt.getTime() + 45 * 60000))}`,
+        `SUMMARY:${safe(`${ROUNDS[interview.round]} with KAM Global: ${application.position}`)}`,
+        interview.meetingLink ? `LOCATION:${safe(interview.meetingLink)}` : null,
+        `STATUS:${cancelled ? 'CANCELLED' : 'CONFIRMED'}`, 'END:VEVENT', 'END:VCALENDAR', '',
+    ].filter((line) => line !== null).join('\r\n');
+};
 
 const interviewInvite = (application, interview, jobLocation) => automatic('interview_invite', () => {
     const kuwait = /kuwait|hawally/i.test(jobLocation || '');
     const when = interview.scheduledAt.toLocaleString('en-GB', { timeZone: kuwait ? 'Asia/Kuwait' : 'Asia/Kolkata', dateStyle: 'full', timeStyle: 'short' });
-    return candidateMail(application, `Your ${ROUNDS[interview.round]} for ${application.position}`, [
+    const cancelled = interview.outcome === 'cancelled';
+    const attachments = [{ filename: 'interview.ics', content: calendarFile(application, interview, cancelled), contentType: 'text/calendar' }];
+    return candidateMail(application, `${cancelled ? 'Cancelled: your' : 'Your'} ${ROUNDS[interview.round]} for ${application.position}`, cancelled ? [
+        `The ${ROUNDS[interview.round]} planned for ${when} (${kuwait ? 'Kuwait' : 'India'} time) is cancelled.`,
+    ] : [
         `We would like to meet you for the ${ROUNDS[interview.round]} for the ${application.position} position, ${MODES[interview.mode]}.`,
         `Date and time: ${when} (${kuwait ? 'Kuwait' : 'India'} time).`,
+        ...(interview.meetingLink ? [`Join here: ${interview.meetingLink}`] : []),
         'If this time does not suit you, reply to this email.',
-    ]);
+    ], attachments);
 });
 
 const STATUS_TEXT = {
@@ -109,4 +129,4 @@ const applicationStatus = (application) => {
     automatic('application_status', () => candidateMail(application, `Your application for ${application.position}`, [STATUS_TEXT[application.status]]));
 };
 
-module.exports = { NAMES, outstanding, sendDocument, documentIssued, paymentReceipt, overdueReminders, interviewInvite, applicationStatus };
+module.exports = { calendarFile, NAMES, outstanding, sendDocument, documentIssued, paymentReceipt, overdueReminders, interviewInvite, applicationStatus };

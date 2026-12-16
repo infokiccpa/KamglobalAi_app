@@ -8,6 +8,7 @@ import { BOARDS, JOB_STATUSES, SERVICE_LINES, canonicalService } from './format'
 import { jobCategories, hrCountries } from '../data/hrWorkforce';
 import { serviceCatalogue } from '../data/services/catalog';
 import { JOB_DOCUMENTS } from '../data/jobDocuments';
+import JobQuestions from './recruit/JobQuestions';
 
 const EMPTY = {
     board: 'hr',
@@ -218,6 +219,7 @@ const JobEditor = ({ user }) => {
                 <>
                     <ErrorNote>{error}</ErrorNote>
                     {loading ? <Spinner /> : data && <JobForm key={id} id={id} user={user} initial={fromJob(data.data)} />}
+                    {canEdit(user) && <JobQuestions key={`q-${id}`} jobId={id} />}
                 </>
             ) : (
                 <JobForm user={user} initial={EMPTY} />

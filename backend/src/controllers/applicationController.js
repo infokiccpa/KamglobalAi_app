@@ -4,10 +4,12 @@ const crypto = require('crypto');
 const mongoose = require('mongoose');
 const Application = require('../models/Application');
 const Job = require('../models/Job');
-const { STATUSES, INTERVIEW_ROUNDS, INTERVIEW_MODES, INTERVIEW_OUTCOMES } = require('../models/Application');
+const { STATUSES, SOURCES, INTERVIEW_ROUNDS, INTERVIEW_MODES, INTERVIEW_OUTCOMES } = require('../models/Application');
 const { escapeRegex, csvCell } = require('../utils/http');
 const { notifyApplication } = require('../utils/mailer');
 const { interviewInvite, applicationStatus } = require('../services/customerMail');
+const User = require('../models/User');
+const { toUser } = require('../services/notify');
 
 const RESUME_ROOT = path.resolve('uploads', 'resumes');
 const DOC_ROOT = path.resolve('uploads', 'documents');
@@ -63,6 +65,24 @@ const ageOn = (dob) => {
     return age;
 };
 
+// Checks the answers against the job's questions. An unexpected answer is marked for a person to read;
+// nobody is turned away by it.
+const answersFor = (questions, raw) => {
+    let given = {};
+    try {
+        given = JSON.parse(raw || '{}') || {};
+    } catch {
+        throw new Error('Please answer the questions again');
+    }
+    return (questions || []).map((q) => {
+        const answer = text(given[q._id], 500);
+        if (!answer && q.required) throw new Error(`Please answer: ${q.text}`);
+        const choices = q.type === 'yesno' ? ['Yes', 'No'] : q.type === 'list' ? q.options : null;
+        if (answer && choices && !choices.includes(answer)) throw new Error(`Choose an answer for: ${q.text}`);
+        return { question: q.text, answer, flagged: Boolean(q.expected) && answer.toLowerCase() !== q.expected.toLowerCase() };
+    });
+};
+
 // @route   POST /api/applications
 // @access  Public
 const storedFile = (file) => (file ? {
@@ -112,7 +132,7 @@ const submitApplication = async (req, res) => {
         let job = null;
         if (body.jobId) {
             if (!mongoose.isValidObjectId(body.jobId)) throw new Error('This opening is no longer available');
-            job = await Job.findOne({ _id: body.jobId, status: 'published' });
+            job = await Job.findOne({ _id: body.jobId, status: 'published' }).select('+questions');
             const now = new Date();
             if (!job || (job.closesAt && job.closesAt < now) || (job.publishAt && job.publishAt > now)) {
                 throw new Error('This opening is no longer available');
@@ -137,6 +157,8 @@ const submitApplication = async (req, res) => {
             if (fieldOfStudy === 'Engineering' && !engineering) throw new Error('Please upload your engineering degree certificate');
             if (experienced && !salary) throw new Error('Please upload the salary slip from your last company');
         }
+
+        const answers = answersFor(job?.questions, body.answers);
 
         const resumeFile = storedFile(resume);
         const degreeFile = storedFile(degree);
@@ -182,12 +204,17 @@ const submitApplication = async (req, res) => {
             salarySlipPath: salaryFile?.path,
             salarySlipName: salaryFile?.name,
             consent: body.consent === 'true' || body.consent === true,
+            // A share link says where the candidate found the opening.
+            source: ['linkedin', 'naukri'].includes(body.source) ? body.source : 'website',
+            answers,
         };
 
         let application;
         for (let attempt = 0; attempt < 3; attempt += 1) {
             try {
-                application = await Application.create({ ...payload, applicationRef: makeRef() });
+                application = new Application({ ...payload, applicationRef: makeRef() });
+                application.$locals.publicForm = true;
+                await application.save();
                 break;
             } catch (err) {
                 if (err?.code !== 11000 || attempt === 2) throw err;
@@ -212,15 +239,28 @@ const buildFilter = (query) => {
     const filter = {};
     if (STATUSES.includes(query.status)) filter.status = query.status;
     if (['hr', 'careers'].includes(query.board)) filter.board = query.board;
+    if (SOURCES.includes(query.source)) filter.source = query.source;
     if (query.job && mongoose.isValidObjectId(query.job)) filter.job = query.job;
+    if (query.tag) filter.tags = String(query.tag).trim().toLowerCase().slice(0, 30);
+    if (query.pool === '1') filter.inPool = true;
     if (query.q) {
         const re = new RegExp(escapeRegex(String(query.q).slice(0, 80)), 'i');
         filter.$or = [
             { firstName: re }, { middleName: re }, { lastName: re }, { email: re }, { phone: re },
-            { position: re }, { location: re }, { applicationRef: re },
+            { position: re }, { location: re }, { applicationRef: re }, { tags: re }, { qualification: re },
+            { specialization: re }, { experience: re }, { currentCompany: re },
         ];
     }
     return filter;
+};
+
+const cleanTags = (list) => [...new Set(list.map((t) => String(t).trim().toLowerCase().slice(0, 30)).filter(Boolean))].slice(0, 20);
+
+const sameCandidate = async (email, phone, except) => {
+    const or = [email && { email: String(email).toLowerCase().trim() }, phone && { phone: String(phone).trim() }].filter(Boolean);
+    if (!or.length) return [];
+    return Application.find({ $or: or, ...(except && { _id: { $ne: except } }) }).sort({ appliedAt: -1 }).limit(10)
+        .select('firstName lastName position status appliedAt').lean();
 };
 
 // @route   GET /api/admin/applications
@@ -240,7 +280,9 @@ const getApplication = async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ success: false, error: 'Application not found' });
     const application = await Application.findById(req.params.id).populate('job', 'title location board status serviceLine');
     if (!application) return res.status(404).json({ success: false, error: 'Application not found' });
-    res.json({ success: true, data: application });
+    // Earlier applications of the same person, so nobody is assessed twice without knowing.
+    const others = await sameCandidate(application.email, application.phone, application._id);
+    res.json({ success: true, data: application, others });
 };
 
 // @route   PATCH /api/admin/applications/:id
@@ -249,8 +291,9 @@ const updateApplication = async (req, res) => {
     const application = await Application.findById(req.params.id);
     if (!application) return res.status(404).json({ success: false, error: 'Application not found' });
 
-    const { status, note, interview, interviewUpdate } = req.body || {};
+    const { status, note, interview, interviewUpdate, tags, rating, inPool } = req.body || {};
     const before = application.status;
+    application.$locals.by = req.user.name;
     const actor = { by: req.user._id, byName: req.user.name };
     if (status !== undefined) {
         if (!STATUSES.includes(status)) return res.status(400).json({ success: false, error: 'Invalid status' });
@@ -262,6 +305,12 @@ const updateApplication = async (req, res) => {
     if (note && String(note).trim()) {
         application.notes.push({ text: String(note).trim(), ...actor });
     }
+    if (Array.isArray(tags)) application.tags = cleanTags(tags);
+    if (rating !== undefined) {
+        if (!Number.isInteger(rating) || rating < 0 || rating > 5) return res.status(400).json({ success: false, error: 'Rating is from 0 to 5' });
+        application.rating = rating;
+    }
+    if (inPool !== undefined) application.inPool = inPool === true;
     if (interview) {
         if (!INTERVIEW_ROUNDS.includes(interview.round)) {
             return res.status(400).json({ success: false, error: 'Choose a valid interview round' });
@@ -271,11 +320,17 @@ const updateApplication = async (req, res) => {
             return res.status(400).json({ success: false, error: 'Enter a valid interview date and time' });
         }
         const roundLabel = { screening: 'Screening call', interview: 'Interview', final: 'Final discussion' }[interview.round];
+        const link = text(interview.meetingLink, 500);
+        if (link && !/^https:\/\/\S+$/i.test(link)) return res.status(400).json({ success: false, error: 'The meeting link must start with https://' });
+        const ids = (Array.isArray(interview.panel) ? interview.panel : []).filter((id) => mongoose.isValidObjectId(id));
+        const panel = await User.find({ _id: { $in: ids }, active: true }).select('name');
         application.interviews.push({
+            meetingLink: link,
+            panel: panel.map((u) => u._id),
             round: interview.round,
             scheduledAt,
             mode: INTERVIEW_MODES.includes(interview.mode) ? interview.mode : 'video',
-            interviewer: String(interview.interviewer || '').trim().slice(0, 80),
+            interviewer: panel.length ? panel.map((u) => u.name).join(', ').slice(0, 80) : String(interview.interviewer || '').trim().slice(0, 80),
             notes: String(interview.notes || '').trim().slice(0, 1000),
             outcome: 'scheduled',
             ...actor,
@@ -286,6 +341,7 @@ const updateApplication = async (req, res) => {
             application.status = 'interview';
         }
     }
+    let changed = null;
     if (interviewUpdate?.id) {
         const item = application.interviews.id(interviewUpdate.id);
         if (!item) return res.status(404).json({ success: false, error: 'Interview not found' });
@@ -295,13 +351,28 @@ const updateApplication = async (req, res) => {
             }
             item.outcome = interviewUpdate.outcome;
         }
+        if (interviewUpdate.outcome === 'cancelled') changed = item;
+        if (interviewUpdate.scheduledAt !== undefined) {
+            const at = new Date(interviewUpdate.scheduledAt);
+            if (Number.isNaN(at.getTime())) return res.status(400).json({ success: false, error: 'Enter a valid interview date and time' });
+            item.scheduledAt = at;
+            item.outcome = 'scheduled';
+            application.notes.push({ text: `Interview moved to ${at.toISOString()}`, ...actor });
+            changed = item;
+        }
         if (interviewUpdate.notes !== undefined) {
             item.notes = String(interviewUpdate.notes).trim().slice(0, 1000);
         }
     }
     await application.save();
     await application.populate('job', 'title location board status serviceLine');
-    if (interview) interviewInvite(application, application.interviews.at(-1), application.job?.location);
+    const round = interview ? application.interviews.at(-1) : changed;
+    if (round) {
+        interviewInvite(application, round, application.job?.location);
+        const what = round.outcome === 'cancelled' ? 'cancelled' : interview ? 'scheduled' : 'moved';
+        round.panel.forEach((id) => toUser(id, `Interview ${what}: ${application.firstName} ${application.lastName}`,
+            [`${application.position}, ${round.scheduledAt.toISOString().slice(0, 16).replace('T', ' ')} UTC.`], '/admin/interviews'));
+    }
     // Only a status someone chose is announced; scheduling an interview already sends its own invitation.
     if (status !== undefined && application.status !== before) applicationStatus(application);
     res.json({ success: true, data: application });
@@ -342,14 +413,14 @@ const exportApplications = async (req, res) => {
     const header = [
         'Application ID', 'Applied', 'First name', 'Middle name', 'Last name', 'Email', 'Phone', 'Date of birth',
         'City', 'State', 'Country', 'Position', 'Board', 'Qualification', 'Field of study', 'Experience',
-        'Candidate type', 'Current company', 'Expected pay', 'Notice period', 'Gender', 'Status', 'LinkedIn', 'GitHub', 'Portfolio',
+        'Candidate type', 'Current company', 'Expected pay', 'Notice period', 'Gender', 'Status', 'LinkedIn', 'GitHub', 'Portfolio', 'Source',
     ];
     const lines = items.map((a) => [
         a.applicationRef, new Date(a.appliedAt).toISOString(), a.firstName, a.middleName, a.lastName, a.email,
         `${a.countryCode || ''} ${a.phone}`, a.dateOfBirth ? new Date(a.dateOfBirth).toISOString().slice(0, 10) : '',
         a.city, a.state, a.country, a.position, a.board, a.qualification, a.fieldOfStudy, a.experience,
         a.candidateType, a.currentCompany, a.expectedCtc, a.noticePeriod, a.gender,
-        a.status, a.linkedinUrl, a.githubUrl, a.portfolioUrl,
+        a.status, a.linkedinUrl, a.githubUrl, a.portfolioUrl, a.source || 'website',
     ].map(csvCell).join(','));
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="applications-${new Date().toISOString().slice(0, 10)}.csv"`);
@@ -363,5 +434,10 @@ module.exports = {
     updateApplication,
     downloadResume,
     downloadDocument,
-    exportApplications
+    exportApplications,
+    cleanTags,
+    sameCandidate,
+    makeRef,
+    RESUME_ROOT,
+    sendDocument,
 };

@@ -40,6 +40,17 @@ const jobSchema = new mongoose.Schema(
         requiredDocuments: [{ type: String, enum: DOCUMENT_KEYS }],
         status: { type: String, enum: STATUSES, default: 'draft' },
         publishedAt: Date,
+        // Asked on the apply form. Not selected by default, so the expected answers never leave with a job.
+        questions: {
+            type: [{
+                text: { type: String, required: true, trim: true, maxlength: 300 },
+                type: { type: String, enum: ['text', 'yesno', 'list'], default: 'text' },
+                options: [{ type: String, trim: true, maxlength: 100 }],
+                required: Boolean,
+                expected: { type: String, trim: true, maxlength: 100 },
+            }],
+            select: false,
+        },
         publishAt: Date,
         closesAt: Date,
         createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },

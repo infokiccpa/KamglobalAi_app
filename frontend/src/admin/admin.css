@@ -328,7 +328,7 @@ a.adm-stat:hover, a.adm-stat-box:hover { box-shadow: var(--adm-raise); }
 
 .adm-badge--pending, .adm-badge--new, .adm-badge--draft, .adm-badge--scheduled { background: #fbe8cc; color: #7d4200; }
 
-.adm-badge--shortlisted, .adm-badge--interview, .adm-badge--super_admin { background: #d9e3fb; color: #173f95; }
+.adm-badge--shortlisted, .adm-badge--interview, .adm-badge--offer, .adm-badge--super_admin { background: #d9e3fb; color: #173f95; }
 
 .adm-badge--rejected, .adm-badge--closed, .adm-badge--inactive { background: #f8dcda; color: #8f1d17; }
 
@@ -660,3 +660,12 @@ a.adm-user { color: inherit; text-decoration: none; }
 @media (max-width: 640px) {
     .adm-search-list { position: fixed; top: 68px; right: 12px; left: 12px; width: auto; }
 }
+
+/* A candidate's offer page is wider than the sign-in card it borrows. */
+.adm-login-card.adm-offer { max-width: 720px; text-align: left; }
+.adm-offer .adm-pre { overflow-wrap: anywhere; }
+
+/* The offer letter reads from the left, and questions keep their own capital letters. */
+.adm-login-card.adm-offer > .adm-pre { text-align: left; }
+.adm-offer textarea { width: 100%; }
+.adm-dl.adm-dl--plain dt { text-transform: none; }

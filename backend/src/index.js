@@ -38,7 +38,7 @@ if (process.env.NODE_ENV === 'production' && origins.length === 0) {
 app.use(cors({ ...(origins.length ? { origin: origins } : {}), exposedHeaders: ['Content-Disposition'] }));
 const jsonBody = express.json({ limit: '200kb' });
 // The CRM spreadsheet import has its own larger parser (see crmRoutes).
-const OWN_PARSER = ['/api/admin/crm/leads/import', '/api/admin/hr/employees/import', '/api/admin/fin/parties/import', '/api/admin/fin/opening-invoices'];
+const OWN_PARSER = ['/api/admin/crm/leads/import', '/api/admin/hr/employees/import', '/api/admin/fin/parties/import', '/api/admin/fin/opening-invoices', '/api/admin/applications/import'];
 app.use((req, res, next) => (OWN_PARSER.includes(req.path) ? next() : jsonBody(req, res, next)));
 app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -54,6 +54,7 @@ app.use('/api/contact', require('./routes/contactRoutes'));
 app.use('/api/resources', require('./routes/resourceRoutes'));
 app.use('/api', require('./routes/contentRoutes'));
 app.use('/api/applications', require('./routes/applicationRoutes'));
+app.use('/api/offers', require('./routes/offerRoutes'));
 app.use('/api/waitlist', require('./routes/waitlistRoutes'));
 app.use('/api/jobs', require('./routes/jobRoutes'));
 app.use('/api/auth', require('./routes/authRoutes'));

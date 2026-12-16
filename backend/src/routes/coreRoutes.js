@@ -6,6 +6,10 @@ const { asyncHandler } = require('../utils/http');
 const { grantFor } = require('../services/access');
 const core = require('../controllers/coreController');
 const extra = require('../controllers/noticeController');
+const interviews = require('../controllers/interviewController');
+const hiring = require('../controllers/hiringController');
+const { RESUME_ROOT } = require('../controllers/applicationController');
+const { privateUpload } = require('../utils/upload');
 const { dashboard } = require('../controllers/dashboardController');
 const email = require('../controllers/emailController');
 
@@ -33,6 +37,13 @@ router.get('/email/settings', superOnly, asyncHandler(email.getSettings));
 router.put('/email/settings', superOnly, asyncHandler(email.saveSettings));
 router.post('/email/test', superOnly, asyncHandler(email.test));
 router.get('/email/log', superOnly, asyncHandler(email.log));
+// An interviewer reaches only the candidates they were put on, whatever their role.
+router.get('/interviews', asyncHandler(interviews.mine));
+router.post('/interviews/:application/:interview/feedback', asyncHandler(interviews.giveFeedback));
+router.get('/interviews/:application/resume', asyncHandler(interviews.resume));
+// Anyone who works here may refer a person for an open job.
+router.get('/referrals', asyncHandler(hiring.myReferrals));
+router.post('/referrals', privateUpload(RESUME_ROOT, 'resume').single('resume'), asyncHandler(hiring.refer));
 router.get('/search', asyncHandler(extra.search));
 router.get('/announcements', asyncHandler(extra.listAnnouncements));
 router.post('/announcements', asyncHandler(extra.createAnnouncement));

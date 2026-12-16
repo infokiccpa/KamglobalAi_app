@@ -156,6 +156,14 @@ const ApplyNow = () => {
     const [copied, setCopied] = useState(false);
     const [honeypot, setHoneypot] = useState('');
     const [currentStep, setCurrentStep] = useState(1);
+    const [questions, setQuestions] = useState([]);
+    const [answers, setAnswers] = useState({});
+
+    const postedId = postedJob?.id;
+    useEffect(() => {
+        if (!postedId) return;
+        request(`/api/jobs/${postedId}/questions`).then((res) => setQuestions(res.data)).catch(() => setQuestions([]));
+    }, [postedId]);
 
     const experienced = formData.candidateType === 'Experienced';
     const needsField = NEEDS_FIELD.has(formData.qualification);
@@ -285,6 +293,9 @@ const ApplyNow = () => {
             if (!jobTitle) check('position');
             if (experienced) ['noticePeriod', 'currentCompany', 'expectedCtc'].forEach(check);
             ['linkedinUrl', 'githubUrl'].forEach(check);
+            questions.forEach((q) => {
+                if (q.required && !String(answers[q._id] || '').trim()) stepErrors[q._id] = 'Please answer this question';
+            });
         }
         if (step === 4) {
             documents.forEach((doc) => {
@@ -371,6 +382,8 @@ const ApplyNow = () => {
             if (jobTitle) submitData.set('position', jobTitle);
             if (postedJob) submitData.append('jobId', postedJob.id);
             submitData.append('board', board);
+            submitData.append('answers', JSON.stringify(answers));
+            if (params.get('source')) submitData.append('source', params.get('source'));
             documents.forEach((doc) => {
                 if (files[doc.key]) submitData.append(doc.key, files[doc.key]);
             });
@@ -400,6 +413,19 @@ const ApplyNow = () => {
     return (
         <div className="apply-now-page">
             <Helmet>
+                {/* Lets search engines list the opening as a job. HR board jobs have this on their own page. */}
+                {postedJob && postedJob.board !== 'hr' && (
+                    <script type="application/ld+json">{JSON.stringify({
+                        '@context': 'https://schema.org',
+                        '@type': 'JobPosting',
+                        title: postedJob.title,
+                        datePosted: postedJob.posted,
+                        ...(postedJob.closesAt ? { validThrough: postedJob.closesAt } : {}),
+                        hiringOrganization: { '@type': 'Organization', name: 'KAM Global AI', sameAs: 'https://kamglobalai.com' },
+                        jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: postedJob.location, ...(postedJob.country ? { addressCountry: postedJob.country } : {}) } },
+                        description: postedJob.description || postedJob.summary || `${postedJob.title} in ${postedJob.location}.`,
+                    })}</script>
+                )}
                 <title>{jobTitle ? `Apply — ${jobTitle} | KAM Global AI` : 'Apply Now | KAM Global AI'}</title>
                 <meta
                     name="description"
@@ -622,6 +648,23 @@ const ApplyNow = () => {
                                                 </Field>
                                             </>
                                         )}
+                                        {questions.map((q) => {
+                                            const change = (e) => {
+                                                setAnswers((prev) => ({ ...prev, [q._id]: e.target.value }));
+                                                setErrors((prev) => ({ ...prev, [q._id]: '' }));
+                                            };
+                                            const choices = q.type === 'yesno' ? ['Yes', 'No'] : q.type === 'list' ? q.options : null;
+                                            return (
+                                                <Field key={q._id} id={`q-${q._id}`} label={q.text} required={q.required} full error={errors[q._id]}>
+                                                    {choices ? (
+                                                        <select id={`q-${q._id}`} value={answers[q._id] || ''} onChange={change} className={selectClass(q._id)}>
+                                                            <option value="">Select</option>
+                                                            {choices.map((c) => <option key={c} value={c}>{c}</option>)}
+                                                        </select>
+                                                    ) : <input id={`q-${q._id}`} maxLength={500} value={answers[q._id] || ''} onChange={change} className={selectClass(q._id)} />}
+                                                </Field>
+                                            );
+                                        })}
                                         <Field id="linkedinUrl" label="LinkedIn" full error={errors.linkedinUrl}>
                                             <input id="linkedinUrl" type="url" name="linkedinUrl" placeholder="https://www.linkedin.com/in/…" value={formData.linkedinUrl} onChange={handleInputChange} className={selectClass('linkedinUrl')} />
                                         </Field>

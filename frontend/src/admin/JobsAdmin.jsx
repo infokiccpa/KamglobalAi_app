@@ -16,6 +16,18 @@ const JobsAdmin = ({ user }) => {
     const { data, error, loading, reload } = useAdminData(`/api/admin/jobs${toQuery({ board, status })}`);
     const [actionError, setActionError] = useState('');
     const editable = canEdit(user);
+    const [copied, setCopied] = useState('');
+
+    // The apply link says where the candidate found the opening, so reports can count it.
+    const copyLink = async (job, source) => {
+        const link = `${window.location.origin}/apply-now?job=${job._id}&source=${source}`;
+        try {
+            await navigator.clipboard.writeText(link);
+            setCopied(`${job._id}-${source}`);
+        } catch {
+            window.prompt('Copy this link', link);
+        }
+    };
 
     const setFilter = (key, value) => {
         const next = new URLSearchParams(params);
@@ -107,6 +119,11 @@ const JobsAdmin = ({ user }) => {
                                         {job.status === 'published' && !isScheduled(job) && (
                                             <a href={publicPath(job)} target="_blank" rel="noopener noreferrer" aria-label={`View ${job.title} on the website`}><ExternalLink size={16} /></a>
                                         )}
+                                        {job.status === 'published' && !isScheduled(job) && ['linkedin', 'naukri'].map((source) => (
+                                            <button type="button" key={source} onClick={() => copyLink(job, source)}>
+                                                {copied === `${job._id}-${source}` ? 'Copied' : `${source === 'linkedin' ? 'LinkedIn' : 'Naukri'} link`}
+                                            </button>
+                                        ))}
                                         {editable && (
                                             <>
                                                 {job.status !== 'published' && <button type="button" onClick={() => changeStatus(job, 'published')}>Publish</button>}

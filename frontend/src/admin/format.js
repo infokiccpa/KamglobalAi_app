@@ -13,9 +13,21 @@ export const APP_STATUSES = [
     { value: 'reviewed', label: 'Reviewed' },
     { value: 'shortlisted', label: 'Shortlisted' },
     { value: 'interview', label: 'Interview' },
+    { value: 'offer', label: 'Offer' },
     { value: 'hired', label: 'Hired' },
     { value: 'rejected', label: 'Rejected' },
 ];
+
+export const APP_SOURCES = [
+    { value: 'website', label: 'Website' },
+    { value: 'referral', label: 'Referral' },
+    { value: 'walk_in', label: 'Walk-in' },
+    { value: 'linkedin', label: 'LinkedIn' },
+    { value: 'naukri', label: 'Naukri' },
+    { value: 'agency', label: 'Agency' },
+    { value: 'other', label: 'Other' },
+];
+export const sourceLabel = (value) => APP_SOURCES.find((s) => s.value === (value || 'website'))?.label || value;
 
 export const appStatusLabel = (value) => APP_STATUSES.find((s) => s.value === value)?.label || value;
 
@@ -60,7 +72,10 @@ export const INTERVIEW_MODES = [
     { value: 'in_person', label: 'In person' },
 ];
 
+export const INTERVIEW_SCORES = [['skills', 'Skills'], ['communication', 'Communication'], ['culture', 'Fit with the team']];
+export const feedbackLine = (f) => `${f.byName}: ${INTERVIEW_SCORES.map(([k, t]) => `${t.toLowerCase()} ${f[k]}/5`).join(', ')}. ${f.recommend ? 'Recommends' : 'Does not recommend'}.`;
 export const INTERVIEW_OUTCOMES = [
+    { value: 'cancelled', label: 'Cancelled' },
     { value: 'scheduled', label: 'Scheduled' },
     { value: 'completed', label: 'Completed' },
     { value: 'no_show', label: 'No show' },

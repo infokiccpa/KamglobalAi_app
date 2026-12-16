@@ -9,6 +9,11 @@ const users = require('../controllers/userController');
 const jobs = require('../controllers/jobController');
 const apps = require('../controllers/applicationController');
 const admin = require('../controllers/adminController');
+const recruit = require('../controllers/recruitController');
+const interviews = require('../controllers/interviewController');
+const offers = require('../controllers/offerController');
+const hiring = require('../controllers/hiringController');
+const { privateUpload } = require('../utils/upload');
 const resources = require('../controllers/resourceController');
 const content = require('../controllers/contentController');
 
@@ -46,14 +51,33 @@ router.get('/jobs', authorize(...JOBS_READ), asyncHandler(jobs.listJobs));
 router.get('/jobs/:id', authorize(...JOBS_READ), asyncHandler(jobs.getJob));
 router.post('/jobs', authorize(...JOBS_WRITE), asyncHandler(jobs.createJob));
 router.put('/jobs/:id', authorize(...JOBS_WRITE), asyncHandler(jobs.updateJob));
+router.get('/jobs/:id/questions', authorize(...JOBS_WRITE), asyncHandler(recruit.getQuestions));
+router.put('/jobs/:id/questions', authorize(...JOBS_WRITE), asyncHandler(recruit.saveQuestions));
 router.delete('/jobs/:id', authorize(...JOBS_WRITE), asyncHandler(jobs.deleteJob));
 
 router.get('/applications', authorize(...APPS_READ), asyncHandler(apps.getApplications));
 router.get('/applications/export', authorize(...APPS_WRITE), asyncHandler(apps.exportApplications));
+router.get('/applications/panel-users', authorize(...APPS_WRITE), asyncHandler(interviews.panelUsers));
+router.get('/applications/board', authorize(...APPS_READ), asyncHandler(recruit.board));
+router.get('/applications/reports', authorize(...APPS_READ), asyncHandler(hiring.reports));
+router.get('/applications/duplicates', authorize(...APPS_WRITE), asyncHandler(recruit.duplicates));
+router.post('/applications', authorize(...APPS_WRITE), privateUpload(apps.RESUME_ROOT, 'resume').single('resume'), asyncHandler(recruit.addCandidate));
+router.post('/applications/import', authorize(...APPS_WRITE), express.json({ limit: '2mb' }), asyncHandler(recruit.importCandidates));
+router.post('/applications/bulk', authorize(...APPS_WRITE), asyncHandler(recruit.bulk));
 router.get('/applications/:id', authorize(...APPS_READ), asyncHandler(apps.getApplication));
 router.get('/applications/:id/resume', authorize(...APPS_READ), asyncHandler(apps.downloadResume));
 router.get('/applications/:id/files/:kind', authorize(...APPS_READ), asyncHandler(apps.downloadDocument));
 router.patch('/applications/:id', authorize(...APPS_WRITE), asyncHandler(apps.updateApplication));
+router.post('/applications/:id/add-to-job', authorize(...APPS_WRITE), asyncHandler(recruit.addToJob));
+router.get('/applications/:id/offer', authorize(...APPS_WRITE), asyncHandler(offers.getOffer));
+router.post('/applications/:id/offer', authorize(...APPS_WRITE), asyncHandler(offers.createOffer));
+router.post('/applications/:id/offer/action', authorize(...APPS_WRITE), asyncHandler(offers.offerAction));
+
+// Who may ask for people to be hired, and who decides.
+const REQUESTERS = ['super_admin', 'admin', 'hr', 'department_manager'];
+router.get('/requisitions', authorize(...REQUESTERS), asyncHandler(hiring.listRequisitions));
+router.post('/requisitions', authorize(...REQUESTERS), asyncHandler(hiring.createRequisition));
+router.post('/requisitions/:id/decide', authorize('super_admin', 'admin'), asyncHandler(hiring.decideRequisition));
 
 router.get('/enquiries', authorize(...ENQ_READ), asyncHandler(admin.listEnquiries));
 router.patch('/enquiries/:id', authorize(...ENQ_WRITE), asyncHandler(admin.updateEnquiry));

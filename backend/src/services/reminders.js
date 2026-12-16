@@ -4,6 +4,7 @@ const CrmContract = require('../models/CrmContract');
 const CrmLead = require('../models/CrmLead');
 const Employee = require('../models/Employee');
 const User = require('../models/User');
+const Application = require('../models/Application');
 const { EmployeeDocument } = require('../models/Hr');
 const { addDays } = require('./hr');
 const { notifyPeople, hrPeople } = require('./notify');
@@ -75,8 +76,24 @@ const probation = async () => {
     }
 };
 
+// An interview that happened a day ago and still has no feedback from someone on its panel.
+const interviewFeedback = async () => {
+    const before = new Date(Date.now() - 24 * 3600000);
+    const list = await Application.find({ interviews: { $elemMatch: { scheduledAt: { $lt: before }, feedbackReminded: { $ne: true }, outcome: { $ne: 'cancelled' }, 'panel.0': { $exists: true } } } })
+        .select('firstName lastName interviews');
+    for (const a of list) {
+        for (const round of a.interviews.filter((i) => i.scheduledAt < before && !i.feedbackReminded && i.outcome !== 'cancelled' && i.panel.length)) {
+            const claimed = await Application.updateOne({ _id: a._id, interviews: { $elemMatch: { _id: round._id, feedbackReminded: { $ne: true } } } }, { $set: { 'interviews.$.feedbackReminded': true } });
+            if (!claimed.modifiedCount) continue;
+            const given = new Set(round.feedback.map((f) => String(f.by)));
+            const waiting = await User.find({ _id: { $in: round.panel.filter((id) => !given.has(String(id))) }, active: true }).select('email');
+            if (waiting.length) await notifyPeople(waiting, `Feedback pending: ${a.firstName} ${a.lastName}`, ['Please add your interview feedback.'], '/admin/interviews');
+        }
+    }
+};
+
 const runReminders = async () => {
-    for (const task of [followups, contracts, documents, overdueReminders, closeLogins, probation]) {
+    for (const task of [followups, contracts, documents, overdueReminders, closeLogins, probation, interviewFeedback]) {
         try {
             await task();
         } catch (err) {

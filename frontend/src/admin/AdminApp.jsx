@@ -10,6 +10,12 @@ import JobsAdmin from './JobsAdmin';
 import JobEditor from './JobEditor';
 import ApplicationsAdmin from './ApplicationsAdmin';
 import ApplicationDetail from './ApplicationDetail';
+import HiringBoard from './recruit/HiringBoard';
+import MyInterviews from './recruit/MyInterviews';
+import Reports from './recruit/Reports';
+import Requisitions from './recruit/Requisitions';
+import Referrals from './recruit/Referrals';
+import PublicOffer from './recruit/PublicOffer';
 import EnquiriesAdmin from './EnquiriesAdmin';
 import UsersAdmin from './UsersAdmin';
 import ResourcesAdmin from './ResourcesAdmin';
@@ -64,11 +70,15 @@ import './hr/hr.css';
 import './fin/fin.css';
 
 // The sidebar, module by module. A person sees a module only if it holds something their role may open.
+const canRequestHiring = (u) => ['super_admin', 'admin', 'hr', 'department_manager'].includes(u.role);
+
 const NAV = [
     { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
     {
         label: 'My work', icon: UserCheck, items: [
             { to: '/admin/me', label: 'My HR', icon: UserRound, area: 'self' },
+            { to: '/admin/interviews', label: 'My interviews', icon: MessageSquare },
+            { to: '/admin/referrals', label: 'Refer someone', icon: Users },
             { to: '/admin/announcements', label: 'Announcements', icon: Megaphone },
             { to: '/admin/timesheets', label: 'Timesheets', icon: Clock, show: (u) => can(u, 'self') || can(u, 'hrm') },
             { to: '/admin/reviews', label: 'Reviews', icon: Star, show: (u) => can(u, 'self') || can(u, 'hrm') },
@@ -116,7 +126,10 @@ const NAV = [
     {
         label: 'Recruitment', icon: Briefcase, items: [
             { to: '/admin/jobs', label: 'Job openings', icon: Briefcase, area: 'jobs', staffOnly: true },
-            { to: '/admin/applications', label: 'Applications', icon: Inbox, area: 'applications' },
+            { to: '/admin/applications', label: 'Applications', icon: Inbox, area: 'applications', end: true },
+            { to: '/admin/applications/board', label: 'Hiring board', icon: Kanban, area: 'applications' },
+            { to: '/admin/applications/reports', label: 'Recruitment reports', icon: PieChart, area: 'applications' },
+            { to: '/admin/requisitions', label: 'Hiring requests', icon: CheckSquare, show: canRequestHiring },
         ],
     },
     {
@@ -223,6 +236,7 @@ const AdminShell = ({ session }) => {
                             <Route path="jobs/new" element={<JobEditor user={user} />} />
                             <Route path="jobs/:id" element={<JobEditor user={user} />} />
                             <Route path="applications" element={can(user, 'applications') ? <ApplicationsAdmin user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="applications/board" element={can(user, 'applications') ? <HiringBoard user={user} /> : <Navigate to="/admin" replace />} />
                             <Route path="applications/:id" element={can(user, 'applications') ? <ApplicationDetail user={user} /> : <Navigate to="/admin" replace />} />
                             <Route path="enquiries" element={can(user, 'enquiries') ? <EnquiriesAdmin user={user} /> : <Navigate to="/admin" replace />} />
                             <Route path="crm" element={can(user, 'crm') ? <CrmOverview /> : <Navigate to="/admin" replace />} />
@@ -234,6 +248,10 @@ const AdminShell = ({ session }) => {
                             <Route path="crm/contracts" element={can(user, 'crm') ? <CrmContracts user={user} /> : <Navigate to="/admin" replace />} />
                             <Route path="overview" element={<Navigate to="/admin" replace />} />
                             <Route path="announcements" element={<Announcements />} />
+                            <Route path="interviews" element={<MyInterviews />} />
+                            <Route path="referrals" element={<Referrals />} />
+                            <Route path="requisitions" element={canRequestHiring(user) ? <Requisitions /> : <Navigate to="/admin" replace />} />
+                            <Route path="applications/reports" element={can(user, 'applications') ? <Reports /> : <Navigate to="/admin" replace />} />
                             <Route path="fin/advances" element={can(user, 'fin') ? <FinAdvances user={user} /> : <Navigate to="/admin" replace />} />
                             <Route path="pay/loans" element={can(user, 'pay') ? <PayLoans user={user} /> : <Navigate to="/admin" replace />} />
                             <Route path="email" element={user.role === 'super_admin' ? <EmailAdmin /> : <Navigate to="/admin" replace />} />
@@ -291,7 +309,11 @@ const AdminApp = () => {
                 <title>Admin | KAM Global</title>
                 <meta name="robots" content="noindex, nofollow" />
             </Helmet>
-            {session?.token ? <AdminShell session={session} /> : <AdminLogin />}
+            <Routes>
+                {/* A candidate's private offer link works without a sign-in. */}
+                <Route path="offer/:token" element={<PublicOffer />} />
+                <Route path="*" element={session?.token ? <AdminShell session={session} /> : <AdminLogin />} />
+            </Routes>
         </>
     );
 };

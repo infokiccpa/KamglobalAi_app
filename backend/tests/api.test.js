@@ -1352,3 +1352,149 @@ test('profile picture: only a small JPEG, only for oneself', async () => {
     assert.equal((await api('DELETE', '/api/auth/photo', { token: ctx.admin })).status, 200);
     assert.equal((await api('GET', '/api/auth/me', { token: ctx.admin })).data.user.photo, '');
 });
+
+test('Recruitment A: manual candidates, import, duplicates, bulk and stage history', async () => {
+    const call = (method, url, body, token = ctx.admin) => api(method, url, { token, body });
+    const form = new FormData();
+    Object.entries({ name: 'Walk In Person', phone: '91112 22333', position: 'Designer', source: 'walk_in', consent: 'true', note: 'Met at the desk' }).forEach(([k, v]) => form.append(k, v));
+    const made = await api('POST', '/api/admin/applications', { token: ctx.admin, form });
+    assert.equal(made.status, 201);
+    const bad = new FormData();
+    Object.entries({ name: 'No Consent', email: 'n@x.test', position: 'Designer' }).forEach(([k, v]) => bad.append(k, v));
+    assert.equal((await api('POST', '/api/admin/applications', { token: ctx.admin, form: bad })).status, 400);
+
+    const rows = [{ name: 'Imp One', email: 'imp1@x.test', position: 'Tester' }, { name: 'Again', phone: '9111222333', position: 'Tester' }, { name: 'Nobody', position: 'Tester' }];
+    assert.equal((await call('POST', '/api/admin/applications/import', { rows, source: 'naukri' })).status, 400);
+    const imported = (await call('POST', '/api/admin/applications/import', { rows, source: 'naukri', consent: true })).data.data;
+    assert.equal(imported.added, 1);
+    assert.equal(imported.skipped.length, 2);
+    assert.equal((await call('GET', '/api/admin/applications/duplicates?phone=9111222333')).data.data.length, 1);
+
+    const list = (await call('GET', '/api/admin/applications?source=naukri')).data.data;
+    assert.equal(list.length, 1);
+    const moved = await call('POST', '/api/admin/applications/bulk', { ids: [list[0]._id, made.data.data._id], status: 'offer' });
+    assert.equal(moved.data.data.done, 2);
+    const one = (await call('GET', `/api/admin/applications/${made.data.data._id}`)).data.data;
+    assert.equal(one.status, 'offer');
+    assert.equal(one.source, 'walk_in');
+    assert.deepEqual(one.stageHistory.map((h) => h.status), ['pending', 'offer']);
+    assert.equal((await call('POST', '/api/admin/applications/bulk', { ids: [], status: 'rejected' })).status, 400);
+});
+
+test('Recruitment B: panel, feedback, own candidates only, calendar file', async () => {
+    const call = (method, url, body, token = ctx.admin) => api(method, url, { token, body });
+    await call('POST', '/api/admin/users', { name: 'Ira Viewer', email: 'ira@test.local', role: 'employee', password: 'Password12345' });
+    const login = async (email) => (await api('POST', '/api/auth/login', { body: { email, password: 'Password12345' } })).data.token;
+    const ira = await login('ira@test.local');
+    const users = (await call('GET', '/api/admin/applications/panel-users')).data.data;
+    const iraId = users.find((u) => u.name === 'Ira Viewer')._id;
+    const app = (await call('GET', '/api/admin/applications?source=naukri')).data.data[0];
+    const at = new Date(Date.now() - 3 * 86400000).toISOString();
+    assert.equal((await call('PATCH', `/api/admin/applications/${app._id}`, { interview: { round: 'interview', scheduledAt: at, panel: [iraId], meetingLink: 'http://no' } })).status, 400);
+    const set = await call('PATCH', `/api/admin/applications/${app._id}`, { interview: { round: 'interview', scheduledAt: at, panel: [iraId], meetingLink: 'https://meet.example/abc' } });
+    assert.equal(set.status, 200);
+    const mine = (await call('GET', '/api/admin/core/interviews', undefined, ira)).data.data;
+    assert.equal(mine.length, 1);
+    assert.equal(mine[0].expectedCtc, undefined);
+    assert.equal(mine[0].email, undefined);
+    assert.equal((await call('GET', '/api/admin/applications', undefined, ira)).status, 403);
+    const url = `/api/admin/core/interviews/${app._id}/${mine[0]._id}/feedback`;
+    assert.equal((await call('POST', url, { skills: 9 }, ira)).status, 400);
+    assert.equal((await call('POST', url, { skills: 4, communication: 5, culture: 3, recommend: true }, ira)).status, 200);
+    assert.equal((await call('POST', url, { skills: 4, communication: 5, culture: 3, recommend: true })).status, 404);
+    const after = (await call('GET', `/api/admin/applications/${app._id}`)).data.data.interviews[0];
+    assert.equal(after.feedback.length, 1);
+    const { calendarFile } = require('../src/services/customerMail');
+    const ics = calendarFile({ position: 'Tester, QA' }, { _id: 'x1', round: 'interview', scheduledAt: new Date('2026-12-20T04:30:00Z'), meetingLink: 'https://meet.example/abc' }, false);
+    assert.match(ics, /DTSTART:20261220T043000Z/);
+    assert.match(ics, /Tester\\, QA/);
+});
+
+test('Recruitment C: offer approval, private link, accept only once', async () => {
+    const call = (method, url, body, token = ctx.admin) => api(method, url, { token, body });
+    const app = (await call('GET', '/api/admin/applications?source=naukri')).data.data[0];
+    const base = `/api/admin/applications/${app._id}/offer`;
+    const branch = (await call('GET', base)).data.branches[0];
+    const soon = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+    const body = { designation: 'Tester', branch: branch._id, salary: 45000, joiningDate: soon, validUntil: soon };
+    assert.equal((await call('POST', base, { ...body, salary: 0 })).status, 400);
+    assert.equal((await call('POST', base, { ...body, validUntil: '2020-01-01' })).status, 400);
+    const made = await call('POST', base, body);
+    assert.equal(made.status, 201);
+    assert.match(made.data.data.letter, /Tester/);
+    assert.equal((await call('POST', base, body)).status, 400);
+    assert.equal((await call('POST', `${base}/action`, { action: 'send' })).status, 400);
+    assert.equal((await call('POST', `${base}/action`, { action: 'approve' })).status, 200);
+    const first = (await call('POST', `${base}/action`, { action: 'send' })).data.link.split('/').pop();
+    const token = (await call('POST', `${base}/action`, { action: 'send' })).data.link.split('/').pop();
+    assert.equal((await api('GET', `/api/offers/${first}`)).status, 404);
+    const seen = await api('GET', `/api/offers/${token}`);
+    assert.equal(seen.data.data.status, 'sent');
+    assert.equal(seen.data.data.tokenHash, undefined);
+    assert.equal((await api('POST', `/api/offers/${token}`, { body: { decision: 'accept' } })).status, 400);
+    assert.equal((await api('POST', `/api/offers/${token}`, { body: { decision: 'accept', name: 'Imp One' } })).status, 200);
+    assert.equal((await api('POST', `/api/offers/${token}`, { body: { decision: 'decline', name: 'Imp One' } })).status, 400);
+    const after = (await call('GET', `/api/admin/applications/${app._id}`)).data.data;
+    assert.equal(after.status, 'hired');
+    assert.ok(!JSON.stringify(after).includes('45000'));
+});
+
+test('Recruitment D: screening questions, share-link source, tags and another job', async () => {
+    const call = (method, url, body, token = ctx.admin) => api(method, url, { token, body });
+    const job = (title) => call('POST', '/api/admin/jobs', { title, location: 'Bengaluru', status: 'published', board: 'careers', serviceLine: 'it-technology' });
+    const first = (await job('Screened Role')).data.data;
+    const second = (await job('Other Role')).data.data;
+    assert.equal((await call('PUT', `/api/admin/jobs/${first._id}/questions`, { questions: [{ text: 'Pick', type: 'list', options: ['a'] }] })).status, 400);
+    const saved = await call('PUT', `/api/admin/jobs/${first._id}/questions`, { questions: [{ text: 'Do you have a visa?', type: 'yesno', required: true, expected: 'Yes' }] });
+    assert.equal(saved.status, 200);
+    const open = await api('GET', `/api/jobs/${first._id}/questions`);
+    assert.equal(open.data.data.length, 1);
+    assert.equal(open.data.data[0].expected, undefined);
+    assert.ok(!JSON.stringify((await api('GET', `/api/jobs/${first._id}`)).data).includes('visa'));
+    assert.ok(!JSON.stringify((await call('GET', '/api/admin/jobs')).data).includes('visa'));
+
+    const app = (await call('GET', '/api/admin/applications?source=naukri')).data.data[0];
+    assert.equal((await call('PATCH', `/api/admin/applications/${app._id}`, { rating: 9 })).status, 400);
+    assert.equal((await call('PATCH', `/api/admin/applications/${app._id}`, { rating: 4, inPool: true, tags: ['React', ' react ', 'Visa'] })).status, 200);
+    const pool = (await call('GET', '/api/admin/applications?pool=1&tag=react')).data.data;
+    assert.equal(pool.length, 1);
+    assert.deepEqual(pool[0].tags, ['react', 'visa']);
+    const added = await call('POST', `/api/admin/applications/${app._id}/add-to-job`, { job: second._id });
+    assert.equal(added.status, 201);
+    assert.equal((await call('POST', `/api/admin/applications/${app._id}/add-to-job`, { job: second._id })).status, 400);
+    assert.equal((await call('GET', `/api/admin/applications/${added.data.data._id}`)).data.data.status, 'pending');
+    assert.equal((await call('POST', '/api/admin/applications/bulk', { ids: [app._id], tag: 'Priority' })).data.data.done, 1);
+});
+
+test('Recruitment E: hiring request, referral and report', async () => {
+    const call = (method, url, body, token = ctx.admin) => api(method, url, { token, body });
+    const ira = (await api('POST', '/api/auth/login', { body: { email: 'ira@test.local', password: 'Password12345' } })).data.token;
+    assert.equal((await call('GET', '/api/admin/requisitions', undefined, ira)).status, 403);
+    assert.equal((await call('POST', '/api/admin/requisitions', { title: 'Dev' })).status, 400);
+    const made = (await call('POST', '/api/admin/requisitions', { title: 'Dev', location: 'Bengaluru', vacancies: 2, reason: 'New project' })).data.data;
+    const decided = await call('POST', `/api/admin/requisitions/${made._id}/decide`, { approve: true });
+    assert.equal(decided.status, 200);
+    assert.equal((await call('GET', `/api/admin/jobs/${decided.data.data.job}`)).data.data.status, 'draft');
+    assert.equal((await call('POST', `/api/admin/requisitions/${made._id}/decide`, { approve: false })).status, 400);
+
+    const open = (await call('GET', '/api/admin/core/referrals', undefined, ira)).data.jobs;
+    const send = (fields) => {
+        const form = new FormData();
+        Object.entries(fields).forEach(([k, v]) => form.append(k, v));
+        return api('POST', '/api/admin/core/referrals', { token: ira, form });
+    };
+    assert.equal((await send({ name: 'Ref Friend', email: 'friend@x.test', job: open[0]._id })).status, 400);
+    assert.equal((await send({ name: 'Ref Friend', email: 'friend@x.test', job: open[0]._id, consent: 'true' })).status, 201);
+    assert.equal((await send({ name: 'Ref Friend', email: 'friend@x.test', job: open[0]._id, consent: 'true' })).status, 400);
+    const mine = (await call('GET', '/api/admin/core/referrals', undefined, ira)).data.data;
+    assert.equal(mine[0].progress, 'Received');
+    assert.equal(mine[0].status, undefined);
+
+    const report = (await call('GET', '/api/admin/applications/reports')).data.data;
+    assert.ok(report.total >= 4);
+    assert.equal(report.funnel[0].count, report.total);
+    assert.ok(report.sources.some((s) => s.name === 'referral'));
+    assert.equal(report.offers.accepted, 1);
+    assert.ok(!JSON.stringify(report).includes('45000'));
+    assert.equal((await call('GET', '/api/admin/applications/reports?from=2000-01-01&to=2000-01-02')).data.data.total, 0);
+});

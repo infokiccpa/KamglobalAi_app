@@ -5,19 +5,24 @@ import { useAdminData } from './useAdminData';
 import { adminRequest, can, canEdit, downloadFile } from './session';
 import HireCard from './hr/HireCard';
 import EmailBox from './core/EmailBox';
+import OfferCard from './recruit/OfferCard';
+import TalentCard from './recruit/TalentCard';
 import { PageTitle, Spinner, ErrorNote, Badge, Field } from './AdminUi';
-import { APP_STATUSES, INTERVIEW_MODES, INTERVIEW_OUTCOMES, INTERVIEW_ROUNDS, appStatusLabel, boardLabel, formatDate, serviceLineLabel } from './format';
+import { APP_STATUSES, INTERVIEW_MODES, INTERVIEW_OUTCOMES, INTERVIEW_ROUNDS, appStatusLabel, sourceLabel, boardLabel, feedbackLine, formatDate, serviceLineLabel } from './format';
 
+const BLANK_MEETING = { round: 'screening', scheduledAt: '', mode: 'video', interviewer: '', notes: '', panel: [], meetingLink: '' };
 const safeUrl = (url) => (/^https?:\/\//i.test(url || '') ? url : null);
 
 const ApplicationDetail = ({ user }) => {
     const { id } = useParams();
     const { data, error, loading, reload } = useAdminData(`/api/admin/applications/${id}`);
     const [note, setNote] = useState('');
-    const [meeting, setMeeting] = useState({ round: 'screening', scheduledAt: '', mode: 'video', interviewer: '', notes: '' });
+    const [meeting, setMeeting] = useState(BLANK_MEETING);
     const [busy, setBusy] = useState(false);
     const [actionError, setActionError] = useState('');
     const editable = canEdit(user);
+    const panelUsers = useAdminData(editable ? '/api/admin/applications/panel-users' : null).data?.data || [];
+    const [moving, setMoving] = useState({ id: '', at: '' });
     const a = data?.data;
 
     const update = async (body) => {
@@ -26,7 +31,8 @@ const ApplicationDetail = ({ user }) => {
         try {
             await adminRequest(`/api/admin/applications/${id}`, { method: 'PATCH', body });
             setNote('');
-            if (body.interview) setMeeting({ round: 'screening', scheduledAt: '', mode: 'video', interviewer: '', notes: '' });
+            if (body.interview) setMeeting(BLANK_MEETING);
+            setMoving({ id: '', at: '' });
             reload();
         } catch (err) {
             setActionError(err.message);
@@ -57,8 +63,9 @@ const ApplicationDetail = ({ user }) => {
 
     const details = [
         ['Application ID', a.applicationRef],
-        ['Email', <a href={`mailto:${a.email}`}>{a.email}</a>],
-        ['Phone', <a href={`tel:${(a.countryCode || '') + a.phone}`}>{a.countryCode} {a.phone}</a>],
+        ['Source', sourceLabel(a.source)],
+        ['Email', a.email && <a href={`mailto:${a.email}`}>{a.email}</a>],
+        ['Phone', a.phone && <a href={`tel:${(a.countryCode || '') + a.phone}`}>{a.countryCode} {a.phone}</a>],
         ['Location', [a.city, a.state, a.country].filter(Boolean).join(', ') || a.location],
         ['Gender', a.gender],
         ['Date of birth', a.dateOfBirth && formatDate(a.dateOfBirth)],
@@ -87,12 +94,22 @@ const ApplicationDetail = ({ user }) => {
                 sub={[a.applicationRef, a.position].filter(Boolean).join(' · ')}
                 actions={
                     <>
-                        <a className="adm-btn adm-btn--ghost" href={`mailto:${a.email}`}><Mail size={16} aria-hidden="true" /> Email</a>
-                        <a className="adm-btn adm-btn--ghost" href={`tel:${(a.countryCode || '') + a.phone}`}><Phone size={16} aria-hidden="true" /> Call</a>
+                        {a.email && <a className="adm-btn adm-btn--ghost" href={`mailto:${a.email}`}><Mail size={16} aria-hidden="true" /> Email</a>}
+                        {a.phone && <a className="adm-btn adm-btn--ghost" href={`tel:${(a.countryCode || '') + a.phone}`}><Phone size={16} aria-hidden="true" /> Call</a>}
                     </>
                 }
             />
             <ErrorNote>{actionError}</ErrorNote>
+            {data.others?.length > 0 && (
+                <section className="adm-card">
+                    <h2>Also applied before</h2>
+                    <ul>
+                        {data.others.map((o) => (
+                            <li key={o._id}><Link to={`/admin/applications/${o._id}`}>{o.position}</Link>: {appStatusLabel(o.status)}, {formatDate(o.appliedAt)}</li>
+                        ))}
+                    </ul>
+                </section>
+            )}
             <div className="adm-split">
                 <section className="adm-card">
                     <h2>Candidate details</h2>
@@ -113,6 +130,16 @@ const ApplicationDetail = ({ user }) => {
                             </div>
                         </>
                     )}
+                    {a.answers?.length > 0 && (
+                        <>
+                            <h3>Screening questions</h3>
+                            <dl className="adm-dl adm-dl--plain">
+                                {a.answers.map((q) => (
+                                    <div key={q.question}><dt>{q.question}</dt><dd>{q.answer || '—'} {q.flagged && <Badge value="pending" label="Not the expected answer" />}</dd></div>
+                                ))}
+                            </dl>
+                        </>
+                    )}
                     {a.message && (
                         <>
                             <h3>Cover note</h3>
@@ -121,6 +148,8 @@ const ApplicationDetail = ({ user }) => {
                     )}
                 </section>
                 {a.status === 'hired' && can(user, 'hrm', 'write') && <HireCard applicationId={a._id} />}
+                {editable && <TalentCard key={`talent-${id}`} application={a} busy={busy} onSave={update} />}
+                {editable && <OfferCard key={`offer-${id}`} application={a} onChange={reload} />}
                 {editable && <EmailBox key={id} type="application" id={id} onSent={reload} />}
                 <section className="adm-card">
                     <h2>Status</h2>
@@ -147,7 +176,7 @@ const ApplicationDetail = ({ user }) => {
                             onSubmit={(e) => {
                                 e.preventDefault();
                                 if (!meeting.scheduledAt) return;
-                                update({ interview: meeting });
+                                update({ interview: { ...meeting, scheduledAt: new Date(meeting.scheduledAt).toISOString() } });
                             }}
                         >
                             <div className="adm-grid">
@@ -164,8 +193,11 @@ const ApplicationDetail = ({ user }) => {
                                         {INTERVIEW_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
                                     </select>
                                 </Field>
-                                <Field label="Interviewer">
-                                    <input maxLength={80} value={meeting.interviewer} onChange={(e) => setMeeting((m) => ({ ...m, interviewer: e.target.value }))} placeholder="Name" />
+                                <Field label="Meeting link" hint="Paste a Teams or Meet link."><input type="url" maxLength={500} value={meeting.meetingLink} onChange={(e) => setMeeting((m) => ({ ...m, meetingLink: e.target.value }))} placeholder="https://" /></Field>
+                                <Field label="Interviewers" hint="Hold Ctrl to choose more than one. Each gives feedback under My interviews.">
+                                    <select multiple size={4} value={meeting.panel} onChange={(e) => setMeeting((m) => ({ ...m, panel: [...e.target.selectedOptions].map((o) => o.value) }))}>
+                                        {panelUsers.map((u) => <option key={u._id} value={u._id}>{u.name}</option>)}
+                                    </select>
                                 </Field>
                             </div>
                             <label className="sr-only" htmlFor="adm-interview-note">Interview note</label>
@@ -180,6 +212,14 @@ const ApplicationDetail = ({ user }) => {
                                     <strong>{INTERVIEW_ROUNDS.find((r) => r.value === item.round)?.label || item.round}</strong>
                                     <span>{formatDate(item.scheduledAt, true)} · {INTERVIEW_MODES.find((m) => m.value === item.mode)?.label || item.mode}{item.interviewer ? ` · ${item.interviewer}` : ''}</span>
                                     {item.notes && <p>{item.notes}</p>}
+                                    {item.meetingLink && <p><a href={item.meetingLink} target="_blank" rel="noopener noreferrer">Meeting link</a></p>}
+                                    {item.feedback?.map((f) => <p key={f._id}>{feedbackLine(f)} {f.comments}</p>)}
+                                    {editable && item.outcome === 'scheduled' && (moving.id === item._id ? (
+                                        <span>
+                                            <input type="datetime-local" aria-label="New date and time" value={moving.at} onChange={(e) => setMoving({ id: item._id, at: e.target.value })} />{' '}
+                                            <button type="button" className="adm-link" disabled={busy || !moving.at} onClick={() => update({ interviewUpdate: { id: item._id, scheduledAt: new Date(moving.at).toISOString() } })}>Save new time</button>
+                                        </span>
+                                    ) : <button type="button" className="adm-link" onClick={() => setMoving({ id: item._id, at: '' })}>Change time</button>)}
                                     {editable ? (
                                         <select
                                             aria-label="Interview outcome"
@@ -194,6 +234,9 @@ const ApplicationDetail = ({ user }) => {
                             ))}
                         </ul>
                     ) : <p className="adm-muted">No interviews scheduled.</p>}
+                    {a.stageHistory?.length > 1 && (
+                        <p className="adm-muted">Stages: {a.stageHistory.map((h) => `${appStatusLabel(h.status)} (${formatDate(h.at)})`).join(' → ')}</p>
+                    )}
                     <h2>Notes &amp; history</h2>
                     {editable && (
                         <form className="adm-note-form" onSubmit={(e) => { e.preventDefault(); if (note.trim()) update({ note }); }}>
