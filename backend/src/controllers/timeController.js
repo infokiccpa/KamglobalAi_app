@@ -6,6 +6,7 @@ const { LeaveType, LeaveRequest, LeaveAdjustment, Attendance } = require('../mod
 const { audit } = require('../services/audit');
 const { csvCell } = require('../utils/http');
 const hr = require('../services/hr');
+const notify = require('../services/notify');
 
 const fail = (res, status, error) => res.status(status).json({ success: false, error });
 const record = (e, what) => ({ id: e._id, label: `${e.code} ${e.name}: ${what}` });
@@ -60,6 +61,7 @@ const applyLeave = async (req, res) => {
 
     const request = await LeaveRequest.create({ employee: employee._id, type: type._id, from, to, halfDay: Boolean(halfDay), days, reason });
     await audit(req, 'apply', 'leave', record(employee, `${type.name} ${from} to ${to} (${days})`));
+    notify.toApprover(employee, `Leave request from ${employee.name}`, [`${type.name}, ${from} to ${to} (${days} day(s)) is waiting for approval.`]);
     res.status(201).json({ success: true, data: request });
 };
 
@@ -116,6 +118,7 @@ const decideLeave = async (req, res) => {
     );
     if (!updated) return fail(res, 409, 'Someone else just changed this request');
     await audit(req, status === 'approved' ? 'approve' : status === 'rejected' ? 'reject' : 'cancel', 'leave', record(employee, `${request.type?.name} ${request.from} to ${request.to}`));
+    if (!hr.isSelf(req, employee)) notify.toEmployee(employee, `Your leave was ${status}`, [`${request.type?.name}, ${request.from} to ${request.to}.`, updated.decisionNote].filter(Boolean));
     res.json({ success: true, data: updated });
 };
 
@@ -186,6 +189,7 @@ const requestCorrection = async (req, res) => {
         { request: { in: inTime, out: outTime, reason: String(reason).slice(0, 300) } },
         { upsert: true, setDefaultsOnInsert: true }
     );
+    notify.toApprover(employee, `Attendance correction from ${employee.name}`, [`A correction for ${date} is waiting for approval.`]);
     res.status(201).json({ success: true });
 };
 

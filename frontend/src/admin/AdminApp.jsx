@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Routes, Route, NavLink, Navigate, Link } from 'react-router-dom';
+import { Routes, Route, NavLink, Navigate, Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { LayoutDashboard, Briefcase, Inbox, MessageSquare, Users, KeyRound, LogOut, Menu, X, ExternalLink, FolderOpen, Newspaper, Megaphone, Target, Building2, Kanban, AlarmClock, Handshake, Settings2, Landmark, History, UserRound, IdCard, CheckSquare, CalendarDays, SlidersHorizontal, PieChart, FileText, Contact, ReceiptText, Wallet, Cog } from 'lucide-react';
-import { useSession, clearSession, saveSession, adminRequest, isSuperAdmin, can, roleLabel, isCrmOnly } from './session';
+import { LayoutDashboard, Briefcase, Inbox, MessageSquare, Users, KeyRound, LogOut, Menu, X, ExternalLink, FolderOpen, Newspaper, Megaphone, Target, Building2, Kanban, AlarmClock, Handshake, Settings2, Landmark, History, UserRound, IdCard, CheckSquare, CalendarDays, SlidersHorizontal, PieChart, FileText, Contact, Network, ReceiptText, Wallet, Cog } from 'lucide-react';
+import { useSession, clearSession, saveSession, adminRequest, isSuperAdmin, can, roleLabel, isCrmOnly, isCurrent } from './session';
 import AdminLogin from './AdminLogin';
 import Dashboard from './Dashboard';
 import JobsAdmin from './JobsAdmin';
@@ -29,6 +29,8 @@ import EmployeeDetail from './hr/EmployeeDetail';
 import Approvals from './hr/Approvals';
 import Register from './hr/Register';
 import HrSettings from './hr/HrSettings';
+import OrgChart from './hr/OrgChart';
+import OfferLetter from './hr/OfferLetter';
 import FinOverview from './fin/Overview';
 import FinDocuments from './fin/Documents';
 import FinDocumentView from './fin/DocumentView';
@@ -54,6 +56,7 @@ const NAV = [
     { to: '/admin/crm/deals', label: 'Deals', icon: Handshake, area: 'crm' },
     { to: '/admin/crm/settings', label: 'CRM settings', icon: Settings2, superOnly: true },
     { to: '/admin/hr/employees', label: 'Employees', icon: IdCard, area: 'hrm' },
+    { to: '/admin/hr/org', label: 'Org chart', icon: Network, area: 'hrm' },
     { to: '/admin/hr/approvals', label: 'Approvals', icon: CheckSquare, area: 'hrm', level: 'approve' },
     { to: '/admin/hr/attendance', label: 'Attendance', icon: CalendarDays, area: 'hrm' },
     { to: '/admin/hr/settings', label: 'HR settings', icon: SlidersHorizontal, area: 'hrm', level: 'write' },
@@ -75,10 +78,12 @@ const NAV = [
 const AdminShell = ({ session }) => {
     const { user } = session;
     const [open, setOpen] = useState(false);
+    const { pathname } = useLocation();
+    const locked = Boolean(user.mustEnableTwoFactor);
 
     useEffect(() => {
         adminRequest('/api/auth/me')
-            .then((res) => saveSession({ ...session, user: res.user }))
+            .then((res) => isCurrent(session.token) && saveSession({ ...session, user: res.user }))
             .catch(() => {});
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
@@ -92,7 +97,7 @@ const AdminShell = ({ session }) => {
                     <button type="button" className="adm-nav-close" aria-label="Close menu" onClick={() => setOpen(false)}><X size={20} /></button>
                 </div>
                 <nav>
-                    {NAV.filter((n) => (!n.staffOnly || !isCrmOnly(user)) && (!n.superOnly || isSuperAdmin(user)) && (!n.area || can(user, n.area, n.level))).map(({ to, label, icon: Icon, end }) => (
+                    {NAV.filter((n) => (!locked || n.to === '/admin/account') && (!n.staffOnly || !isCrmOnly(user)) && (!n.superOnly || isSuperAdmin(user)) && (!n.area || can(user, n.area, n.level))).map(({ to, label, icon: Icon, end }) => (
                         <NavLink key={to} to={to} end={end} onClick={() => setOpen(false)}>
                             <Icon size={18} aria-hidden="true" /> {label}
                         </NavLink>
@@ -117,44 +122,48 @@ const AdminShell = ({ session }) => {
                     </button>
                 </div>
                 <div className="adm-content">
-                    <Routes>
-                        <Route index element={isCrmOnly(user) ? <Navigate to={can(user, 'self') ? '/admin/me' : can(user, 'fin') ? '/admin/fin' : can(user, 'crm') ? '/admin/crm' : can(user, 'hrm') ? '/admin/hr/employees' : '/admin/account'} replace /> : <Dashboard user={user} />} />
-                        <Route path="jobs" element={<JobsAdmin user={user} />} />
-                        <Route path="jobs/new" element={<JobEditor user={user} />} />
-                        <Route path="jobs/:id" element={<JobEditor user={user} />} />
-                        <Route path="applications" element={can(user, 'applications') ? <ApplicationsAdmin user={user} /> : <Navigate to="/admin" replace />} />
-                        <Route path="applications/:id" element={can(user, 'applications') ? <ApplicationDetail user={user} /> : <Navigate to="/admin" replace />} />
-                        <Route path="enquiries" element={can(user, 'enquiries') ? <EnquiriesAdmin user={user} /> : <Navigate to="/admin" replace />} />
-                        <Route path="crm" element={can(user, 'crm') ? <CrmOverview /> : <Navigate to="/admin" replace />} />
-                        <Route path="crm/leads" element={can(user, 'crm') ? <CrmLeads key="leads" user={user} /> : <Navigate to="/admin" replace />} />
-                        <Route path="crm/leads/:id" element={can(user, 'crm') ? <CrmLeadDetail user={user} /> : <Navigate to="/admin" replace />} />
-                        <Route path="crm/followups" element={can(user, 'crm') ? <CrmLeads key="followups" user={user} followups /> : <Navigate to="/admin" replace />} />
-                        <Route path="crm/pipeline" element={can(user, 'crm') ? <CrmPipeline user={user} /> : <Navigate to="/admin" replace />} />
-                        <Route path="crm/deals" element={can(user, 'crm') ? <CrmDeals user={user} /> : <Navigate to="/admin" replace />} />
-                        <Route path="crm/settings" element={isSuperAdmin(user) ? <CrmSettings /> : <Navigate to="/admin" replace />} />
-                        <Route path="resources" element={can(user, 'resources') ? <ResourcesAdmin user={user} /> : <Navigate to="/admin" replace />} />
-                        <Route path="articles" element={can(user, 'resources') ? <PostsAdmin user={user} /> : <Navigate to="/admin" replace />} />
-                        <Route path="ads" element={can(user, 'resources') ? <AdsAdmin user={user} /> : <Navigate to="/admin" replace />} />
-                        <Route path="users" element={isSuperAdmin(user) ? <UsersAdmin user={user} /> : <Navigate to="/admin" replace />} />
-                        <Route path="me" element={can(user, 'self') ? <MyHr /> : <Navigate to="/admin" replace />} />
-                        <Route path="hr/employees" element={can(user, 'hrm') ? <Employees user={user} /> : <Navigate to="/admin" replace />} />
-                        <Route path="hr/employees/:id" element={can(user, 'hrm') ? <EmployeeDetail user={user} /> : <Navigate to="/admin" replace />} />
-                        <Route path="hr/approvals" element={can(user, 'hrm', 'approve') ? <Approvals /> : <Navigate to="/admin" replace />} />
-                        <Route path="hr/attendance" element={can(user, 'hrm') ? <Register /> : <Navigate to="/admin" replace />} />
-                        <Route path="hr/settings" element={can(user, 'hrm', 'write') ? <HrSettings user={user} /> : <Navigate to="/admin" replace />} />
-                        <Route path="fin" element={can(user, 'fin') ? <FinOverview user={user} /> : <Navigate to="/admin" replace />} />
-                        <Route path="fin/documents" element={can(user, 'fin') ? <FinDocuments user={user} /> : <Navigate to="/admin" replace />} />
-                        <Route path="fin/documents/:id" element={can(user, 'fin') ? <FinDocumentView user={user} /> : <Navigate to="/admin" replace />} />
-                        <Route path="fin/parties" element={can(user, 'fin') ? <FinParties user={user} /> : <Navigate to="/admin" replace />} />
-                        <Route path="fin/bills" element={can(user, 'fin') ? <FinBills user={user} /> : <Navigate to="/admin" replace />} />
-                        <Route path="fin/claims" element={can(user, 'fin') ? <FinClaims /> : <Navigate to="/admin" replace />} />
-                        <Route path="fin/settings" element={can(user, 'fin', 'approve') ? <FinSettings user={user} /> : <Navigate to="/admin" replace />} />
-                        <Route path="branches" element={isSuperAdmin(user) ? <Branches /> : <Navigate to="/admin" replace />} />
-                        <Route path="audit" element={can(user, 'audit') ? <AuditLog /> : <Navigate to="/admin" replace />} />
-                        <Route path="account" element={<AccountAdmin user={user} />} />
-                        <Route path="login" element={<Navigate to="/admin" replace />} />
-                        <Route path="*" element={<Navigate to="/admin" replace />} />
-                    </Routes>
+                    {locked && pathname !== '/admin/account' ? <Navigate to="/admin/account" replace /> : (
+                        <Routes>
+                            <Route index element={isCrmOnly(user) ? <Navigate to={can(user, 'self') ? '/admin/me' : can(user, 'fin') ? '/admin/fin' : can(user, 'crm') ? '/admin/crm' : can(user, 'hrm') ? '/admin/hr/employees' : '/admin/account'} replace /> : <Dashboard user={user} />} />
+                            <Route path="jobs" element={<JobsAdmin user={user} />} />
+                            <Route path="jobs/new" element={<JobEditor user={user} />} />
+                            <Route path="jobs/:id" element={<JobEditor user={user} />} />
+                            <Route path="applications" element={can(user, 'applications') ? <ApplicationsAdmin user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="applications/:id" element={can(user, 'applications') ? <ApplicationDetail user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="enquiries" element={can(user, 'enquiries') ? <EnquiriesAdmin user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="crm" element={can(user, 'crm') ? <CrmOverview /> : <Navigate to="/admin" replace />} />
+                            <Route path="crm/leads" element={can(user, 'crm') ? <CrmLeads key="leads" user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="crm/leads/:id" element={can(user, 'crm') ? <CrmLeadDetail user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="crm/followups" element={can(user, 'crm') ? <CrmLeads key="followups" user={user} followups /> : <Navigate to="/admin" replace />} />
+                            <Route path="crm/pipeline" element={can(user, 'crm') ? <CrmPipeline user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="crm/deals" element={can(user, 'crm') ? <CrmDeals user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="crm/settings" element={isSuperAdmin(user) ? <CrmSettings /> : <Navigate to="/admin" replace />} />
+                            <Route path="resources" element={can(user, 'resources') ? <ResourcesAdmin user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="articles" element={can(user, 'resources') ? <PostsAdmin user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="ads" element={can(user, 'resources') ? <AdsAdmin user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="users" element={isSuperAdmin(user) ? <UsersAdmin user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="me" element={can(user, 'self') ? <MyHr /> : <Navigate to="/admin" replace />} />
+                            <Route path="hr/employees" element={can(user, 'hrm') ? <Employees user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="hr/employees/:id" element={can(user, 'hrm') ? <EmployeeDetail user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="hr/employees/:id/offer" element={can(user, 'hrm', 'write') ? <OfferLetter /> : <Navigate to="/admin" replace />} />
+                            <Route path="hr/org" element={can(user, 'hrm') ? <OrgChart /> : <Navigate to="/admin" replace />} />
+                            <Route path="hr/approvals" element={can(user, 'hrm', 'approve') ? <Approvals /> : <Navigate to="/admin" replace />} />
+                            <Route path="hr/attendance" element={can(user, 'hrm') ? <Register /> : <Navigate to="/admin" replace />} />
+                            <Route path="hr/settings" element={can(user, 'hrm', 'write') ? <HrSettings user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="fin" element={can(user, 'fin') ? <FinOverview user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="fin/documents" element={can(user, 'fin') ? <FinDocuments user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="fin/documents/:id" element={can(user, 'fin') ? <FinDocumentView user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="fin/parties" element={can(user, 'fin') ? <FinParties user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="fin/bills" element={can(user, 'fin') ? <FinBills user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="fin/claims" element={can(user, 'fin') ? <FinClaims /> : <Navigate to="/admin" replace />} />
+                            <Route path="fin/settings" element={can(user, 'fin', 'approve') ? <FinSettings user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="branches" element={isSuperAdmin(user) ? <Branches /> : <Navigate to="/admin" replace />} />
+                            <Route path="audit" element={can(user, 'audit') ? <AuditLog /> : <Navigate to="/admin" replace />} />
+                            <Route path="account" element={<AccountAdmin user={user} />} />
+                            <Route path="login" element={<Navigate to="/admin" replace />} />
+                            <Route path="*" element={<Navigate to="/admin" replace />} />
+                        </Routes>
+                    )}
                 </div>
             </div>
             {open && <button type="button" className="adm-scrim" aria-label="Close menu" onClick={() => setOpen(false)} />}

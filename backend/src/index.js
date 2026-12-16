@@ -6,6 +6,7 @@ const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const { getSecret } = require('./middleware/auth');
 const { ensureSuperAdmin } = require('./seed');
+const { runRecurring } = require('./services/recurring');
 
 getSecret();
 fs.mkdirSync('uploads/resumes', { recursive: true });
@@ -18,6 +19,12 @@ const app = express();
 
 connectDB()
     .then(ensureSuperAdmin)
+    .then(() => {
+        // Repeating invoices are checked at start-up and then every hour.
+        const check = () => runRecurring().catch((err) => console.error(`Repeating invoices: ${err.message}`));
+        check();
+        setInterval(check, 60 * 60 * 1000).unref();
+    })
     .catch((err) => console.error('Admin seed failed:', err.message));
 
 app.set('trust proxy', Number(process.env.TRUST_PROXY || 0));

@@ -6,6 +6,8 @@ import { PageTitle, Spinner, ErrorNote, Empty } from '../AdminUi';
 import { showDay } from '../hr/shared';
 import DocumentForm from './DocumentForm';
 import StatusBadge from './StatusBadge';
+import { RepeatingList } from './Repeating';
+import { dateInput } from '../crm/shared';
 import { FIN, KIND_LABELS, amt, useFinMeta } from './shared';
 
 const Documents = ({ user }) => {
@@ -49,7 +51,7 @@ const Documents = ({ user }) => {
                                     <td>{d.customer?.name}</td>
                                     <td>{showDay(d.date)}</td>
                                     <td>{amt(d.total, d.currency)}</td>
-                                    <td>{d.outstanding ? amt(d.outstanding, d.currency) : '–'}</td>
+                                    <td>{d.outstanding ? amt(d.outstanding, d.currency) : '–'}{d.outstanding > 0 && d.dueDate && d.dueDate < dateInput(new Date()) && <span className="adm-sub adm-danger">Overdue</span>}</td>
                                     <td><StatusBadge status={d.status} /></td>
                                 </tr>
                             ))}
@@ -57,6 +59,7 @@ const Documents = ({ user }) => {
                     </table>
                 </div>
             )}
+            <RepeatingList user={user} />
         </>
     );
 };

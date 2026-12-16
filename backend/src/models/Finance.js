@@ -83,6 +83,10 @@ const documentSchema = new mongoose.Schema({
     buyer: Mixed,
     createdBy: user,
     issuedBy: user,
+    // Set on drafts made by a repeating invoice.
+    recurring: { type: ObjectId, ref: 'Recurring' },
+    emailedAt: Date,
+    remindedAt: Date,
 }, { timestamps: true });
 documentSchema.index({ branch: 1, number: 1 }, { unique: true, partialFilterExpression: { number: { $type: 'string' } } });
 
@@ -139,7 +143,19 @@ const paymentSchema = new mongoose.Schema({
     createdBy: user,
 }, { timestamps: true });
 
+const recurringSchema = new mongoose.Schema({
+    source: { type: ObjectId, ref: 'FinDocument', required: true },
+    branch,
+    every: { type: String, enum: ['month', 'quarter', 'year'], required: true },
+    nextDate: day,
+    // Day of the month it was set up for.
+    anchor: { type: Number, min: 1, max: 31, required: true },
+    active: { type: Boolean, default: true },
+    createdBy: user,
+}, { timestamps: true });
+
 module.exports = {
+    Recurring: mongoose.model('Recurring', recurringSchema, 'fin_recurring'),
     DOCUMENT_KINDS,
     TAX_TYPES,
     Company: mongoose.model('Company', companySchema, 'fin_companies'),

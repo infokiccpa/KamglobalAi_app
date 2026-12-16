@@ -72,7 +72,48 @@ const attendanceSchema = new mongoose.Schema({
 }, { timestamps: true });
 attendanceSchema.index({ employee: 1, date: 1 }, { unique: true });
 
+const DEFAULT_ONBOARDING = [
+    'Signed offer letter received', 'ID documents uploaded', 'Bank details entered',
+    'Login account created', 'Email account set up', 'Laptop and access card issued',
+];
+// Words in {braces} are filled in for each person. HR should have the wording checked before using it.
+const DEFAULT_OFFER = `Date: {date}
+
+Dear {name},
+
+Offer of employment
+
+We are pleased to offer you the position of {designation} at {company}, based at our {branch} office. Your date of joining will be {joining_date}.
+
+Your salary will be {salary}.
+
+Your leave, working hours and other terms follow company policy and the law that applies at your place of work.
+
+Please confirm your acceptance by signing a copy of this letter and returning it to us.
+
+For {company}
+
+
+Authorised signatory
+
+
+I accept this offer.
+
+Name and signature: ____________________     Date: ____________`;
+const settingsSchema = new mongoose.Schema({
+    _id: String,
+    onboarding: { type: [String], default: DEFAULT_ONBOARDING },
+    offerTemplate: { type: String, maxlength: 8000, default: DEFAULT_OFFER },
+});
+const HrSettings = mongoose.model('HrSettings', settingsSchema, 'hr_settings');
+const onboardingItems = async () => (await HrSettings.findById('hr').lean())?.onboarding ?? DEFAULT_ONBOARDING;
+
+const offerTemplate = async () => (await HrSettings.findById('hr').lean())?.offerTemplate || DEFAULT_OFFER;
+
 module.exports = {
+    offerTemplate,
+    HrSettings,
+    onboardingItems,
     DOCUMENT_TYPES,
     EmployeeDocument: mongoose.model('EmployeeDocument', documentSchema, 'hr_documents'),
     Holiday: mongoose.model('Holiday', holidaySchema, 'hr_holidays'),

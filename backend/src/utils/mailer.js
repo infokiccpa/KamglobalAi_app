@@ -96,6 +96,17 @@ const confirmToSender = (to, subject, title, paragraphs) => sendEach([to], {
     html: layout(title, paragraphs.map((text) => `<p>${text}</p>`).join('')),
 });
 
+const mailReady = () => Boolean(createTransporter());
+// For mail a person is waiting on: throws when it could not be sent.
+const sendToCustomer = (to, subject, body, replyTo) => createTransporter().sendMail({
+    from: fromAddress(), to, subject, html: layout(subject, body), ...(EMAIL_RE.test(replyTo || '') && { replyTo }),
+});
+
+const sendNotice = (addresses, subject, paragraphs) => sendEach(addresses, {
+    subject,
+    html: layout(subject, paragraphs.map((text) => `<p>${text}</p>`).join('')),
+});
+
 const notifyApplication = async ({ application, resumeFile, brand }) => {
     const a = application;
     const name = [a.firstName, a.middleName, a.lastName].filter(Boolean).join(' ');
@@ -229,6 +240,10 @@ const notifyEnquiry = async (contact) => {
 
 module.exports = {
     uniqueEmails,
+    sendNotice,
+    mailReady,
+    sendToCustomer,
+    staffEmails,
     notifyApplication,
     notifyEnquiry,
 };

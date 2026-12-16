@@ -3,6 +3,7 @@ const User = require('../models/User');
 const Branch = require('../models/Branch');
 const { isRole, teamIds } = require('../services/access');
 const { audit, diff } = require('../services/audit');
+const twoFactor = require('../services/twoFactor');
 const { validPassword, PASSWORD_RULE } = require('./authController');
 
 const activeSuperAdmins = (excludeId) =>
@@ -85,6 +86,12 @@ const updateUser = async (req, res) => {
     }
     await user.save();
     const changes = diff(before, user.toObject(), AUDITED);
+    // For someone who lost their phone. Nobody can clear their own this way.
+    if (req.body?.resetTwoFactor && !user._id.equals(req.user._id) && user.twoFactorEnabled) {
+        await twoFactor.disable(user._id);
+        user.twoFactorEnabled = false;
+        changes.push({ field: 'two-step sign-in', from: 'on', to: 'off' });
+    }
     if (password) changes.push({ field: 'password', from: '', to: 'reset' });
     if (changes.length) await audit(req, 'update', 'user', record(user), changes);
     res.json({ success: true, data: user });

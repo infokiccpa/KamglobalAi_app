@@ -7,6 +7,7 @@ const { audit, diff } = require('../services/audit');
 const { escapeRegex } = require('../utils/http');
 const { allBranches, isDay, addDays, clock } = require('../services/hr');
 const fin = require('../services/finance');
+const { inWords } = require('../services/words');
 
 const fail = (res, status, error) => res.status(status).json({ success: false, error });
 const oid = (id) => mongoose.isValidObjectId(id);
@@ -179,6 +180,8 @@ const getDocument = async (req, res) => {
             seller: doc.seller || company,
             buyer: doc.buyer || customer,
             country: branch.country,
+            inWords: inWords(doc.total, doc.currency),
+            customerEmail: customer?.email || '',
             source,
             payments: payments.map(presentPayment),
             related: related.map((r) => ({ ...r.toObject(), total: fin.fromMinor(r.total, r.currency) })),

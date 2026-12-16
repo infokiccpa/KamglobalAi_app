@@ -11,3 +11,17 @@
 .adm .hr-register tbody th { text-align: left; }
 .adm .adm-card > ul { padding-left: 20px; }
 .hr-absent { color: var(--adm-red); font-weight: 700; }
+
+.hr-steps { margin: 0 0 14px; padding: 0; list-style: none; }
+.hr-steps li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--adm-line); }
+.hr-steps .crm-check { flex: 1 1 240px; margin: 0; }
+.hr-step-add { display: flex; gap: 8px; }
+.hr-step-add input { flex: 1; min-width: 0; }
+.hr-org { overflow-x: auto; }
+.hr-org ul { margin: 0; padding: 0; list-style: none; }
+.hr-org ul ul { margin-left: 12px; padding-left: 16px; border-left: 2px solid var(--adm-line); }
+.hr-node { display: grid; padding: 8px 0; }
+.hr-node a { font-weight: 700; color: var(--adm-navy); }
+.hr-node span { color: var(--adm-muted); font-size: 0.88rem; }
+
+.adm .hr-letter p { line-height: 1.6; overflow-wrap: anywhere; }

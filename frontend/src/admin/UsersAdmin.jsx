@@ -164,12 +164,13 @@ const UsersAdmin = ({ user: me }) => {
                                                 {branches.map((b) => <option key={b._id} value={b._id}>{b.name}</option>)}
                                             </select>
                                         </td>
-                                        <td><Badge value={u.active ? 'active' : 'inactive'} label={u.active ? 'Active' : 'Disabled'} /></td>
+                                        <td><Badge value={u.active ? 'active' : 'inactive'} label={u.active ? 'Active' : 'Disabled'} />{u.twoFactorEnabled && <span className="adm-sub">Two-step on</span>}</td>
                                         <td>{formatDate(u.lastLoginAt, true)}</td>
                                         <td className="adm-actions">
                                             {!self && (
                                                 <>
                                                     <button type="button" onClick={() => resetPassword(u)}>Reset password</button>
+                                                    {u.twoFactorEnabled && <button type="button" onClick={() => patch(u, { resetTwoFactor: true }, `Turn off two-step sign-in for ${u.name}? Do this only if they have lost their phone and you are sure it is them.`)}>Reset two-step</button>}
                                                     {u.active
                                                         ? <button type="button" onClick={() => patch(u, { active: false }, `Disable ${u.name}? They will be signed out immediately.`)}>Disable</button>
                                                         : <button type="button" onClick={() => patch(u, { active: true })}>Enable</button>}

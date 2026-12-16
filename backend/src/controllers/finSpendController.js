@@ -9,6 +9,7 @@ const { audit } = require('../services/audit');
 const { isDay, clock } = require('../services/hr');
 const { teamIds } = require('../services/access');
 const fin = require('../services/finance');
+const notify = require('../services/notify');
 const { settle, presentPayment } = require('./finSalesController');
 
 const FIN_DIR = 'uploads/finance';
@@ -135,6 +136,7 @@ const createClaim = async (req, res) => {
         const claim = await ExpenseClaim.create({ branch: branch._id, employee: employee._id, date, category, description, currency, amount, ...fileFields(req.file) });
         saved = true;
         await audit(req, 'apply', 'expense', claimLabel(claim, employee.name));
+        notify.toApprover(employee, `Expense claim from ${employee.name}`, [`${claim.category}: ${claim.currency} ${fin.fromMinor(claim.amount, claim.currency)} is waiting for approval.`]);
         return res.status(201).json({ success: true, data: presentClaim(claim) });
     } finally {
         if (!saved) await drop(req.file);
@@ -170,7 +172,7 @@ const listClaims = async (req, res) => {
 
 const findClaim = async (req, id) => {
     if (!oid(id)) return null;
-    const claim = await ExpenseClaim.findById(id).populate('employee', 'name user');
+    const claim = await ExpenseClaim.findById(id).populate('employee', 'name user workEmail');
     if (!claim) return null;
     if (String(claim.employee?.user || '') === String(req.user._id)) return { claim, own: true, managed: false };
     const { filter } = await reach(req);
@@ -197,6 +199,7 @@ const decideClaim = async (req, res) => {
     );
     if (!updated) return fail(res, 400, 'This claim is already decided');
     await audit(req, status === 'approved' ? 'approve' : status === 'rejected' ? 'reject' : 'cancel', 'expense', claimLabel(updated, claim.employee.name));
+    if (!own) notify.toEmployee(claim.employee, `Your expense claim was ${status}`, [`${updated.category} of ${updated.date}.`, updated.decisionNote].filter(Boolean));
     res.json({ success: true, data: presentClaim(updated) });
 };
 

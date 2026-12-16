@@ -7,6 +7,7 @@ import { dateInput } from '../crm/shared';
 import { showDay } from '../hr/shared';
 import DocumentForm from './DocumentForm';
 import StatusBadge from './StatusBadge';
+import { RepeatForm } from './Repeating';
 import { FIN, KIND_LABELS, METHODS, amt, useFinMeta } from './shared';
 
 export const PaymentForm = ({ due, currency, onSave, withTds }) => {
@@ -75,6 +76,7 @@ const Sheet = ({ d }) => {
                 {!gst && d.taxTotal > 0 && <div><dt>Tax</dt><dd>{amt(d.taxTotal, currency)}</dd></div>}
                 <div className="fin-grand"><dt>Total</dt><dd>{amt(d.total, currency)}</dd></div>
             </dl>
+            <p><b>In words:</b> {d.inWords}</p>
             {d.taxType === 'export' && seller.exportNote && <p>{seller.exportNote}</p>}
             {d.notes && <p>{d.notes}</p>}
             {d.kind !== 'credit_note' && seller.bankDetails && <p><b>Payment to:</b> {seller.bankDetails}</p>}
@@ -92,6 +94,7 @@ const DocumentView = ({ user }) => {
     const [editing, setEditing] = useState(false);
     const [actionError, setActionError] = useState('');
     const [busy, setBusy] = useState(false);
+    const [sent, setSent] = useState('');
     const d = (data || (stale?.data?._id === id ? stale : null))?.data;
     if (!d) return error ? <ErrorNote>{error}</ErrorNote> : <Spinner />;
 
@@ -118,6 +121,11 @@ const DocumentView = ({ user }) => {
         const res = await act(path);
         if (res) navigate(`/admin/fin/documents/${res.data._id}`);
     };
+    const email = async (reminder) => {
+        setSent('');
+        const res = await act(`/documents/${id}/email`, { body: { reminder } }, `Send this ${reminder ? 'payment reminder' : 'document'} to ${d.customerEmail}?`);
+        if (res) setSent(`Sent to ${res.data.to}.`);
+    };
     const button = (text, onClick, kind = '') => <button type="button" className={`adm-btn ${kind}`} disabled={busy} onClick={onClick}>{text}</button>;
 
     return (
@@ -132,6 +140,8 @@ const DocumentView = ({ user }) => {
                         if (await act(`/documents/${id}`, { method: 'DELETE' }, 'Delete this draft?')) navigate('/admin/fin/documents');
                     })}
                     {!draft && button('Print or save as PDF', () => window.print(), 'adm-btn--primary')}
+                    {['issued', 'accepted'].includes(d.status) && edit && d.customerEmail && button('Email to customer', () => email(false))}
+                    {d.kind === 'invoice' && d.status === 'issued' && d.outstanding > 0 && edit && d.customerEmail && button('Send reminder', () => email(true))}
                     {d.kind === 'quote' && d.status === 'issued' && edit && (
                         <>
                             {button('Accepted', () => act(`/documents/${id}/answer`, { body: { status: 'accepted' } }))}
@@ -143,6 +153,9 @@ const DocumentView = ({ user }) => {
                     {['issued', 'accepted'].includes(d.status) && approve && button('Cancel document', () => act(`/documents/${id}/cancel`, {}, 'Cancel this document? Its number stays used.'))}
                 </div>
                 <ErrorNote>{actionError}</ErrorNote>
+                {sent && <p className="adm-success" role="status">{sent}</p>}
+                {!draft && edit && !d.customerEmail && <p className="adm-muted">To email this, add an address to the customer under Customers &amp; vendors.</p>}
+                {(d.emailedAt || d.remindedAt) && <p className="adm-muted">{d.emailedAt && `Emailed ${showDay(d.emailedAt.slice(0, 10))}. `}{d.remindedAt && `Last reminder ${showDay(d.remindedAt.slice(0, 10))}.`}</p>}
                 {d.related.length > 0 && (
                     <p className="adm-muted">Linked: {d.related.map((r) => <Link key={r._id} to={`/admin/fin/documents/${r._id}`}> {r.number || `draft ${KIND_LABELS[r.kind].toLowerCase()}`}</Link>)}</p>
                 )}
@@ -188,6 +201,7 @@ const DocumentView = ({ user }) => {
                     {edit && d.outstanding > 0 && <PaymentForm key={d.outstanding} due={d.outstanding} currency={d.currency} withTds onSave={(body) => act(`/documents/${id}/payments`, { body })} />}
                 </section>
             )}
+            {d.kind === 'invoice' && d.status === 'issued' && edit && <RepeatForm key={id} id={id} onSaved={reload} />}
         </>
     );
 };

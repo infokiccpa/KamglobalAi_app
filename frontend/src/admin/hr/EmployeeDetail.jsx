@@ -4,6 +4,7 @@ import { useAdminData } from '../useAdminData';
 import { adminRequest, can } from '../session';
 import { PageTitle, Spinner, ErrorNote } from '../AdminUi';
 import EmployeeForm from './EmployeeForm';
+import Checklist from './Checklist';
 import LeavePanel from './LeavePanel';
 import AttendancePanel from './AttendancePanel';
 import { PrivateDetails, Documents } from './Documents';
@@ -33,8 +34,10 @@ const EmployeeDetail = ({ user }) => {
         <>
             <p><Link to="/admin/hr/employees">← All employees</Link></p>
             <PageTitle title={employee.name} sub={`${employee.code}${employee.designation ? ` · ${employee.designation}` : ''}${employee.reportsTo ? ` · reports to ${employee.reportsTo}` : ''}`} />
+            {canEdit && !view.own && <p><Link to={`/admin/hr/employees/${id}/offer`}>Make offer letter</Link></p>}
             {saved > 0 && <p className="adm-success" role="status">Saved.</p>}
             {canEdit && meta && <EmployeeForm key={saved} employee={employee} meta={meta} onSave={save} />}
+            {view.checklist && <Checklist employeeId={id} steps={view.checklist} onChanged={reload} />}
             {view.documents && (
                 <>
                     <PrivateDetails employee={employee} canEdit={canPrivate} labels={PRIVATE_LABELS} onSaved={reload} />

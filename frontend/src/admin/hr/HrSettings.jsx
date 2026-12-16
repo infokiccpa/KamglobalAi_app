@@ -14,6 +14,11 @@ const HrSettings = ({ user }) => {
     const [type, setType] = useState(BLANK_TYPE);
     const [holiday, setHoliday] = useState({ branch: '', date: '', name: '' });
     const [actionError, setActionError] = useState('');
+    // Null until edited, so the saved list shows.
+    const [steps, setSteps] = useState(null);
+    const [stepsSaved, setStepsSaved] = useState(false);
+    const [letter, setLetter] = useState(null);
+    const [letterSaved, setLetterSaved] = useState(false);
     const branchName = (id) => branches.find((b) => b._id === id)?.name || 'All branches';
     const setT = (key) => (e) => setType((t) => ({ ...t, [key]: e.target.value }));
     const setH = (key) => (e) => setHoliday((h) => ({ ...h, [key]: e.target.value }));
@@ -38,6 +43,22 @@ const HrSettings = ({ user }) => {
     const addHoliday = async (e) => {
         e.preventDefault();
         if (await send('/holidays', { body: holiday })) setHoliday((h) => ({ branch: h.branch, date: '', name: '' }));
+    };
+
+    const saveSteps = async (e) => {
+        e.preventDefault();
+        if (await send('/onboarding', { method: 'PUT', body: { items: (steps ?? view.onboarding.join('\n')).split('\n') } })) {
+            setSteps(null);
+            setStepsSaved(true);
+        }
+    };
+
+    const saveLetter = async (e) => {
+        e.preventDefault();
+        if (await send('/offer-template', { method: 'PUT', body: { text: letter ?? view.offerTemplate } })) {
+            setLetter(null);
+            setLetterSaved(true);
+        }
     };
 
     const branchOptions = branches.map((b) => <option key={b._id} value={b._id}>{b.name}</option>);
@@ -122,6 +143,28 @@ const HrSettings = ({ user }) => {
                         </div>
                         <div className="adm-form-actions">
                             <button type="submit" className="adm-btn adm-btn--primary">Add holiday</button>
+                        </div>
+                    </form>
+
+                    <form className="adm-card adm-form" onSubmit={saveSteps}>
+                        <h2>Onboarding checklist</h2>
+                        <Field label="Steps for a new employee, one per line" hint="Copied to each employee added from now on. Existing checklists do not change." full>
+                            <textarea rows={8} value={steps ?? view.onboarding.join('\n')} onChange={(e) => { setSteps(e.target.value); setStepsSaved(false); }} />
+                        </Field>
+                        {stepsSaved && <p className="adm-success" role="status">Checklist saved.</p>}
+                        <div className="adm-form-actions">
+                            <button type="submit" className="adm-btn adm-btn--primary">Save checklist</button>
+                        </div>
+                    </form>
+
+                    <form className="adm-card adm-form" onSubmit={saveLetter}>
+                        <h2>Offer letter wording</h2>
+                        <Field label="Standard letter" hint="Filled in for each person: {name} {designation} {department} {branch} {joining_date} {salary} {company} {date}. Have the wording checked before you use it. Save it empty to get the starting text back." full>
+                            <textarea rows={14} maxLength={8000} value={letter ?? view.offerTemplate} onChange={(e) => { setLetter(e.target.value); setLetterSaved(false); }} />
+                        </Field>
+                        {letterSaved && <p className="adm-success" role="status">Letter saved.</p>}
+                        <div className="adm-form-actions">
+                            <button type="submit" className="adm-btn adm-btn--primary">Save letter</button>
                         </div>
                     </form>
                 </>

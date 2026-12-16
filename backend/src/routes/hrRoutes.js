@@ -44,6 +44,12 @@ router.post('/employees/:id/documents', need('edit', 'sensitive'), upload.single
 router.delete('/documents/:id', need('edit', 'sensitive'), asyncHandler(people.deleteDocument));
 router.get('/expiring', need('view', 'sensitive'), asyncHandler(people.expiring));
 
+router.put('/offer-template', need('edit'), asyncHandler(people.saveOfferTemplate));
+router.get('/employees/:id/offer', need('edit'), asyncHandler(people.offerLetter));
+router.get('/org', need('view'), asyncHandler(people.orgChart));
+router.put('/onboarding', need('edit'), asyncHandler(people.saveOnboarding));
+router.post('/employees/:id/checklist', need('edit'), asyncHandler(people.updateChecklist));
+
 router.get('/approvals', need('approve'), asyncHandler(time.approvals));
 router.patch('/attendance/:id', need('approve'), asyncHandler(time.decideCorrection));
 router.put('/attendance', need('edit'), asyncHandler(time.markAttendance));

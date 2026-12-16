@@ -24,6 +24,8 @@ export const saveSession = (next) => {
 };
 
 export const clearSession = () => saveSession(null);
+// For replies that arrive late: is the person who asked still signed in?
+export const isCurrent = (token) => session?.token === token;
 
 const subscribe = (fn) => {
     listeners.add(fn);

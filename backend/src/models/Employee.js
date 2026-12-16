@@ -30,6 +30,12 @@ const employeeSchema = new mongoose.Schema(
         emergencyRelation: text(60),
         emergencyPhone: text(40),
         private: { type: mongoose.Schema.Types.Mixed, default: {} },
+        checklist: [{
+            text: { type: String, required: true, trim: true, maxlength: 200 },
+            done: { type: Boolean, default: false },
+            doneOn: { type: String, default: '' },
+            doneBy: { type: String, default: '' },
+        }],
     },
     { timestamps: true, minimize: false }
 );

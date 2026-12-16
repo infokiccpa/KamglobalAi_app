@@ -6,6 +6,7 @@ const { grantFor } = require('../services/access');
 const sales = require('../controllers/finSalesController');
 const spend = require('../controllers/finSpendController');
 const reports = require('../controllers/finReportController');
+const send = require('../controllers/finSendController');
 
 const router = express.Router();
 const upload = privateUpload(spend.FIN_DIR, 'fin');
@@ -52,6 +53,11 @@ router.post('/documents/:id/convert', need('edit'), asyncHandler(sales.convertQu
 router.post('/documents/:id/credit-note', need('edit'), asyncHandler(sales.creditNote));
 router.post('/documents/:id/payments', need('edit'), asyncHandler(sales.receivePayment));
 router.post('/payments/:id/void', need('approve'), asyncHandler(sales.voidPayment));
+
+router.post('/documents/:id/email', need('edit'), asyncHandler(send.emailDocument));
+router.post('/documents/:id/repeat', need('edit'), asyncHandler(send.repeatInvoice));
+router.get('/recurring', need('view'), asyncHandler(send.listRecurring));
+router.post('/recurring/:id/stop', need('edit'), asyncHandler(send.stopRecurring));
 
 router.get('/bills', need('view'), asyncHandler(spend.listBills));
 router.post('/bills', need('edit'), upload.single('file'), asyncHandler(spend.createBill));

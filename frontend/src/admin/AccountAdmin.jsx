@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { KeyRound, Loader } from 'lucide-react';
 import { adminRequest, saveSession, useSession, roleLabel } from './session';
 import { PageTitle, ErrorNote, Field } from './AdminUi';
+import TwoFactor from './TwoFactor';
 
 const AccountAdmin = ({ user }) => {
     const session = useSession();
@@ -39,6 +40,8 @@ const AccountAdmin = ({ user }) => {
     return (
         <>
             <PageTitle title="My account" sub={`${user.name} · ${user.email} · ${roleLabel(user)}`} />
+            {user.mustEnableTwoFactor && <p className="adm-error" role="alert">Your access includes money or personal records, so two-step sign-in is required. Turn it on to use the rest of the panel.</p>}
+            <TwoFactor user={user} />
             <form className="adm-card adm-form adm-narrow" onSubmit={submit}>
                 <h2>Change password</h2>
                 <Field label="Current password">

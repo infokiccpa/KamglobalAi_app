@@ -20,6 +20,9 @@ const userSchema = new mongoose.Schema(
         active: { type: Boolean, default: true },
         reportsTo: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },
         branch: { type: mongoose.Schema.Types.ObjectId, ref: 'Branch', default: null },
+        twoFactorEnabled: { type: Boolean, default: false },
+        // Encrypted secret, recovery code hashes and failure count; never sent to anyone.
+        twoFactor: { type: mongoose.Schema.Types.Mixed, select: false },
         lastLoginAt: Date,
         passwordChangedAt: Date,
     },
@@ -38,6 +41,7 @@ userSchema.methods.checkPassword = function checkPassword(password) {
 userSchema.set('toJSON', {
     transform: (_doc, ret) => {
         delete ret.passwordHash;
+        delete ret.twoFactor;
         delete ret.__v;
         return ret;
     },

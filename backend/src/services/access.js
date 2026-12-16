@@ -6,6 +6,7 @@
 const Role = require('../models/Role');
 const User = require('../models/User');
 const Employee = require('../models/Employee');
+const secrets = require('./secrets');
 const { ROLES } = require('../models/User');
 
 const MODULES = {
@@ -72,6 +73,13 @@ const rolesWithAction = async (module, action) => {
 
 const isRole = async (role) => ROLES.includes(role) || Boolean(await Role.exists({ key: String(role), custom: true }));
 
+const mustEnableTwoFactor = async (user) => {
+    if (process.env.REQUIRE_2FA !== 'true' || user.twoFactorEnabled || !secrets.ready()) return false;
+    if (user.role === 'super_admin') return true;
+    const [hrm, money] = await Promise.all([grantFor(user.role, 'hrm'), grantFor(user.role, 'fin')]);
+    return hrm.actions.includes('sensitive') || money.actions.some((a) => a === 'edit' || a === 'approve');
+};
+
 // The signed-in user as the admin panel sees it.
 const sessionUser = async (user) => {
     const custom = ROLES.includes(user.role) ? null : await Role.findOne({ key: user.role }).lean();
@@ -79,6 +87,7 @@ const sessionUser = async (user) => {
     const hrm = await grantFor(user.role, 'hrm');
     return {
         ...user.toJSON(),
+        mustEnableTwoFactor: await mustEnableTwoFactor(user),
         crm: crm.actions,
         crmScope: crm.scope,
         hrm: hrm.actions,
@@ -89,4 +98,4 @@ const sessionUser = async (user) => {
     };
 };
 
-module.exports = { MODULES, cleanGrant, grantFor, teamIds, visibleOwners, rolesWithAction, isRole, sessionUser };
+module.exports = { MODULES, cleanGrant, grantFor, teamIds, visibleOwners, rolesWithAction, isRole, sessionUser, mustEnableTwoFactor };

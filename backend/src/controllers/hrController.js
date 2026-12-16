@@ -5,7 +5,8 @@ const mongoose = require('mongoose');
 const Employee = require('../models/Employee');
 const User = require('../models/User');
 const CrmCounter = require('../models/CrmCounter');
-const { DOCUMENT_TYPES, EmployeeDocument, Holiday, LeaveType } = require('../models/Hr');
+const { DOCUMENT_TYPES, EmployeeDocument, Holiday, LeaveType, HrSettings, onboardingItems, offerTemplate } = require('../models/Hr');
+const { Company } = require('../models/Finance');
 const { audit, diff } = require('../services/audit');
 const secrets = require('../services/secrets');
 const hr = require('../services/hr');
@@ -27,6 +28,7 @@ const privateValues = (employee) => Object.fromEntries(PRIVATE_FIELDS.map((k) =>
 const present = (employee, { withPrivate }) => {
     const out = employee.toObject();
     delete out.private;
+    delete out.checklist;
     delete out.__v;
     if (withPrivate) out.private = Object.fromEntries(Object.entries(privateValues(employee)).map(([k, v]) => [k, mask(v)]));
     const login = employee.user?.name ? employee.user : null;
@@ -85,7 +87,8 @@ const getEmployee = async (req, res) => {
     const own = String(employee.user?._id || '') === String(req.user._id);
     const open = own || req.hr.includes('sensitive');
     const documents = open ? await EmployeeDocument.find({ employee: employee._id }).select('-storedName').sort({ createdAt: -1 }) : null;
-    res.json({ success: true, data: present(employee, { withPrivate: open }), documents, own });
+    const checklist = req.hr.includes('edit') && !own ? employee.checklist : null;
+    res.json({ success: true, data: present(employee, { withPrivate: open }), documents, checklist, own });
 };
 
 // A login may only be connected to one record, and nobody connects their own.
@@ -125,6 +128,7 @@ const createEmployee = async (req, res) => {
     await employee.validate();
     const [number] = await CrmCounter.reserve('employee', 'KG-EMP', 1);
     employee.code = number;
+    employee.checklist = (await onboardingItems()).map((text) => ({ text }));
     await employee.save();
     await audit(req, 'create', 'employee', record(employee), diff({}, employee.toObject(), AUDITED));
     res.status(201).json({ success: true, data: present(employee, { withPrivate: false }) });
@@ -244,7 +248,7 @@ const expiring = async (req, res) => {
 // ---- Holidays and leave types ----
 const listSetup = async (_req, res) => {
     const [holidays, types] = await Promise.all([Holiday.find().sort({ date: 1 }), LeaveType.find().sort({ name: 1 })]);
-    res.json({ success: true, data: { holidays, types } });
+    res.json({ success: true, data: { holidays, types, onboarding: await onboardingItems(), offerTemplate: await offerTemplate() } });
 };
 
 const addHoliday = async (req, res) => {
@@ -264,6 +268,82 @@ const removeHoliday = async (req, res) => {
     res.json({ success: true });
 };
 
+// ---- Onboarding ----
+// @route   PUT /api/admin/hr/onboarding   { items: [text] }
+const saveOnboarding = async (req, res) => {
+    if (!Array.isArray(req.body?.items)) return fail(res, 400, 'Send the list of steps');
+    const items = [...new Set(req.body.items.map((t) => String(t).trim().slice(0, 200)).filter(Boolean))].slice(0, 40);
+    await HrSettings.updateOne({ _id: 'hr' }, { onboarding: items }, { upsert: true });
+    await audit(req, 'update', 'onboarding steps', { label: `${items.length} step(s)` });
+    res.json({ success: true, data: items });
+};
+
+// @route   POST /api/admin/hr/employees/:id/checklist   { text }  or  { item, done }  or  { item, remove: true }
+const updateChecklist = async (req, res) => {
+    const employee = await hr.findEmployee(req, req.params.id);
+    if (!employee) return fail(res, 404, 'Employee not found');
+    if (hr.isSelf(req, employee)) return fail(res, 403, 'Someone else keeps your checklist');
+    const { text, item, done, remove } = req.body || {};
+    if (text !== undefined) {
+        if (!String(text).trim() || employee.checklist.length >= 40) return fail(res, 400, 'Enter a step (at most 40)');
+        employee.checklist.push({ text });
+    } else {
+        const step = employee.checklist.id(item);
+        if (!step) return fail(res, 404, 'Step not found');
+        if (remove) step.deleteOne();
+        else step.set({ done: Boolean(done), doneOn: done ? new Date().toISOString().slice(0, 10) : '', doneBy: done ? req.user.name : '' });
+    }
+    await employee.save();
+    res.json({ success: true, data: employee.checklist });
+};
+
+// @route   PUT /api/admin/hr/offer-template   { text }
+const saveOfferTemplate = async (req, res) => {
+    const text = String(req.body?.text || '').trim();
+    if (text.length > 8000) return fail(res, 400, 'The letter is too long');
+    // An empty box brings back the starting wording.
+    await HrSettings.updateOne({ _id: 'hr' }, text ? { offerTemplate: text } : { $unset: { offerTemplate: 1 } }, { upsert: true });
+    await audit(req, 'update', 'offer letter wording', { label: 'HR settings' });
+    res.json({ success: true, data: await offerTemplate() });
+};
+
+// The salary is typed on screen and never stored here.
+// @route   GET /api/admin/hr/employees/:id/offer
+const offerLetter = async (req, res) => {
+    const employee = await hr.findEmployee(req, req.params.id);
+    if (!employee) return fail(res, 404, 'Employee not found');
+    await employee.populate('branch');
+    const company = await Company.findOne({ branch: employee.branch?._id }).lean();
+    res.json({
+        success: true,
+        data: {
+            template: await offerTemplate(),
+            values: {
+                name: employee.name,
+                designation: employee.designation || '',
+                department: employee.department || '',
+                branch: employee.branch?.name || '',
+                joining_date: employee.joinedOn || '',
+                company: company?.legalName || 'KAM Global',
+                date: new Date().toISOString().slice(0, 10),
+            },
+        },
+    });
+};
+
+// @route   GET /api/admin/hr/org
+const orgChart = async (req, res) => {
+    const employees = await Employee.find({ $and: [await hr.employeeFilter(req), { status: { $ne: 'exited' } }] })
+        .select('name designation department branch user').sort({ name: 1 }).limit(2000).populate('user', 'reportsTo');
+    res.json({
+        success: true,
+        data: employees.map((e) => ({
+            _id: e._id, name: e.name, designation: e.designation, department: e.department,
+            login: e.user?._id || null, manager: e.user?.reportsTo || null,
+        })),
+    });
+};
+
 const TYPE_FIELDS = ['name', 'branch', 'daysPerYear', 'paid', 'carryForwardMax', 'active'];
 const saveLeaveType = async (req, res) => {
     let type = new LeaveType();
@@ -281,5 +361,5 @@ const saveLeaveType = async (req, res) => {
 
 module.exports = {
     HR_DIR, getMe, getMeta, listEmployees, getEmployee, createEmployee, updateEmployee, readPrivate, savePrivate,
-    addDocument, downloadDocument, deleteDocument, expiring, listSetup, addHoliday, removeHoliday, saveLeaveType,
+    addDocument, downloadDocument, deleteDocument, expiring, listSetup, addHoliday, removeHoliday, saveLeaveType, saveOnboarding, updateChecklist, orgChart, saveOfferTemplate, offerLetter,
 };

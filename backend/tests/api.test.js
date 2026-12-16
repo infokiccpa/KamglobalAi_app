@@ -15,8 +15,9 @@ let server;
 let workdir;
 const ctx = {};
 
-const api = async (method, url, { token, body, form } = {}) => {
+const api = async (method, url, { token, body, form, ip } = {}) => {
     const headers = {};
+    if (ip) headers['X-Forwarded-For'] = ip;
     if (token) headers.Authorization = `Bearer ${token}`;
     let payload;
     if (form) payload = form;
@@ -88,6 +89,7 @@ before(async () => {
             ADMIN_EMAIL: ADMIN.email,
             ADMIN_PASSWORD: ADMIN.password,
             DATA_KEY: 'test-only-data-key-of-32-characters!!',
+            TRUST_PROXY: '1',
             ADMIN_NAME: 'Test Admin',
             EMAIL_USER: '',
             EMAIL_PASS: '',
@@ -768,4 +770,101 @@ test('Finance: invoices, GST, credit notes, payments, bills and expenses', async
     const mine = (await f(clerk, 'GET', '/documents')).data.data;
     assert.ok(mine.length && mine.every((d) => d.branch === kuwait._id));
     assert.equal((await f(clerk, 'GET', `/documents/${draft._id}`)).status, 404);
+});
+
+test('Two-step sign-in: setup, login, replay, recovery codes, lock and reset', async () => {
+    const totp = require('../src/services/totp');
+    const now = () => Math.floor(Date.now() / 1000 / totp.STEP_SECONDS);
+    // RFC 6238 test vector (SHA-1, secret "12345678901234567890").
+    assert.equal(totp.codeAt('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 1), '287082');
+
+    const admin = (await api('POST', '/api/auth/login', { body: ADMIN })).data.token;
+    const creds = { email: 'twostep@test.local', password: 'CrmPassword123' };
+    const id = (await api('POST', '/api/admin/users', { token: admin, body: { ...creds, name: 'Two Step', role: 'sales' } })).data.data._id;
+    const login = (extra = {}) => api('POST', '/api/auth/login', { body: { ...creds, ...extra }, ip: '203.0.113.7' });
+    const token = (await login()).data.token;
+
+    assert.equal((await api('POST', '/api/auth/2fa/setup', { token, body: { password: 'wrong' } })).status, 400);
+    const { secret } = (await api('POST', '/api/auth/2fa/setup', { token, body: { password: creds.password } })).data;
+    assert.equal((await api('POST', '/api/auth/2fa/enable', { token, body: { code: '000000' } })).status, 400);
+    const first = totp.codeAt(secret, now());
+    const { recovery } = (await api('POST', '/api/auth/2fa/enable', { token, body: { code: first } })).data;
+    assert.equal(recovery.length, 8);
+
+    const half = await login();
+    assert.equal(half.data.twoFactor, true);
+    assert.equal(half.data.token, undefined);
+    assert.equal((await login({ code: first })).status, 401, 'a used code is refused');
+    const ok = await login({ code: totp.codeAt(secret, now() + 1) });
+    assert.ok(ok.data.token);
+    assert.equal(ok.data.user.twoFactorEnabled, true);
+    assert.equal(ok.data.user.twoFactor, undefined);
+    assert.ok((await login({ code: recovery[0] })).data.token);
+    assert.equal((await login({ code: recovery[0] })).status, 401, 'a recovery code works once');
+
+    const list = (await api('GET', '/api/admin/users', { token: admin })).data.data;
+    assert.ok(!JSON.stringify(list).includes('recovery'));
+    for (let i = 0; i < 4; i += 1) await login({ code: '111111' });
+    assert.match((await login({ code: recovery[1] })).data.error, /15 minutes/);
+
+    await api('PATCH', `/api/admin/users/${id}`, { token: admin, body: { resetTwoFactor: true } });
+    assert.ok((await login()).data.token, 'password alone works after a reset');
+});
+
+test('HR: onboarding checklist and org chart', async () => {
+    const admin = (await api('POST', '/api/auth/login', { body: ADMIN })).data.token;
+    const hr = (method, url, body, token = admin) => api(method, `/api/admin/hr${url}`, { token, body });
+    assert.equal((await hr('PUT', '/onboarding', { items: ['Sign policy', ' ', 'Sign policy', 'Get laptop'] })).data.data.length, 2);
+    const branch = (await hr('GET', '/meta')).data.data.branches[0];
+    const made = (await hr('POST', '/employees', { name: 'New Joiner', branch: branch._id })).data.data;
+    assert.equal(made.checklist, undefined);
+    const view = (await hr('GET', `/employees/${made._id}`)).data;
+    assert.deepEqual(view.checklist.map((s) => s.text), ['Sign policy', 'Get laptop']);
+    const ticked = (await hr('POST', `/employees/${made._id}/checklist`, { item: view.checklist[0]._id, done: true })).data.data;
+    assert.ok(ticked[0].done && ticked[0].doneBy);
+    assert.ok((await hr('GET', '/org')).data.data.some((n) => n.name === 'New Joiner'));
+});
+
+test('Finance: amount in words, emailing, repeating invoices and offer letter', async () => {
+    const { inWords } = require('../src/services/words');
+    assert.equal(inWords(123456789, 'INR'), 'Rupees Twelve Lakh Thirty Four Thousand Five Hundred Sixty Seven and Eighty Nine Paise Only');
+    assert.equal(inWords(100125, 'KWD'), 'Kuwaiti Dinars One Hundred and One Hundred Twenty Five Fils Only');
+    assert.equal(inWords(100000000, 'USD'), 'US Dollars One Million Only');
+    const { advance } = require('../src/services/recurring');
+    assert.equal(advance('2027-01-31', 'month', 31), '2027-02-28');
+    assert.equal(advance('2027-02-28', 'month', 31), '2027-03-31');
+    assert.equal(advance('2026-11-15', 'quarter', 15), '2027-02-15');
+
+    const signIn = async (body) => (await api('POST', '/api/auth/login', { body, ip: '203.0.113.9' })).data.token;
+    const admin = await signIn(ADMIN);
+    const f = (method, url, body) => api(method, `/api/admin/fin${url}`, { token: admin, body });
+    const branch = (await api('GET', '/api/admin/core/branches', { token: admin })).data.data.find((b) => b.code === 'IN');
+    const customer = (await f('POST', '/parties', { kind: 'customer', name: 'Retainer Client', country: 'IN', state: 'Karnataka' })).data.data;
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: branch.timezone }).format(new Date());
+    const draft = (await f('POST', '/documents', { branch: branch._id, customer: customer._id, date: today, lines: [{ description: 'Retainer', qty: 1, rate: '1000' }] })).data.data;
+    assert.equal((await f('POST', `/documents/${draft._id}/email`)).status, 400, 'a draft is not sent');
+    assert.equal((await f('POST', `/documents/${draft._id}/repeat`, { every: 'month', nextDate: today })).status, 400);
+    await f('POST', `/documents/${draft._id}/issue`);
+    assert.match((await f('GET', `/documents/${draft._id}`)).data.data.inWords, /^Rupees One Thousand/);
+    assert.match((await f('POST', `/documents/${draft._id}/email`)).data.error, /email address/);
+    await f('PATCH', `/parties/${customer._id}`, { email: 'client@example.com' });
+    assert.equal((await f('POST', `/documents/${draft._id}/email`, { reminder: true })).status, 503, 'no mailbox in tests');
+
+    assert.equal((await f('POST', `/documents/${draft._id}/repeat`, { every: 'month', nextDate: '2020-01-01' })).status, 400);
+    assert.equal((await f('POST', `/documents/${draft._id}/repeat`, { every: 'month', nextDate: today })).status, 201);
+    assert.equal((await f('POST', `/documents/${draft._id}/repeat`, { every: 'month', nextDate: today })).status, 409);
+    const drafts = (await f('GET', '/documents?kind=invoice&status=draft')).data.data.filter((d) => d.customer.name === 'Retainer Client');
+    assert.equal(drafts.length, 1, 'due today, so one draft is made at once');
+    assert.equal(drafts[0].total, draft.total);
+    const [plan] = (await f('GET', '/recurring')).data.data;
+    assert.ok(plan.active && plan.nextDate > today);
+    assert.equal((await f('POST', `/recurring/${plan._id}/stop`)).status, 200);
+
+    const hr = (method, url, body) => api(method, `/api/admin/hr${url}`, { token: admin, body });
+    const employee = (await hr('POST', '/employees', { name: 'Offer Person', branch: branch._id, designation: 'Developer', joinedOn: today })).data.data;
+    const offer = (await hr('GET', `/employees/${employee._id}/offer`)).data.data;
+    assert.match(offer.template, /\{salary\}/);
+    assert.equal(offer.values.joining_date, today);
+    assert.equal((await hr('PUT', '/offer-template', { text: 'Hello {name}' })).data.data, 'Hello {name}');
+    assert.match((await hr('PUT', '/offer-template', { text: '' })).data.data, /Offer of employment/);
 });

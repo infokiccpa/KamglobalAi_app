@@ -677,3 +677,6 @@ a.adm-strong:hover { text-decoration: underline; }
 
     .adm-list time { display: none; }
 }
+
+.adm-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.adm-secret code { font-size: 1.05rem; font-weight: 700; word-break: break-word; }
