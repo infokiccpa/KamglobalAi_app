@@ -31,14 +31,23 @@ const makeDraft = async (plan) => {
         { nextDate: advance(plan.nextDate, plan.every, plan.anchor) }
     );
     if (!claimed) return false;
-    const company = await fin.companyFor(branch);
-    const copy = source.toObject();
-    await FinDocument.create({
-        kind: 'invoice', recurring: plan._id, createdBy: plan.createdBy, date: today, dueDate: addDays(today, company.dueDays),
-        ...Object.fromEntries(COPIED.map((k) => [k, copy[k]])),
-    });
+    try {
+        const company = await fin.companyFor(branch);
+        const copy = source.toObject();
+        await FinDocument.create({
+            kind: 'invoice', recurring: plan._id, createdBy: plan.createdBy, date: today, dueDate: addDays(today, company.dueDays),
+            ...Object.fromEntries(COPIED.map((k) => [k, copy[k]])),
+        });
+    } catch (err) {
+        // Put the date back so the next run tries again.
+        await Recurring.updateOne({ _id: plan._id }, { nextDate: plan.nextDate });
+        throw err;
+    }
     return true;
 };
+
+// The running plan an invoice belongs to, as its source or as one of its copies.
+const planFor = (doc) => Recurring.exists({ active: true, $or: [{ source: doc._id }, ...(doc.recurring ? [{ _id: doc.recurring }] : [])] });
 
 const runRecurring = async () => {
     // A day ahead of the server's date covers branches that are further east.
@@ -52,4 +61,4 @@ const runRecurring = async () => {
     }
 };
 
-module.exports = { runRecurring, advance, EVERY: Object.keys(MONTHS) };
+module.exports = { runRecurring, planFor, advance, EVERY: Object.keys(MONTHS) };

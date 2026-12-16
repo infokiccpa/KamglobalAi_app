@@ -787,8 +787,12 @@ test('Two-step sign-in: setup, login, replay, recovery codes, lock and reset', a
     assert.equal((await api('POST', '/api/auth/2fa/setup', { token, body: { password: 'wrong' } })).status, 400);
     const { secret } = (await api('POST', '/api/auth/2fa/setup', { token, body: { password: creds.password } })).data;
     assert.equal((await api('POST', '/api/auth/2fa/enable', { token, body: { code: '000000' } })).status, 400);
+    const other = (await login()).data.token;
+    await new Promise((resolve) => setTimeout(resolve, 2100));
     const first = totp.codeAt(secret, now());
-    const { recovery } = (await api('POST', '/api/auth/2fa/enable', { token, body: { code: first } })).data;
+    const { recovery, token: renewed } = (await api('POST', '/api/auth/2fa/enable', { token, body: { code: first } })).data;
+    assert.equal((await api('GET', '/api/auth/me', { token: other })).status, 401, 'other devices are signed out');
+    assert.equal((await api('GET', '/api/auth/me', { token: renewed })).status, 200);
     assert.equal(recovery.length, 8);
 
     const half = await login();
@@ -858,6 +862,9 @@ test('Finance: amount in words, emailing, repeating invoices and offer letter', 
     assert.equal(drafts[0].total, draft.total);
     const [plan] = (await f('GET', '/recurring')).data.data;
     assert.ok(plan.active && plan.nextDate > today);
+    await f('POST', `/documents/${drafts[0]._id}/issue`);
+    assert.equal((await f('GET', `/documents/${drafts[0]._id}`)).data.data.repeats, true);
+    assert.equal((await f('POST', `/documents/${drafts[0]._id}/repeat`, { every: 'month', nextDate: today })).status, 409, 'a copy cannot start a second plan');
     assert.equal((await f('POST', `/recurring/${plan._id}/stop`)).status, 200);
 
     const hr = (method, url, body) => api(method, `/api/admin/hr${url}`, { token: admin, body });

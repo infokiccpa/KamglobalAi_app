@@ -201,7 +201,9 @@ const DocumentView = ({ user }) => {
                     {edit && d.outstanding > 0 && <PaymentForm key={d.outstanding} due={d.outstanding} currency={d.currency} withTds onSave={(body) => act(`/documents/${id}/payments`, { body })} />}
                 </section>
             )}
-            {d.kind === 'invoice' && d.status === 'issued' && edit && <RepeatForm key={id} id={id} onSaved={reload} />}
+            {d.kind === 'invoice' && d.status === 'issued' && edit && (d.repeats
+                ? <p className="adm-muted fin-noprint">This invoice repeats. See or stop it under <Link to="/admin/fin/documents">Quotes &amp; invoices</Link>.</p>
+                : <RepeatForm key={id} id={id} onSaved={reload} />)}
         </>
     );
 };

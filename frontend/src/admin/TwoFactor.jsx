@@ -37,6 +37,7 @@ const TwoFactor = ({ user }) => {
     });
     const confirm = (e) => run(e, async () => {
         const res = await adminRequest('/api/auth/2fa/enable', { body: { code } });
+        saveSession({ ...session, token: res.token });
         setRecovery(res.recovery);
         setSetup(null);
         setCode('');
@@ -96,7 +97,7 @@ const TwoFactor = ({ user }) => {
     } else {
         body = (
             <form className="adm-form" onSubmit={start}>
-                <p>Off. Turn it on so that a stolen password is not enough to get in.</p>
+                <p>Off. Turn it on so that a stolen password is not enough to get in. Other devices are signed out.</p>
                 {passwordField}
                 <div className="adm-form-actions">
                     <button type="submit" className="adm-btn adm-btn--primary" disabled={busy}><ShieldCheck size={16} aria-hidden="true" /> Set up</button>

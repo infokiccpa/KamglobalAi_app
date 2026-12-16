@@ -74,7 +74,7 @@ const enableTwoFactor = async (req, res) => {
     const recovery = await twoFactor.enable(req.user._id, req.body?.code);
     if (!recovery) return res.status(400).json({ success: false, error: 'That code is not right. Check that your phone clock is correct.' });
     await logTwoFactor(req, 'turn on');
-    res.json({ success: true, recovery });
+    res.json({ success: true, recovery, token: signToken(req.user) });
 };
 
 // @route   POST /api/auth/2fa/disable   { password, code }

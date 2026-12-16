@@ -30,7 +30,7 @@ const OfferLetter = () => {
                 <div className="adm-card adm-form">
                     <h2>Offer letter</h2>
                     <p className="adm-muted">The salary and any changes here are not saved. Standard wording is set under HR settings.</p>
-                    <Field label="Salary, as it should read" hint="For example: INR 6,00,000 per year">
+                    <Field label="Salary, as it should read" hint="For example: INR 6,00,000 per year. Enter it before editing the text below: changing it rebuilds the letter.">
                         <input value={salary} maxLength={120} onChange={(e) => { setSalary(e.target.value); setText(null); }} />
                     </Field>
                     <Field label="Letter text" full>

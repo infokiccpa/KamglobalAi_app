@@ -8,6 +8,7 @@ const { escapeRegex } = require('../utils/http');
 const { allBranches, isDay, addDays, clock } = require('../services/hr');
 const fin = require('../services/finance');
 const { inWords } = require('../services/words');
+const { planFor } = require('../services/recurring');
 
 const fail = (res, status, error) => res.status(status).json({ success: false, error });
 const oid = (id) => mongoose.isValidObjectId(id);
@@ -181,6 +182,7 @@ const getDocument = async (req, res) => {
             buyer: doc.buyer || customer,
             country: branch.country,
             inWords: inWords(doc.total, doc.currency),
+            repeats: Boolean(await planFor(doc)),
             customerEmail: customer?.email || '',
             source,
             payments: payments.map(presentPayment),

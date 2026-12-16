@@ -54,6 +54,8 @@ const enable = async (userId, input) => {
     const recovery = newRecoveryCodes();
     await User.updateOne({ _id: userId }, {
         twoFactorEnabled: true,
+        // Sessions opened with the password alone stop working.
+        passwordChangedAt: new Date(),
         twoFactor: { secret: state.pending, lastStep: step, recovery: recovery.map(hash), failures: 0 },
     });
     return recovery;

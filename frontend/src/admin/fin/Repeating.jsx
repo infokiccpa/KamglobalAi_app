@@ -13,7 +13,6 @@ const EVERY = { month: 'Every month', quarter: 'Every 3 months', year: 'Every ye
 export const RepeatForm = ({ id, onSaved }) => {
     const [form, setForm] = useState({ every: 'month', nextDate: '' });
     const [error, setError] = useState('');
-    const [done, setDone] = useState(false);
     const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
     const submit = async (e) => {
@@ -21,7 +20,6 @@ export const RepeatForm = ({ id, onSaved }) => {
         setError('');
         try {
             await adminRequest(`${FIN}/documents/${id}/repeat`, { body: form });
-            setDone(true);
             onSaved();
         } catch (err) {
             setError(err.message);
@@ -37,7 +35,6 @@ export const RepeatForm = ({ id, onSaved }) => {
                 <Field label="Next draft on *"><input type="date" required min={dateInput(new Date())} value={form.nextDate} onChange={set('nextDate')} /></Field>
             </div>
             <ErrorNote>{error}</ErrorNote>
-            {done && <p className="adm-success" role="status">This invoice now repeats. It is listed under Quotes & invoices.</p>}
             <div className="adm-form-actions"><button type="submit" className="adm-btn">Start repeating</button></div>
         </form>
     );

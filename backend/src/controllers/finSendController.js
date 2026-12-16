@@ -5,7 +5,7 @@ const { FinDocument, Party, Recurring } = require('../models/Finance');
 const { audit } = require('../services/audit');
 const { isDay, clock } = require('../services/hr');
 const fin = require('../services/finance');
-const { runRecurring, EVERY } = require('../services/recurring');
+const { runRecurring, planFor, EVERY } = require('../services/recurring');
 const { escapeHtml } = require('../utils/http');
 const { mailReady, sendToCustomer, uniqueEmails } = require('../utils/mailer');
 
@@ -81,7 +81,7 @@ const repeatInvoice = async (req, res) => {
     const today = clock((await Branch.findById(doc.branch)).timezone).day;
     if (!EVERY.includes(every)) return fail(res, 400, 'Choose how often');
     if (!isDay(nextDate) || nextDate < today) return fail(res, 400, 'The next date cannot be in the past');
-    if (await Recurring.exists({ source: doc._id, active: true })) return fail(res, 409, 'This invoice already repeats');
+    if (await planFor(doc)) return fail(res, 409, 'This invoice already repeats');
     const plan = await Recurring.create({ source: doc._id, branch: doc.branch, every, nextDate, anchor: Number(nextDate.slice(8)), createdBy: req.user._id });
     await audit(req, 'create', 'repeating invoice', { id: plan._id, label: `${doc.number} every ${every}` });
     await runRecurring();
