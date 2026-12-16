@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
-const ROLES = ['super_admin', 'admin', 'hr', 'recruiter', 'department_manager', 'sales', 'marketing', 'viewer'];
+const ROLES = ['super_admin', 'admin', 'hr', 'recruiter', 'department_manager', 'sales', 'marketing', 'viewer', 'employee', 'finance_manager', 'accountant'];
 
 const userSchema = new mongoose.Schema(
     {
@@ -15,8 +15,11 @@ const userSchema = new mongoose.Schema(
             match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Please add a valid email'],
         },
         passwordHash: { type: String, required: true, select: false },
-        role: { type: String, enum: ROLES, default: 'viewer' },
+        // Built-in role or a custom CRM role key; checked by the user controller.
+        role: { type: String, maxlength: 80, default: 'viewer' },
         active: { type: Boolean, default: true },
+        reportsTo: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },
+        branch: { type: mongoose.Schema.Types.ObjectId, ref: 'Branch', default: null },
         lastLoginAt: Date,
         passwordChangedAt: Date,
     },

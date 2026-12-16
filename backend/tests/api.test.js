@@ -87,6 +87,7 @@ before(async () => {
             JWT_SECRET: 'test-secret-for-api-tests-only',
             ADMIN_EMAIL: ADMIN.email,
             ADMIN_PASSWORD: ADMIN.password,
+            DATA_KEY: 'test-only-data-key-of-32-characters!!',
             ADMIN_NAME: 'Test Admin',
             EMAIL_USER: '',
             EMAIL_PASS: '',
@@ -313,4 +314,458 @@ test('super admin can deactivate a user, which blocks their token', async () => 
 test('enquiries are listed for admins', async () => {
     const res = await api('GET', '/api/admin/enquiries', { token: ctx.admin });
     assert.equal(res.status, 200);
+});
+
+test('health endpoint reports connected database', async () => {
+    const res = await api('GET', '/api/health');
+    assert.equal(res.status, 200);
+    assert.equal(res.data.database, 'connected');
+});
+
+test('waitlist accepts modern email formats and rejects invalid ones', async () => {
+    const valid = await api('POST', '/api/waitlist', {
+        body: { name: 'Parent One', email: 'parent+2026@kamglobal.school', gradeRange: 'Grade 5' },
+    });
+    assert.equal(valid.status, 201);
+
+    const invalid = await api('POST', '/api/waitlist', {
+        body: { name: 'Bad Email', email: 'not-an-email' },
+    });
+    assert.equal(invalid.status, 400);
+});
+
+test('invalid admin object ids return 404 and post title edits update slug', async () => {
+    const badJob = await api('GET', '/api/admin/jobs/not-an-id', { token: ctx.admin });
+    assert.equal(badJob.status, 404);
+    const badUser = await api('PATCH', '/api/admin/users/not-an-id', { token: ctx.admin, body: { name: 'X' } });
+    assert.equal(badUser.status, 404);
+    const badRes = await api('DELETE', '/api/admin/resources/not-an-id', { token: ctx.admin });
+    assert.equal(badRes.status, 404);
+    const badPost = await api('PUT', '/api/admin/posts/not-an-id', {
+        token: ctx.admin,
+        body: { title: 'T', summary: 'S', body: 'B' },
+    });
+    assert.equal(badPost.status, 404);
+
+    const created = await api('POST', '/api/admin/posts', {
+        token: ctx.admin,
+        body: { title: 'Initial Title', summary: 'Summary', body: 'Body content', published: true },
+    });
+    assert.equal(created.status, 201);
+    assert.equal(created.data.data.slug, 'initial-title');
+
+    const updated = await api('PUT', `/api/admin/posts/${created.data.data.id}`, {
+        token: ctx.admin,
+        body: { title: 'Updated Title', summary: 'Summary', body: 'Body content', published: true },
+    });
+    assert.equal(updated.status, 200);
+    assert.equal(updated.data.data.slug, 'updated-title');
+});
+
+test('CRM: access, duplicates, stage sync, import and deals', async () => {
+    const admin = (await api('POST', '/api/auth/login', { body: ADMIN })).data.token;
+    const signIn = async (role) => {
+        const user = { name: `CRM ${role}`, email: `crm-${role}@test.local`, password: 'CrmPassword123', role };
+        assert.equal((await api('POST', '/api/admin/users', { token: admin, body: user })).status, 201);
+        return (await api('POST', '/api/auth/login', { body: user })).data.token;
+    };
+    const sales = await signIn('sales');
+    const hr = await signIn('hr');
+    const crm = (method, url, body, token = sales) => api(method, `/api/admin/crm${url}`, { token, body });
+
+    assert.equal((await api('GET', '/api/admin/crm/leads')).status, 401);
+    assert.equal((await crm('GET', '/leads', undefined, hr)).status, 403);
+
+    const made = await crm('POST', '/leads', { companyName: 'Acme Ltd', phone: '+91 98765-00000', contractValue: '120,000', durationMonths: 24 });
+    assert.equal(made.status, 201);
+    assert.equal(made.data.data.leadId, 'KG-LD-00001');
+    assert.equal(made.data.data.acv, 60000);
+    const id = made.data.data._id;
+    assert.equal((await crm('POST', '/leads', { companyName: 'ACME LTD.' })).status, 409);
+    assert.equal((await crm('POST', '/leads', { companyName: 'Other', phone: '919876500000' })).status, 409);
+    assert.equal((await crm('GET', '/leads?q=(')).status, 200);
+
+    const won = await crm('PATCH', `/leads/${id}`, { currentStatus: 'Project Won' });
+    assert.equal(won.data.data.stage, 'Won');
+    assert.equal(won.data.data.leadStatus, 'Won');
+    const reopened = await crm('PATCH', `/leads/${id}`, { stage: 'Proposal' });
+    assert.equal(reopened.data.data.leadStatus, 'Warm');
+
+    assert.equal((await crm('POST', `/leads/${id}/activities`, { type: 'call', text: 'Spoke' })).status, 400);
+    assert.equal((await crm('POST', `/leads/${id}/activities`, { type: 'note', text: 'Spoke' })).status, 201);
+
+    const rows = Array.from({ length: 1500 }, (_, i) => ({ companyName: `Import ${i}`, notes: 'x'.repeat(200) }));
+    rows.push({ companyName: 'acme ltd' }, { companyName: '' }, { companyName: 'Closed Co', leadStatus: 'won' });
+    const imported = await crm('POST', '/leads/import', { rows });
+    assert.equal(imported.status, 200);
+    assert.equal(imported.data.data.imported, 1501);
+    assert.equal(imported.data.data.duplicates, 1);
+    assert.equal(imported.data.data.errors.length, 2);
+    assert.equal((await crm('GET', '/leads?stage=Won')).data.total, 1);
+
+    assert.equal((await crm('POST', `/leads/${id}/deals`, {})).status, 201);
+    assert.equal((await crm('POST', `/leads/${id}/deals`, {})).status, 409);
+    const summary = (await crm('GET', '/summary')).data.data;
+    assert.deepEqual(summary.wonAcv, { USD: 60000 });
+    assert.equal(summary.total, 1502);
+
+    assert.equal((await crm('DELETE', `/leads/${id}`)).status, 403);
+    assert.equal((await crm('DELETE', `/leads/${id}`, undefined, admin)).status, 200);
+    assert.equal((await crm('GET', `/leads/${id}`)).status, 404);
+    assert.equal((await crm('GET', '/deals')).data.data.length, 0);
+    assert.deepEqual((await crm('GET', '/summary')).data.data.wonAcv, {});
+
+    await crm('POST', '/leads/import', { rows: [{ companyName: 'Alias Co', source: 'website', currentStatus: 'Call next week' }] });
+    const alias = (await crm('GET', '/leads?q=Alias')).data.data[0];
+    assert.equal(alias.source, 'Website Form');
+    assert.match(alias.notes, /Call next week/);
+});
+
+test('CRM: read-only roles and leads from website enquiries', async () => {
+    const signIn = async (body) => (await api('POST', '/api/auth/login', { body })).data.token;
+    const admin = await signIn(ADMIN);
+    const user = { name: 'CRM Viewer', email: 'crm-viewer@test.local', password: 'CrmPassword123', role: 'viewer' };
+    assert.equal((await api('POST', '/api/admin/users', { token: admin, body: user })).status, 201);
+    const viewer = await signIn(user);
+    const crm = (method, url, body, token = admin) => api(method, `/api/admin/crm${url}`, { token, body });
+
+    assert.equal((await crm('GET', '/leads', undefined, viewer)).status, 200);
+    assert.equal((await crm('GET', '/summary', undefined, viewer)).status, 200);
+    assert.equal((await crm('POST', '/leads', { companyName: 'Nope' }, viewer)).status, 403);
+    assert.equal((await crm('GET', '/leads/export', undefined, viewer)).status, 403);
+    const owners = (await crm('GET', '/meta')).data.data.owners.map((o) => o.name);
+    assert.ok(!owners.includes('CRM Viewer'));
+
+    const send = (subject) => api('POST', '/api/contact', {
+        body: { name: 'Priya Nair', email: 'priya@buyer.example', phone: '+91 91234 56789', subject, message: 'Need a team of five', company: 'Buyer Pvt Ltd', consent: true },
+    });
+    assert.ok((await send('First enquiry')).status < 300);
+    assert.ok((await send('Second enquiry')).status < 300);
+    const enquiries = (await api('GET', '/api/admin/enquiries?q=priya', { token: admin })).data.data;
+    assert.equal(enquiries.length, 2);
+
+    assert.equal((await crm('POST', `/enquiries/${enquiries[0]._id}/lead`, undefined, viewer)).status, 403);
+    const made = await crm('POST', `/enquiries/${enquiries[0]._id}/lead`);
+    assert.equal(made.status, 201);
+    assert.equal(made.data.data.source, 'Website Form');
+    assert.equal(made.data.data.companyName, 'Buyer Pvt Ltd');
+    for (const enquiry of enquiries) {
+        const again = await crm('POST', `/enquiries/${enquiry._id}/lead`);
+        assert.equal(again.data.created, false);
+        assert.equal(again.data.data._id, made.data.data._id);
+    }
+    assert.equal((await crm('GET', '/leads?q=Buyer')).data.total, 1);
+});
+
+test('CRM: custom roles and editable lists', async () => {
+    const signIn = async (body) => (await api('POST', '/api/auth/login', { body })).data;
+    const admin = (await signIn(ADMIN)).token;
+    const crm = (method, url, body, token = admin) => api(method, `/api/admin/crm${url}`, { token, body });
+
+    const created = await crm('POST', '/roles', { name: 'Field Agent', permissions: ['edit'] });
+    assert.equal(created.status, 201);
+    const role = created.data.data.find((r) => r.name === 'Field Agent');
+    assert.deepEqual(role.permissions, ['view', 'edit']);
+
+    const user = { name: 'Agent', email: 'agent@test.local', password: 'CrmPassword123', role: role.key };
+    assert.equal((await api('POST', '/api/admin/users', { token: admin, body: user })).status, 201);
+    const session = await signIn(user);
+    assert.deepEqual(session.user.crm, ['view', 'edit']);
+    assert.equal(session.user.roleName, 'Field Agent');
+    const agent = session.token;
+
+    // CRM only: no other admin area, no settings.
+    for (const url of ['/api/admin/stats', '/api/admin/jobs', '/api/admin/applications', '/api/admin/enquiries', '/api/admin/users']) {
+        assert.equal((await api('GET', url, { token: agent })).status, 403, url);
+    }
+    assert.equal((await crm('GET', '/roles', undefined, agent)).status, 403);
+    assert.equal((await crm('POST', '/enquiries/000000000000000000000000/lead', undefined, agent)).status, 403);
+    assert.equal((await crm('POST', '/leads', { companyName: 'Agent Co' }, agent)).status, 201);
+    assert.equal((await crm('GET', '/leads/export', undefined, agent)).status, 403);
+
+    // Removing every permission removes access at once, with no fallback to some default.
+    await crm('PATCH', `/roles/${role.key}`, { permissions: [] });
+    assert.equal((await crm('GET', '/leads', undefined, agent)).status, 403);
+    assert.equal((await crm('DELETE', `/roles/${role.key}`)).status, 400);
+    assert.equal((await crm('PATCH', '/roles/super_admin', { permissions: [] })).status, 400);
+
+    await crm('POST', '/leads', { companyName: 'Euro Co', currency: 'EUR' });
+    const saved = await crm('PUT', '/settings', { currencies: ['inr'] });
+    assert.equal(saved.status, 400, 'currencies in use cannot be dropped');
+    const ok = await crm('PUT', '/settings', { stages: ['Demo', 'Qualified'], sources: [...(await crm('GET', '/settings')).data.data.lists.sources, 'Events'] });
+    assert.equal(ok.status, 200);
+    assert.deepEqual(ok.data.data.lists.stages, ['New Lead', 'Demo', 'Qualified', 'Won', 'Lost']);
+    const lead = await crm('POST', '/leads', { companyName: 'Event Co', source: 'Events', stage: 'Demo' });
+    assert.equal(lead.data.data.stage, 'Demo');
+    assert.equal(lead.data.data.source, 'Events');
+    assert.equal((await crm('PUT', '/settings', { stages: ['Qualified'] })).status, 400, 'stage in use');
+});
+
+test('Core: sales see their own leads, managers their team', async () => {
+    const signIn = async (body) => (await api('POST', '/api/auth/login', { body })).data.token;
+    const admin = await signIn(ADMIN);
+    const branches = (await api('GET', '/api/admin/core/branches', { token: admin })).data.data;
+    assert.deepEqual(branches.map((b) => b.currency).sort(), ['INR', 'KWD']);
+
+    const make = async (name, role, extra = {}) => {
+        const user = { name, email: `${name.toLowerCase()}@test.local`, password: 'CrmPassword123', role, ...extra };
+        const res = await api('POST', '/api/admin/users', { token: admin, body: user });
+        assert.equal(res.status, 201);
+        return { id: res.data.data._id, token: await signIn(user) };
+    };
+    const boss = await make('Boss', 'department_manager', { branch: branches[0]._id });
+    const ravi = await make('Ravi', 'sales', { reportsTo: boss.id });
+    const sara = await make('Sara', 'sales');
+    const crm = (who, method, url, body) => api(method, `/api/admin/crm${url}`, { token: who, body });
+
+    const lead = (await crm(ravi.token, 'POST', '/leads', { companyName: 'Ravi Client', phone: '+965 5555 1234', currency: 'KWD', contractValue: '100.125', durationMonths: 12 })).data.data;
+    assert.equal(lead.acv, 100.125, 'dinar keeps three decimals');
+
+    assert.equal((await crm(ravi.token, 'GET', '/leads')).data.total, 1);
+    assert.equal((await crm(sara.token, 'GET', '/leads')).data.total, 0);
+    assert.equal((await crm(boss.token, 'GET', '/leads')).data.total, 1);
+    assert.equal((await crm(sara.token, 'GET', `/leads/${lead._id}`)).status, 404);
+    assert.equal((await crm(sara.token, 'PATCH', `/leads/${lead._id}`, { notes: 'mine now' })).status, 404);
+    assert.equal((await crm(sara.token, 'POST', `/leads/${lead._id}/deals`, {})).status, 404);
+    assert.equal((await crm(sara.token, 'GET', `/leads?owner=${ravi.id}`)).data.total, 0);
+    assert.equal((await crm(sara.token, 'GET', '/summary')).data.data.total, 0);
+    const dup = await crm(sara.token, 'POST', '/leads', { companyName: 'Ravi Client' });
+    assert.equal(dup.status, 409);
+    assert.ok(!dup.data.error.includes(lead.leadId), 'no details of a colleague lead');
+    assert.equal((await crm(ravi.token, 'PATCH', `/leads/${lead._id}`, { owner: sara.id })).status, 400);
+    assert.equal((await crm(ravi.token, 'PATCH', `/leads/${lead._id}`, { owner: '' })).status, 400);
+
+    const deal = (await crm(ravi.token, 'POST', `/leads/${lead._id}/deals`, {})).data.data;
+    assert.equal((await crm(sara.token, 'GET', '/deals')).data.data.length, 0);
+    assert.equal((await crm(sara.token, 'PATCH', `/deals/${deal._id}`, { status: 'cancelled' })).status, 404);
+    assert.equal((await crm(boss.token, 'GET', '/deals')).data.data.length, 1);
+
+    const circle = await api('PATCH', `/api/admin/users/${boss.id}`, { token: admin, body: { reportsTo: ravi.id } });
+    assert.equal(circle.status, 400);
+
+    assert.equal((await api('GET', '/api/admin/core/audit', { token: ravi.token })).status, 403);
+    assert.equal((await api('GET', '/api/admin/core/branches', { token: ravi.token })).status, 403);
+    const trail = (await api('GET', '/api/admin/core/audit?entity=lead', { token: admin })).data.data;
+    assert.ok(trail.some((e) => e.byName === 'Ravi' && e.action === 'create' && e.label.includes('Ravi Client')));
+    const users = (await api('GET', '/api/admin/core/audit?entity=user', { token: admin })).data.data;
+    assert.ok(users.length && !JSON.stringify(users).includes('CrmPassword123'));
+});
+
+test('HRM: records, private details, leave, attendance and approvals', async () => {
+    const signIn = async (body) => (await api('POST', '/api/auth/login', { body })).data.token;
+    const admin = await signIn(ADMIN);
+    const make = async (name, role, extra = {}) => {
+        const user = { name, email: `hrm.${name.toLowerCase()}@test.local`, password: 'CrmPassword123', role, ...extra };
+        const res = await api('POST', '/api/admin/users', { token: admin, body: user });
+        assert.equal(res.status, 201);
+        return { id: res.data.data._id, token: await signIn(user) };
+    };
+    const officer = await make('Hema', 'hr');
+    const lead = await make('Lina', 'department_manager');
+    const worker = await make('Omar', 'employee', { reportsTo: lead.id });
+    const other = await make('Peer', 'employee');
+    const hr = (who, method, url, body) => api(method, `/api/admin/hr${url}`, { token: who.token, body });
+
+    const branch = (await hr(officer, 'GET', '/meta')).data.data.branches.find((b) => b.code === 'KW');
+    const added = await hr(officer, 'POST', '/employees', { name: 'Omar K', branch: branch._id, user: worker.id, joinedOn: '2020-01-01' });
+    assert.equal(added.status, 201);
+    const emp = added.data.data;
+    assert.match(emp.code, /^KG-EMP-/);
+    const second = (await hr(officer, 'POST', '/employees', { name: 'Peer P', branch: branch._id, user: other.id })).data.data;
+    assert.equal((await hr(officer, 'POST', '/employees', { name: 'Twice', branch: branch._id, user: worker.id })).status, 400);
+
+    // Private numbers: stored encrypted, shown masked, readable by the person and HR only.
+    assert.equal((await hr(officer, 'PUT', `/employees/${emp._id}/private`, { civilId: '289010112345' })).status, 200);
+    const seen = (await hr(worker, 'GET', `/employees/${emp._id}`)).data.data;
+    assert.equal(seen.private.civilId, '••••2345');
+    assert.equal((await hr(worker, 'GET', `/employees/${emp._id}/private`)).data.data.civilId, '289010112345');
+    assert.equal((await hr(lead, 'GET', `/employees/${emp._id}`)).data.data.private, undefined);
+    assert.equal((await hr(lead, 'GET', `/employees/${emp._id}/private`)).status, 403);
+    assert.equal((await hr(other, 'GET', `/employees/${emp._id}`)).status, 404);
+    assert.equal((await hr(worker, 'GET', '/employees')).status, 403);
+    assert.equal((await hr(lead, 'GET', '/employees')).data.data.length, 1, 'manager sees the team');
+
+    const form = new FormData();
+    form.append('title', 'Civil ID');
+    form.append('type', 'civil_id');
+    form.append('expiresOn', '2020-05-01');
+    form.append('file', new Blob(['%PDF-1.4 id'], { type: 'application/pdf' }), 'id.pdf');
+    assert.equal((await api('POST', `/api/admin/hr/employees/${emp._id}/documents`, { token: officer.token, form })).status, 201);
+    const doc = (await hr(worker, 'GET', `/employees/${emp._id}`)).data.documents[0];
+    assert.equal(doc.storedName, undefined);
+    assert.equal((await hr(worker, 'GET', `/documents/${doc._id}`)).status, 200);
+    assert.equal((await hr(other, 'GET', `/documents/${doc._id}`)).status, 404);
+    assert.equal((await hr(lead, 'GET', `/documents/${doc._id}`)).status, 404);
+    assert.equal((await hr(officer, 'GET', '/expiring')).data.data[0].expired, true);
+
+    // Leave: Friday and Saturday are Kuwait's weekend, holidays are not counted either.
+    const year = new Date().getUTCFullYear() + 1;
+    let sunday = new Date(Date.UTC(year, 2, 1));
+    while (sunday.getUTCDay() !== 0) sunday = new Date(sunday.getTime() + 86400000);
+    const day = (n) => new Date(sunday.getTime() + n * 86400000).toISOString().slice(0, 10);
+    assert.equal((await hr(officer, 'POST', '/holidays', { branch: branch._id, date: day(1), name: 'Test holiday' })).status, 201);
+    const type = (await hr(officer, 'POST', '/leave-types', { name: 'Annual', daysPerYear: 10 })).data.data;
+    const applied = await hr(worker, 'POST', '/leave', { type: type._id, from: day(0), to: day(7) });
+    assert.equal(applied.status, 201);
+    assert.equal(applied.data.data.days, 5);
+    assert.equal((await hr(worker, 'POST', '/leave', { type: type._id, from: day(0), to: day(0) })).status, 409);
+    assert.equal((await hr(worker, 'POST', '/leave', { type: type._id, from: day(14), to: day(25) })).status, 400, 'over balance');
+    assert.equal((await hr(worker, 'POST', '/leave', { employee: second._id, type: type._id, from: day(14), to: day(14) })).status, 404);
+
+    const request = applied.data.data;
+    assert.equal((await hr(worker, 'PATCH', `/leave/${request._id}`, { status: 'approved' })).status, 403);
+    assert.equal((await hr(lead, 'GET', '/approvals')).data.data.leave.length, 1);
+    assert.equal((await hr(lead, 'PATCH', `/leave/${request._id}`, { status: 'approved' })).status, 200);
+    assert.equal((await hr(lead, 'PATCH', `/leave/${request._id}`, { status: 'rejected' })).status, 400);
+    const summary = (await hr(worker, 'GET', `/leave/summary?year=${year}`)).data.data;
+    assert.equal(summary.balances[0].used, 5);
+    assert.equal(summary.balances[0].left, 5);
+
+    // Attendance and corrections.
+    assert.equal((await hr(worker, 'POST', '/attendance/punch')).status, 200);
+    assert.equal((await hr(worker, 'POST', '/attendance/punch')).status, 200);
+    assert.equal((await hr(worker, 'POST', '/attendance/punch')).status, 409);
+    assert.equal((await hr(worker, 'POST', '/attendance/correction', { date: '2020-03-02', in: '09:00', out: '18:00', reason: 'Forgot' })).status, 201);
+    const wait = (await hr(lead, 'GET', '/approvals')).data.data.attendance[0];
+    assert.equal((await hr(worker, 'PATCH', `/attendance/${wait._id}`, { approve: true })).status, 403);
+    assert.equal((await hr(lead, 'PATCH', `/attendance/${wait._id}`, { approve: true })).status, 200);
+    const march = (await hr(officer, 'GET', '/register?month=2020-03')).data.data.rows.find((r) => r._id === emp._id);
+    assert.equal(march.marks[1], 'P');
+    assert.equal(march.marks[2], 'A');
+    assert.equal(march.present, 1);
+
+    // HR cannot approve or edit their own time.
+    const self = (await hr({ token: admin }, 'POST', '/employees', { name: 'Hema H', branch: branch._id, user: officer.id })).data.data;
+    const own = (await hr(officer, 'POST', '/leave', { type: type._id, from: day(14), to: day(14) })).data.data;
+    assert.equal((await hr(officer, 'PATCH', `/leave/${own._id}`, { status: 'approved' })).status, 403);
+    assert.equal((await hr(officer, 'PUT', '/attendance', { employee: self._id, date: '2020-03-02', in: '09:00' })).status, 403);
+    assert.equal((await hr(officer, 'PATCH', `/employees/${self._id}`, { user: '' })).status, 400);
+
+    const trail = JSON.stringify((await api('GET', '/api/admin/core/audit', { token: admin })).data.data);
+    assert.ok(trail.includes('private details') && !trail.includes('289010112345'));
+});
+
+test('CRM: many leads can be assigned at once', async () => {
+    const signIn = async (body) => (await api('POST', '/api/auth/login', { body })).data.token;
+    const admin = await signIn(ADMIN);
+    const rep = { name: 'Bulk Rep', email: 'bulk@test.local', password: 'CrmPassword123', role: 'sales' };
+    const id = (await api('POST', '/api/admin/users', { token: admin, body: rep })).data.data._id;
+    const token = await signIn(rep);
+    const ids = [];
+    for (const companyName of ['Bulk One', 'Bulk Two']) {
+        ids.push((await api('POST', '/api/admin/crm/leads', { token: admin, body: { companyName } })).data.data._id);
+    }
+    const sneak = await api('POST', '/api/admin/crm/leads/assign', { token, body: { ids, owner: id } });
+    assert.equal(sneak.data.data.assigned, 0, 'cannot take leads you cannot see');
+    const moved = await api('POST', '/api/admin/crm/leads/assign', { token: admin, body: { ids, owner: id } });
+    assert.equal(moved.data.data.assigned, 2);
+    assert.equal((await api('GET', '/api/admin/crm/leads', { token })).data.total, 2);
+});
+
+test('Finance: invoices, GST, credit notes, payments, bills and expenses', async () => {
+    const signIn = async (body) => (await api('POST', '/api/auth/login', { body })).data.token;
+    const admin = await signIn(ADMIN);
+    const branches = (await api('GET', '/api/admin/core/branches', { token: admin })).data.data;
+    const india = branches.find((b) => b.code === 'IN');
+    const kuwait = branches.find((b) => b.code === 'KW');
+    const make = async (name, role, extra = {}) => {
+        const user = { name, email: `fin.${name.toLowerCase()}@test.local`, password: 'CrmPassword123', role, ...extra };
+        const res = await api('POST', '/api/admin/users', { token: admin, body: user });
+        assert.equal(res.status, 201);
+        return { id: res.data.data._id, token: await signIn(user) };
+    };
+    const clerk = await make('Asif', 'accountant');
+    const boss = await make('Farah', 'finance_manager');
+    const manager = await make('Manu', 'department_manager');
+    const staff = await make('Sam', 'employee', { reportsTo: manager.id });
+    const f = (who, method, url, body) => api(method, `/api/admin/fin${url}`, { token: who.token, body });
+
+    assert.equal((await f(staff, 'GET', '/overview')).status, 403);
+    assert.equal((await f(clerk, 'PUT', `/company/${india._id}`, { legalName: 'X' })).status, 403);
+    assert.equal((await f(boss, 'PUT', `/company/${india._id}`, { legalName: 'KAM India Pvt Ltd', taxId: '29ABCDE1234F1Z5', state: 'Karnataka', prefix: 'IN' })).status, 200);
+    assert.equal((await f(boss, 'PUT', `/company/${kuwait._id}`, { legalName: 'KAM Kuwait', prefix: 'IN' })).status, 409);
+    assert.equal((await f(boss, 'PUT', `/company/${kuwait._id}`, { legalName: 'KAM Kuwait', prefix: 'KW' })).status, 200);
+
+    const local = (await f(clerk, 'POST', '/parties', { kind: 'customer', name: 'Mysuru Traders', state: 'Karnataka', country: 'IN' })).data.data;
+    const abroad = (await f(clerk, 'POST', '/parties', { kind: 'customer', name: 'Gulf Co', country: 'KW' })).data.data;
+    assert.equal((await f(clerk, 'POST', '/parties', { kind: 'customer', name: 'gulf co' })).status, 409);
+
+    const lines = [{ description: 'Development', qty: 3, rate: '333.33', taxRate: 18 }];
+    const draft = (await f(clerk, 'POST', '/documents', { kind: 'invoice', branch: india._id, customer: local._id, date: '2026-05-10', lines })).data.data;
+    assert.equal(draft.taxType, 'intra');
+    assert.deepEqual([draft.subtotal, draft.cgst, draft.sgst, draft.igst, draft.total], [999.99, 90, 90, 0, 1179.99]);
+    assert.equal(draft.number, undefined);
+    assert.equal((await f(clerk, 'POST', `/documents/${draft._id}/issue`)).status, 403);
+    const issued = (await f(boss, 'POST', `/documents/${draft._id}/issue`)).data.data;
+    assert.equal(issued.number, 'IN/26-27/0001');
+    assert.equal((await f(clerk, 'PATCH', `/documents/${draft._id}`, { notes: 'x' })).status, 400);
+    assert.equal((await f(clerk, 'DELETE', `/documents/${draft._id}`)).status, 400);
+
+    // Numbers follow the dates and have no gaps; an export carries no tax.
+    const old = (await f(clerk, 'POST', '/documents', { branch: india._id, customer: abroad._id, date: '2026-05-01', currency: 'USD', lines })).data.data;
+    assert.equal(old.taxType, 'export');
+    assert.equal(old.total, 999.99);
+    assert.equal((await f(boss, 'POST', `/documents/${old._id}/issue`)).status, 400);
+    await f(clerk, 'PATCH', `/documents/${old._id}`, { date: '2026-05-12' });
+    assert.equal((await f(boss, 'POST', `/documents/${old._id}/issue`)).data.data.number, 'IN/26-27/0002');
+    // A quotation and the Kuwait branch have series of their own.
+    const quote = (await f(clerk, 'POST', '/documents', { kind: 'quote', branch: kuwait._id, customer: abroad._id, date: '2026-06-01', lines: [{ description: 'Audit', qty: 1, rate: '100.125' }] })).data.data;
+    assert.equal(quote.total, 100.125);
+    assert.equal(quote.currency, 'KWD');
+    assert.equal((await f(boss, 'POST', `/documents/${quote._id}/issue`)).data.data.number, 'KW-QT/2026/0001');
+    const converted = await f(clerk, 'POST', `/documents/${quote._id}/convert`);
+    assert.equal(converted.status, 201);
+    assert.equal((await f(clerk, 'POST', `/documents/${quote._id}/convert`)).status, 409);
+
+    // Payments and credit notes can never exceed what is owed.
+    const pay = (body) => f(clerk, 'POST', `/documents/${draft._id}/payments`, { date: '2026-05-20', ...body });
+    assert.equal((await pay({ amount: '2000' })).status, 400);
+    assert.equal((await pay({ amount: '900', tds: '100' })).status, 201);
+    const note = (await f(clerk, 'POST', `/documents/${draft._id}/credit-note`)).data.data;
+    assert.equal((await f(boss, 'POST', `/documents/${note._id}/issue`)).status, 400);
+    await f(clerk, 'PATCH', `/documents/${note._id}`, { lines: [{ description: 'Discount', qty: 1, rate: '100', taxRate: 18 }] });
+    assert.equal((await f(boss, 'POST', `/documents/${note._id}/issue`)).data.data.number, 'IN-CN/26-27/0001');
+    let now = (await f(clerk, 'GET', `/documents/${draft._id}`)).data.data;
+    assert.equal(now.outstanding, 61.99);
+    assert.equal((await f(boss, 'POST', `/documents/${draft._id}/cancel`)).status, 400);
+    assert.equal((await f(clerk, 'POST', `/payments/${now.payments[0]._id}/void`)).status, 403);
+    assert.equal((await f(boss, 'POST', `/payments/${now.payments[0]._id}/void`)).status, 200);
+    now = (await f(clerk, 'GET', `/documents/${draft._id}`)).data.data;
+    assert.equal(now.outstanding, 1061.99);
+
+    const vendor = (await f(clerk, 'POST', '/parties', { kind: 'vendor', name: 'Cloud Host' })).data.data;
+    const bill = { branch: india._id, vendor: vendor._id, billNo: 'CH-9', date: '2026-05-05', amount: '1000', tax: '180' };
+    const added = (await f(clerk, 'POST', '/bills', bill)).data.data;
+    assert.equal(added.total, 1180);
+    assert.equal((await f(clerk, 'POST', '/bills', bill)).status, 400);
+    assert.equal((await f(clerk, 'POST', `/bills/${added._id}/payments`, { date: '2026-05-06', amount: '1180' })).status, 201);
+    assert.equal((await f(boss, 'POST', `/bills/${added._id}/cancel`)).status, 400);
+
+    // Expense claim: self service, approved by the manager, paid by finance.
+    await api('POST', '/api/admin/hr/employees', { token: admin, body: { name: 'Sam S', branch: india._id, user: staff.id } });
+    const claim = (await f(staff, 'POST', '/claims', { date: '2026-05-02', category: 'Travel', description: 'Cab', amount: '450' })).data.data;
+    assert.equal(claim.currency, 'INR');
+    assert.equal((await f(staff, 'PATCH', `/claims/${claim._id}`, { status: 'approved' })).status, 403);
+    assert.equal((await f(manager, 'GET', '/claims')).data.data.length, 1);
+    assert.equal((await f(manager, 'PATCH', `/claims/${claim._id}`, { status: 'approved' })).status, 200);
+    assert.equal((await f(manager, 'POST', `/claims/${claim._id}/pay`, { date: '2026-05-22' })).status, 403);
+    assert.equal((await f(clerk, 'POST', `/claims/${claim._id}/pay`, { date: '2026-05-22' })).status, 200);
+
+    // A closed period takes nothing new.
+    await f(boss, 'PUT', `/company/${india._id}`, { lockedThrough: '2026-05-31' });
+    assert.equal((await pay({ amount: '10' })).status, 400);
+    assert.equal((await f(clerk, 'POST', '/bills', { ...bill, billNo: 'CH-10' })).status, 400);
+
+    const sales = (await f(clerk, 'GET', '/reports/sales?from=2026-04-01&to=2027-03-31')).data;
+    assert.ok(sales.includes('IN/26-27/0001') && sales.includes('"Credit note"') && sales.includes(',-100,-9,-9,0,0,-118,'));
+    const overview = (await f(boss, 'GET', '/overview')).data.data.currencies.find((c) => c.currency === 'INR');
+    assert.equal(overview.receivable, 1061.99);
+
+    // A branch-limited role sees only its own branch.
+    await api('PATCH', '/api/admin/crm/roles/accountant', { token: admin, body: { fin: { scope: 'branch' } } });
+    assert.equal((await f(clerk, 'GET', '/documents')).data.data.length, 0);
+    await api('PATCH', `/api/admin/users/${clerk.id}`, { token: admin, body: { branch: kuwait._id } });
+    const mine = (await f(clerk, 'GET', '/documents')).data.data;
+    assert.ok(mine.length && mine.every((d) => d.branch === kuwait._id));
+    assert.equal((await f(clerk, 'GET', `/documents/${draft._id}`)).status, 404);
 });

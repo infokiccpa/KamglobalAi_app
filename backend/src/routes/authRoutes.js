@@ -16,7 +16,7 @@ const loginLimiter = rateLimit({
 });
 
 router.post('/login', loginLimiter, asyncHandler(login));
-router.get('/me', protect, me);
+router.get('/me', protect, asyncHandler(me));
 router.put('/password', protect, asyncHandler(changePassword));
 
 module.exports = router;

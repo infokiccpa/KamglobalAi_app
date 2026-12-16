@@ -53,7 +53,7 @@
     color: var(--adm-orange);
 }
 
-.adm-side nav { display: grid; gap: 4px; }
+.adm-side nav { display: grid; gap: 4px; min-height: 0; overflow-y: auto; align-content: start; }
 
 .adm-side nav a,
 .adm-side-foot a {
@@ -308,6 +308,7 @@
 .adm-search:focus-within { border-color: var(--adm-navy); }
 
 .adm-table-wrap {
+    position: relative;
     overflow-x: auto;
     border: 1px solid var(--adm-line);
     border-radius: 16px;

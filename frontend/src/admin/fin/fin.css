@@ -1,0 +1,26 @@
+.fin-line { display: grid; grid-template-columns: minmax(0, 3fr) repeat(4, minmax(0, 1fr)) auto; gap: 8px; margin-bottom: 8px; }
+.adm .fin-line input,
+.adm .fin-line select { min-width: 0; padding: 10px 12px; border: 1px solid var(--adm-line); border-radius: 10px; background: #fff; font: inherit; }
+.fin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+.fin-sheet header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 2px solid var(--adm-line); }
+.adm .fin-sheet p { margin: 2px 0; white-space: pre-line; }
+.fin-sheet section { display: grid; margin: 14px 0; }
+.fin-sheet > * { min-width: 0; }
+.fin-seller { font-size: 1.2rem; }
+.fin-title { text-align: right; }
+.adm .fin-title h2 { font-size: 1.8rem; }
+.adm .fin-sheet .fin-sign { margin-top: 28px; text-align: right; }
+.adm .fin-totals { display: grid; justify-content: end; gap: 4px; margin: 14px 0; }
+.fin-totals div { display: grid; grid-template-columns: 110px minmax(130px, auto); gap: 16px; }
+.adm .fin-totals dd { margin: 0; text-align: right; }
+.fin-grand { font-weight: 700; font-size: 1.1rem; }
+
+@media (max-width: 760px) {
+    .fin-line { grid-template-columns: 1fr 1fr; }
+    .fin-title { text-align: left; }
+}
+
+@media print {
+    .fin-noprint { display: none !important; }
+    .adm .fin-sheet { border: 0; box-shadow: none; padding: 0; }
+}

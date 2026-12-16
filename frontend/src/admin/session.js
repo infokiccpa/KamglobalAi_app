@@ -51,6 +51,9 @@ export const ROLE_LABELS = {
     sales: 'Sales',
     marketing: 'Marketing',
     viewer: 'Viewer',
+    employee: 'Employee',
+    finance_manager: 'Finance Manager',
+    accountant: 'Accountant',
 };
 
 const ACCESS = {
@@ -64,7 +67,18 @@ const ACCESS = {
     viewer: { jobs: 'read', applications: 'read', enquiries: 'read', resources: 'read', users: false },
 };
 
+// CRM permissions are set per role by a Super Admin, so the server sends them with the user.
+const CRM_LEVELS = { read: 'view', write: 'edit' };
+
+export const roleLabel = (user) => ROLE_LABELS[user?.role] || user?.roleName || 'Custom role';
+// Employees and roles created in CRM settings: no website areas, so no website dashboard.
+export const isCrmOnly = (user) => ['employee', 'finance_manager', 'accountant'].includes(user?.role) || Boolean(user?.role?.startsWith('crm_'));
+
 export const can = (user, area, level = 'read') => {
+    // Self service: anyone whose login is connected to an employee record.
+    if (area === 'self') return Boolean(user?.employee);
+    // CRM, HR, Finance and the audit log carry their permissions on the user record.
+    if (area === 'crm' || area === 'hrm' || area === 'fin' || area === 'audit') return Boolean(user?.[area]?.includes(CRM_LEVELS[level] || level));
     const value = ACCESS[user?.role]?.[area];
     if (!value || value === 'none' || value === false) return false;
     if (level === 'write') return value === 'write' || value === true;

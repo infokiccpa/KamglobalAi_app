@@ -1,5 +1,6 @@
 const User = require('../models/User');
 const { signToken } = require('../middleware/auth');
+const { sessionUser } = require('../services/access');
 
 const MIN_PASSWORD = 10;
 
@@ -21,11 +22,11 @@ const login = async (req, res) => {
     }
     user.lastLoginAt = new Date();
     await user.save();
-    res.json({ success: true, token: signToken(user), user });
+    res.json({ success: true, token: signToken(user), user: await sessionUser(user) });
 };
 
 // @route   GET /api/auth/me
-const me = (req, res) => res.json({ success: true, user: req.user });
+const me = async (req, res) => res.json({ success: true, user: await sessionUser(req.user) });
 
 // @route   PUT /api/auth/password
 const changePassword = async (req, res) => {

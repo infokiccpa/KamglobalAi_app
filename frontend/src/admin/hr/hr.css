@@ -1,0 +1,13 @@
+.hr-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.adm .hr-stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; padding: 0; list-style: none; }
+.hr-stats li { display: grid; min-width: 150px; padding: 12px 16px; border: 1px solid var(--adm-line, #e3e8f0); border-radius: 12px; }
+.hr-stats strong { font-size: 1.6rem; }
+.hr-stats small { color: #667085; }
+.adm .hr-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin: 12px 0; }
+.hr-facts dt { color: #667085; font-size: 0.82rem; }
+.adm .hr-facts dd { margin: 0; font-weight: 600; }
+.adm .hr-register th,
+.adm .hr-register td { padding: 6px 5px; text-align: center; white-space: nowrap; }
+.adm .hr-register tbody th { text-align: left; }
+.adm .adm-card > ul { padding-left: 20px; }
+.hr-absent { color: var(--adm-red); font-weight: 700; }

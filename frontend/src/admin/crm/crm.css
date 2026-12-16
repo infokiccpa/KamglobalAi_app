@@ -1,0 +1,90 @@
+/* CRM additions on top of the shared admin styles. */
+.crm-overdue { color: var(--adm-red); font-weight: 600; }
+.crm-plain { border: 0; margin: 0; padding: 0; min-width: 0; }
+.crm-stack > select {
+    padding: 10px 12px;
+    border: 1px solid var(--adm-line);
+    border-radius: 10px;
+    background: #fff;
+    font: inherit;
+}
+.crm-stack { display: grid; gap: 10px; margin-bottom: 16px; }
+
+.adm-badge--new-lead { background: #eef2ff; color: #3730a3; }
+.adm-badge--qualified { background: #e0f2fe; color: #075985; }
+.adm-badge--proposal { background: #dbeafe; color: #1e40af; }
+.adm-badge--negotiation { background: #fef3c7; color: #92400e; }
+.adm-badge--won { background: #dcfce7; color: #166534; }
+.adm-badge--lost { background: #fee2e2; color: #991b1b; }
+
+.crm-board {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(230px, 1fr);
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+}
+
+.crm-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 320px;
+    padding: 12px;
+    border: 1px solid var(--adm-line);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.crm-col h2 { display: flex; justify-content: space-between; margin: 0; font-size: 0.95rem; }
+.crm-col h2 span { color: var(--adm-muted); }
+.crm-col > p { margin: 0; font-size: 0.8rem; color: var(--adm-muted); }
+
+.crm-card {
+    display: grid;
+    gap: 4px;
+    padding: 10px;
+    border: 1px solid var(--adm-line);
+    border-radius: 10px;
+    background: var(--adm-soft);
+}
+
+.crm-card[draggable='true'] { cursor: grab; }
+.crm-card a { font-weight: 600; color: var(--adm-ink); overflow-wrap: anywhere; }
+.crm-card small { color: var(--adm-muted); }
+.crm-card select { width: 100%; }
+
+.adm-filters input[type='date'],
+.crm-card select {
+    padding: 8px 10px;
+    border: 1px solid var(--adm-line);
+    border-radius: 10px;
+    background: #fff;
+    font: inherit;
+}
+
+.crm-print-only { display: none; }
+
+@media print {
+    .adm-side, .adm-topbar, .adm-filters, .adm-head-actions { display: none !important; }
+    .adm, .adm-main { display: block; background: #fff; }
+    .adm-content { padding: 0; }
+    .adm-table-wrap { overflow: visible; }
+    .adm-card, .adm-stat, .adm-table tr { break-inside: avoid; }
+    .crm-print-only { display: block; }
+}
+
+.crm-new-role { margin-top: 12px; }
+.crm-new-role input {
+    padding: 10px 12px;
+    border: 1px solid var(--adm-line);
+    border-radius: 10px;
+    background: #fff;
+    font: inherit;
+}
+
+.adm .crm-days { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0; }
+.crm-days legend { width: 100%; margin-bottom: 6px; font-weight: 600; }
+.crm-days label, .crm-check { display: inline-flex; align-items: center; gap: 6px; }
+.adm select.crm-stacked { display: block; margin-top: 6px; }

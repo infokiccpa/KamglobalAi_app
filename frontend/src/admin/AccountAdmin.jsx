@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { KeyRound, Loader } from 'lucide-react';
-import { adminRequest, saveSession, useSession, ROLE_LABELS } from './session';
+import { adminRequest, saveSession, useSession, roleLabel } from './session';
 import { PageTitle, ErrorNote, Field } from './AdminUi';
 
 const AccountAdmin = ({ user }) => {
@@ -38,7 +38,7 @@ const AccountAdmin = ({ user }) => {
 
     return (
         <>
-            <PageTitle title="My account" sub={`${user.name} · ${user.email} · ${ROLE_LABELS[user.role]}`} />
+            <PageTitle title="My account" sub={`${user.name} · ${user.email} · ${roleLabel(user)}`} />
             <form className="adm-card adm-form adm-narrow" onSubmit={submit}>
                 <h2>Change password</h2>
                 <Field label="Current password">
