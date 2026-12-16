@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const mongoose = require('mongoose');
 const Resource = require('../models/Resource');
 const { CATEGORIES } = require('../models/Resource');
 
@@ -51,6 +52,7 @@ const createResource = async (req, res) => {
 };
 
 const updateResource = async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ success: false, error: 'Resource not found' });
     const item = await Resource.findById(req.params.id);
     if (!item) return res.status(404).json({ success: false, error: 'Resource not found' });
     if (req.body.title !== undefined) item.title = String(req.body.title).trim().slice(0, 140);
@@ -67,6 +69,7 @@ const updateResource = async (req, res) => {
 };
 
 const deleteResource = async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ success: false, error: 'Resource not found' });
     const item = await Resource.findById(req.params.id);
     if (!item) return res.status(404).json({ success: false, error: 'Resource not found' });
     removeFile(item.fileName);

@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Post = require('../models/Post');
 const Ad = require('../models/Ad');
 const { PLACEMENTS } = require('../models/Ad');
@@ -81,19 +82,23 @@ const savePost = async (req, res) => {
     if (!title || !summary || !body) {
         return res.status(400).json({ success: false, error: 'Title, summary and article text are required' });
     }
+    if (req.params.id && !mongoose.isValidObjectId(req.params.id)) {
+        return res.status(404).json({ success: false, error: 'Article not found' });
+    }
     const item = req.params.id ? await Post.findById(req.params.id) : new Post();
     if (!item) return res.status(404).json({ success: false, error: 'Article not found' });
+    const previousTitle = item.title;
     item.title = title;
     item.summary = summary;
     item.body = body;
     item.published = published;
-    if (!item.slug || item.title !== title) item.slug = await uniqueSlug(title, item._id);
-    if (!item.slug) item.slug = await uniqueSlug(title, item._id);
+    if (!item.slug || previousTitle !== title) item.slug = await uniqueSlug(title, item._id);
     await item.save();
     res.status(req.params.id ? 200 : 201).json({ success: true, data: publicPost(item, true) });
 };
 
 const deletePost = async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ success: false, error: 'Article not found' });
     const item = await Post.findById(req.params.id);
     if (!item) return res.status(404).json({ success: false, error: 'Article not found' });
     await item.deleteOne();
@@ -114,6 +119,9 @@ const saveAd = async (req, res) => {
     if (!title || !text || !href) {
         return res.status(400).json({ success: false, error: 'Title, text and a site or https link are required' });
     }
+    if (req.params.id && !mongoose.isValidObjectId(req.params.id)) {
+        return res.status(404).json({ success: false, error: 'Ad not found' });
+    }
     const item = req.params.id ? await Ad.findById(req.params.id) : new Ad();
     if (!item) return res.status(404).json({ success: false, error: 'Ad not found' });
     item.title = title;
@@ -126,6 +134,7 @@ const saveAd = async (req, res) => {
 };
 
 const deleteAd = async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ success: false, error: 'Ad not found' });
     const item = await Ad.findById(req.params.id);
     if (!item) return res.status(404).json({ success: false, error: 'Ad not found' });
     await item.deleteOne();

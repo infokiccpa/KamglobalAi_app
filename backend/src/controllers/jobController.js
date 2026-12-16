@@ -93,6 +93,7 @@ const listJobs = async (req, res) => {
 
 // @route   GET /api/admin/jobs/:id
 const getJob = async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ success: false, error: 'Job not found' });
     const job = await Job.findById(req.params.id);
     if (!job) return res.status(404).json({ success: false, error: 'Job not found' });
     res.json({ success: true, data: job });
@@ -107,6 +108,7 @@ const createJob = async (req, res) => {
 
 // @route   PUT /api/admin/jobs/:id
 const updateJob = async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ success: false, error: 'Job not found' });
     const job = await Job.findById(req.params.id);
     if (!job) return res.status(404).json({ success: false, error: 'Job not found' });
     job.set({ ...pick(req.body), updatedBy: req.user._id });
@@ -116,6 +118,7 @@ const updateJob = async (req, res) => {
 
 // @route   DELETE /api/admin/jobs/:id
 const deleteJob = async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ success: false, error: 'Job not found' });
     const job = await Job.findById(req.params.id);
     if (!job) return res.status(404).json({ success: false, error: 'Job not found' });
     const linked = await Application.countDocuments({ job: job._id });

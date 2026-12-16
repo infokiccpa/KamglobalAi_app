@@ -346,7 +346,7 @@ const HeroShowcase = () => {
                                 width={1280}
                                 height={720}
                                 loading="eager"
-                                fetchPriority="high"
+                                fetchpriority="high"
                                 decoding="async"
                             />
                             <div className="hx-visual-vignette" aria-hidden="true" />

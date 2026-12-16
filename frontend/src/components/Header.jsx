@@ -1,4 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 import { Link, useLocation } from 'react-router-dom';
 import {
   Menu,
@@ -146,7 +148,7 @@ const Header = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!openMenu) return undefined;
 
     const place = () => {
