@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Routes, Route, NavLink, Navigate, Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { LayoutDashboard, Briefcase, Inbox, MessageSquare, Users, LogOut, Menu, X, ExternalLink, FolderOpen, Newspaper, Megaphone, Target, Building2, Kanban, AlarmClock, Handshake, Settings2, Landmark, History, UserRound, IdCard, CheckSquare, CalendarDays, SlidersHorizontal, PieChart, FileText, Contact, Network, FileSignature, Gauge, Banknote, Laptop, Star, GraduationCap, Clock, DoorOpen, Goal, Scale, PiggyBank, BookOpen, Send, ReceiptText, Wallet, Cog, ChevronDown, Globe, UserCheck, ShieldCheck, HandCoins } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Inbox, MessageSquare, Users, LogOut, Menu, X, ExternalLink, FolderOpen, Newspaper, Megaphone, Target, Building2, Kanban, AlarmClock, Handshake, Settings2, Landmark, History, UserRound, IdCard, CheckSquare, CalendarDays, SlidersHorizontal, PieChart, FileText, Contact, Network, FileSignature, Gauge, Banknote, Laptop, Star, GraduationCap, Clock, DoorOpen, Goal, Scale, PiggyBank, BookOpen, Send, ReceiptText, Wallet, Cog, ChevronDown, Globe, UserCheck, ShieldCheck, HandCoins, FilePenLine } from 'lucide-react';
 import { useSession, clearSession, saveSession, adminRequest, isSuperAdmin, can, roleLabel, isCrmOnly, isCurrent } from './session';
 import AdminLogin from './AdminLogin';
 import { Avatar } from './AdminUi';
@@ -13,6 +13,7 @@ import ApplicationDetail from './ApplicationDetail';
 import HiringBoard from './recruit/HiringBoard';
 import MyInterviews from './recruit/MyInterviews';
 import Reports from './recruit/Reports';
+import SiteContent from './SiteContent';
 import Requisitions from './recruit/Requisitions';
 import Referrals from './recruit/Referrals';
 import PublicOffer from './recruit/PublicOffer';
@@ -135,6 +136,7 @@ const NAV = [
     {
         label: 'Website', icon: Globe, items: [
             { to: '/admin/enquiries', label: 'Enquiries', icon: MessageSquare, area: 'enquiries' },
+            { to: '/admin/site', label: 'Site content', icon: FilePenLine, area: 'resources' },
             { to: '/admin/resources', label: 'Resources', icon: FolderOpen, area: 'resources' },
             { to: '/admin/articles', label: 'Articles', icon: Newspaper, area: 'resources' },
             { to: '/admin/ads', label: 'Ads', icon: Megaphone, area: 'resources' },
@@ -268,6 +270,7 @@ const AdminShell = ({ session }) => {
                             <Route path="fin/budgets" element={can(user, 'fin') ? <FinBudgets user={user} /> : <Navigate to="/admin" replace />} />
                             <Route path="fin/books" element={can(user, 'fin') ? <FinBooks user={user} /> : <Navigate to="/admin" replace />} />
                             <Route path="crm/settings" element={isSuperAdmin(user) ? <CrmSettings /> : <Navigate to="/admin" replace />} />
+                            <Route path="site" element={can(user, 'resources') ? <SiteContent user={user} /> : <Navigate to="/admin" replace />} />
                             <Route path="resources" element={can(user, 'resources') ? <ResourcesAdmin user={user} /> : <Navigate to="/admin" replace />} />
                             <Route path="articles" element={can(user, 'resources') ? <PostsAdmin user={user} /> : <Navigate to="/admin" replace />} />
                             <Route path="ads" element={can(user, 'resources') ? <AdsAdmin user={user} /> : <Navigate to="/admin" replace />} />

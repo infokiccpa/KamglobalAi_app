@@ -13,6 +13,7 @@ const recruit = require('../controllers/recruitController');
 const interviews = require('../controllers/interviewController');
 const offers = require('../controllers/offerController');
 const hiring = require('../controllers/hiringController');
+const site = require('../controllers/siteController');
 const { privateUpload } = require('../utils/upload');
 const resources = require('../controllers/resourceController');
 const content = require('../controllers/contentController');
@@ -91,6 +92,9 @@ router.get('/posts', authorize(...RES_READ), asyncHandler(content.listPosts));
 router.post('/posts', authorize(...RES_WRITE), asyncHandler(content.savePost));
 router.put('/posts/:id', authorize(...RES_WRITE), asyncHandler(content.savePost));
 router.delete('/posts/:id', authorize(...RES_WRITE), asyncHandler(content.deletePost));
+
+router.get('/site', authorize(...RES_READ), asyncHandler(site.getAdmin));
+router.put('/site', authorize(...RES_WRITE), asyncHandler(site.save));
 
 router.get('/ads', authorize(...RES_READ), asyncHandler(content.listAds));
 router.post('/ads', authorize(...RES_WRITE), asyncHandler(content.saveAd));

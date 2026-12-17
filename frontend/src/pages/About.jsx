@@ -34,6 +34,7 @@ import CountUp from 'react-countup';
 import { SplitText, Reveal } from '../components/motion/Reveal';
 import { VIEWPORT, staggerParent, fadeUpItem, trackPointer, trackTilt, resetTilt } from '../components/motion/motionPresets';
 import { OFFICE_LOCATIONS } from '../config/officeLocations';
+import { useSite, filled } from '../lib/siteContent';
 import {
     founderProfile,
     executiveBoard,
@@ -439,6 +440,9 @@ const HowSteps = () => {
 const sectionIds = sections.map((s) => s.id);
 
 const About = () => {
+    const site = useSite();
+    const founder = { ...founderProfile, ...filled(site.founder) };
+    const board = site.board?.length ? site.board : executiveBoard;
     const location = useLocation();
     const active = useActiveSection(sectionIds);
     const [showVideo, setShowVideo] = useState(false);
@@ -913,7 +917,7 @@ const About = () => {
                             >
                                 <img
                                     src="/images/president-founder.png"
-                                    alt={`${founderProfile.name}, Founder and President — Building Vision. Creating Impact.`}
+                                    alt={`${founder.name}, Founder and President — Building Vision. Creating Impact.`}
                                     loading="lazy"
                                     width="819"
                                     height="1024"
@@ -928,17 +932,17 @@ const About = () => {
                                 </span>
                             </Reveal>
                             <Reveal delay={0.1} y={18}>
-                                <blockquote className="ab-fd-quote">{founderProfile.featuredQuote}</blockquote>
+                                <blockquote className="ab-fd-quote">{founder.featuredQuote}</blockquote>
                             </Reveal>
                             <Reveal delay={0.2} y={18}>
-                                <p className="ab-fd-lead">{founderProfile.messageLead}</p>
+                                <p className="ab-fd-lead">{founder.messageLead}</p>
                             </Reveal>
                             <Reveal delay={0.3} y={18} className="ab-fd-foot">
                                 <div className="ab-fd-sign">
-                                    <span className="ab-fd-mono" aria-hidden="true">{getInitials(founderProfile.name)}</span>
+                                    <span className="ab-fd-mono" aria-hidden="true">{getInitials(founder.name)}</span>
                                     <span>
-                                        <strong>{founderProfile.name}</strong>
-                                        <small>Founder &amp; President · {founderProfile.signatureOrg}</small>
+                                        <strong>{founder.name}</strong>
+                                        <small>Founder &amp; President · {founder.signatureOrg}</small>
                                     </span>
                                 </div>
                             </Reveal>
@@ -956,7 +960,7 @@ const About = () => {
                             </Reveal>
                         </div>
                         <motion.ul className="ab-bd-list" {...gridMotion(0.12)}>
-                            {executiveBoard.map((person, i) => (
+                            {board.map((person, i) => (
                                 <motion.li
                                     key={person.name}
                                     className={`ab-bd-card rv-spot${person.featured ? ' is-featured' : ''}`}

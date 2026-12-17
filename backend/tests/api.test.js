@@ -1498,3 +1498,30 @@ test('Recruitment E: hiring request, referral and report', async () => {
     assert.ok(!JSON.stringify(report).includes('45000'));
     assert.equal((await call('GET', '/api/admin/applications/reports?from=2000-01-01&to=2000-01-02')).data.data.total, 0);
 });
+
+test('Site content: public reads what staff save, bad input is refused', async () => {
+    const call = (method, url, body, token = ctx.admin) => api(method, url, { token, body });
+    assert.deepEqual((await api('GET', '/api/site')).data.data, {});
+    assert.equal((await api('PUT', '/api/admin/site', { body: { company: { cin: 'X' } } })).status, 401);
+    assert.equal((await call('PUT', '/api/admin/site', {})).status, 400);
+    assert.equal((await call('PUT', '/api/admin/site', { emails: [{ label: 'Sales', email: 'nope' }] })).status, 400);
+    assert.equal((await call('PUT', '/api/admin/site', { stats: [{ key: 'years', value: 'abc' }] })).status, 400);
+    const saved = await call('PUT', '/api/admin/site', {
+        company: { cin: 'U12345KA2026PTC000000', registeredOffice: '544, Bengaluru' },
+        board: [{ name: 'A Person', title: 'Manager', featured: true }, { name: '' }],
+        stats: [{ key: 'years', value: '22', suffix: '+', label: 'Years' }, { key: 'bogus', value: 1 }, { key: 'clients', value: '' }],
+        emails: [{ label: 'General', email: 'Connect@Example.com' }],
+        hrTech: { ats: { intro: 'About the ATS', features: [{ title: 'Offers', desc: 'Send offers' }, { title: '' }] }, other: { intro: 'x' } },
+    });
+    assert.equal(saved.status, 200);
+    const open = (await api('GET', '/api/site')).data.data;
+    assert.equal(open.company.cin, 'U12345KA2026PTC000000');
+    assert.equal(open.board.length, 1);
+    assert.deepEqual(open.stats.map((s) => [s.key, s.value]), [['years', 22], ['clients', null]]);
+    assert.equal(open.emails[0].email, 'connect@example.com');
+    assert.equal(open.hrTech.ats.features.length, 1);
+    assert.equal(open.hrTech.other, undefined);
+    const ira = (await api('POST', '/api/auth/login', { body: { email: 'ira@test.local', password: 'Password12345' } })).data.token;
+    assert.equal((await call('PUT', '/api/admin/site', { company: { cin: 'Y' } }, ira)).status, 403);
+    assert.equal((await api('GET', '/api/site')).data.data.company.cin, 'U12345KA2026PTC000000');
+});

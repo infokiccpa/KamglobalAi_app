@@ -3,6 +3,7 @@ import { Seo, PageHero, Section, CardGrid, CtaBand, Notice } from '../components
 import { softwareSchema } from '../lib/schema';
 import { TechEcosystem } from '../components/hr/HRKit';
 import { getHrTech, hrTechnology, hrDemoLink } from '../data/hrWorkforce';
+import { useSite } from '../lib/siteContent';
 import NotFound from './NotFound';
 
 const Overview = () => (
@@ -52,7 +53,8 @@ const Detail = ({ tech }) => {
         { label: 'HR Technology', to: '/hr/technology' },
         { label: tech.name, to: `/hr/technology/${tech.slug}` },
     ];
-    const confirmed = tech.features.filter((f) => !f.roadmap);
+    const extra = useSite().hrTech?.[tech.slug];
+    const confirmed = [...tech.features.filter((f) => !f.roadmap), ...(extra?.features || [])];
     const roadmap = tech.features.filter((f) => f.roadmap);
     const Icon = tech.icon;
 
@@ -69,6 +71,7 @@ const Detail = ({ tech }) => {
                 image="/images/hr/hr-technology.jpg"
                 imageAlt={`${tech.full} dashboard on a laptop and monitor`}
             />
+            {extra?.intro && <Section id="overview" tone="white" align="left" eyebrow="Overview" title={`About the ${tech.name}`} intro={extra.intro} />}
             <Section id="features" tone="cream" eyebrow="Features" title={`What the ${tech.name} Covers`}>
                 <CardGrid cols={4} variant="compact" items={confirmed.map((f) => ({ ...f, icon: Icon }))} />
             </Section>

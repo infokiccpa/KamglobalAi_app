@@ -398,6 +398,8 @@ export const serviceCatalogue = [
                 'Landing page content',
                 'Content optimization',
                 'Content performance analysis',
+                'Google Business Profile setup and optimisation',
+                'Local SEO, business listings and review management',
             ], { icon: Search, featured: true, note: 'We do not guarantee search rankings, traffic or leads.' }),
             cat('advertising', 'Digital Advertising & Marketing Operations', 'Creative, setup support and reporting for campaigns. Media spend stays with you.', [
                 'Digital advertising creative',
@@ -407,6 +409,7 @@ export const serviceCatalogue = [
                 'Marketing analytics setup',
                 'Conversion tracking coordination',
                 'Marketing automation support',
+                'Email and WhatsApp campaign production and reporting',
                 'Campaign reporting',
             ], { icon: Megaphone, featured: true, note: 'We do not guarantee advertising returns, cost per lead or sales.' }),
         ],

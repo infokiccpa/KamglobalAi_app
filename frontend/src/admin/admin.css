@@ -669,3 +669,6 @@ a.adm-user { color: inherit; text-decoration: none; }
 .adm-login-card.adm-offer > .adm-pre { text-align: left; }
 .adm-offer textarea { width: 100%; }
 .adm-dl.adm-dl--plain dt { text-transform: none; }
+
+/* A group of cards that can be switched off together for people who may only look. */
+.adm-bare { min-width: 0; margin: 0; padding: 0; border: 0; }

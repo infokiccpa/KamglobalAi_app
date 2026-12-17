@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import CountUp from 'react-countup';
 import { Building2, Handshake, Briefcase } from 'lucide-react';
 import { Seo, CtaLink, CtaBand, Notice } from '../components/page/PageKit';
+import { useSite } from '../lib/siteContent';
 import {
     HrHead,
     IndustryCards,
@@ -83,7 +84,12 @@ const HeroVisual = () => (
 );
 
 const HRWorkforce = () => {
-    const stats = hrStats.filter((s) => s.value !== null);
+    const site = useSite();
+    // A figure appears only once it has a value in the admin panel.
+    const stats = hrStats.map((s) => {
+        const set = site.stats?.find((x) => x.key === s.key);
+        return set && set.value !== null && set.value !== undefined ? { ...s, value: set.value, suffix: set.suffix ?? s.suffix, label: set.label || s.label } : s;
+    }).filter((s) => s.value !== null);
 
     return (
         <div className={`pg-page hr-page${import.meta.env.DEV ? ' hr-dev' : ''}`}>

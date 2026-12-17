@@ -46,6 +46,7 @@ import { ENQUIRY_TYPES } from '../data/links';
 import Flag from '../components/Flag';
 import EnquiryTypesCoverflow from '../components/EnquiryTypesCoverflow';
 import { Reveal, SplitText } from '../components/motion/Reveal';
+import { useSite } from '../lib/siteContent';
 import {
     EASE_OUT,
     VIEWPORT,
@@ -993,6 +994,8 @@ const OfficeExplorer = ({ offices, now, copied, onCopy }) => {
 };
 
 const Contact = () => {
+    const site = useSite();
+    const channels = [...helpChannels, ...(site.emails || []).map((e) => ({ icon: Briefcase, title: e.label, email: e.email }))];
     const [searchParams] = useSearchParams();
     const requestedSubject = searchParams.get('subject') || '';
     const requestedType = searchParams.get('type') || '';
@@ -1612,7 +1615,7 @@ const Contact = () => {
                                 <h3>How Can We <span>Help?</span></h3>
                                 <p className="con-side-lead">Prefer email? Choose the channel that best fits your inquiry.</p>
                                 <ul className="con-channels-list">
-                                    {helpChannels.map((item) => (
+                                    {channels.map((item) => (
                                         <li key={item.title} className="con-channel">
                                             <span className="con-channel-icon" aria-hidden="true">
                                                 <item.icon size={17} strokeWidth={1.75} />
