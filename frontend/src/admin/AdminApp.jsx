@@ -83,6 +83,7 @@ import FinParties from './fin/Parties';
 import FinBills from './fin/Bills';
 import { Claims as FinClaims } from './fin/Claims';
 import FinSettings from './fin/FinSettings';
+import UserGuide from './guide/UserGuide';
 import './admin.css';
 import './crm/crm.css';
 import './hr/hr.css';
@@ -183,6 +184,7 @@ const NAV = [
             { to: '/admin/audit', label: 'Audit log', icon: History, area: 'audit' },
         ],
     },
+    { to: '/admin/guide', label: 'User guide', icon: BookOpen },
     { to: '/admin/account', label: 'My profile', icon: UserRound },
 ];
 
@@ -343,6 +345,7 @@ const AdminShell = ({ session }) => {
                             <Route path="fin/settings" element={can(user, 'fin', 'approve') ? <FinSettings user={user} /> : <Navigate to="/admin" replace />} />
                             <Route path="branches" element={isSuperAdmin(user) ? <Branches /> : <Navigate to="/admin" replace />} />
                             <Route path="audit" element={can(user, 'audit') ? <AuditLog /> : <Navigate to="/admin" replace />} />
+                            <Route path="guide" element={<UserGuide user={user} nav={NAV} allowed={allowed} />} />
                             <Route path="account" element={<AccountAdmin user={user} />} />
                             <Route path="login" element={<Navigate to="/admin" replace />} />
                             <Route path="*" element={<Navigate to="/admin" replace />} />

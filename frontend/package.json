@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.mjs",
     "lint": "eslint .",
+    "check:guide": "node scripts/check-guide.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
