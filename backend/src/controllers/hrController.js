@@ -380,7 +380,7 @@ const orgChart = async (req, res) => {
     res.json({
         success: true,
         data: employees.map((e) => ({
-            _id: e._id, name: e.name, designation: e.designation, department: e.department,
+            _id: e._id, name: e.name, designation: e.designation, department: e.department, branch: e.branch,
             login: e.user?._id || null, manager: e.user?.reportsTo || null,
         })),
     });

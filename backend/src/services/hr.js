@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const Branch = require('../models/Branch');
 const Employee = require('../models/Employee');
 const { Holiday, LeaveAdjustment, LeaveRequest } = require('../models/Hr');
+const { Shift, Roster } = require('../models/HrPlus');
 const { teamIds } = require('./access');
 
 const STARTING_BRANCHES = [
@@ -42,7 +43,24 @@ const clock = (timezone, now = new Date()) => {
 
 const minutes = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
 const GRACE_MINUTES = 15;
-const isLate = (time, branch) => Boolean(time) && minutes(time) > minutes(branch?.shiftStart || '09:30') + GRACE_MINUTES;
+const isLate = (time, branch, shift) => Boolean(time) && minutes(time) > minutes(shift?.start || branch?.shiftStart || '09:30') + (shift ? shift.grace : GRACE_MINUTES);
+
+// The shift a person works on a day: the roster entry, else their usual shift. { off: true } for a rostered day off.
+const shiftFor = async (employee, date) => {
+    const entry = await Roster.findOne({ employee: employee._id, date }).lean();
+    if (entry) return entry.shift ? (await Shift.findById(entry.shift).lean()) || null : { off: true };
+    return employee.shift ? Shift.findById(employee.shift).lean() : null;
+};
+
+// What a check-in time means under the shift: late, and late enough to count as a half day.
+const marks = async (time, branch, employee, date) => {
+    const shift = await shiftFor(employee, date);
+    const real = shift && !shift.off ? shift : null;
+    return {
+        late: isLate(time, branch, real),
+        short: Boolean(real?.halfDayAfter && time && minutes(time) > minutes(real.start) + real.halfDayAfter),
+    };
+};
 
 // ---- Visibility ----
 // The employee records a person's HR role reaches. Their own record is always included.
@@ -94,6 +112,6 @@ const balance = async (employee, type, year) => {
 };
 
 module.exports = {
-    allBranches, isDay, isTime, weekday, addDays, eachDay, clock, isLate, employeeFilter, findEmployee, isSelf,
+    allBranches, isDay, isTime, weekday, addDays, eachDay, clock, isLate, shiftFor, marks, employeeFilter, findEmployee, isSelf,
     holidaySet, leaveDays, balance,
 };

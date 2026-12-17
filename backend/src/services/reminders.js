@@ -69,7 +69,7 @@ const closeLogins = async () => {
 };
 
 const probation = async () => {
-    const list = await Employee.find({ status: 'active', probationEnds: { $gt: '', $lte: addDays(today(), 14) } }).select('name probationEnds').lean();
+    const list = await Employee.find({ status: 'active', probationStatus: { $ne: 'confirmed' }, probationEnds: { $gt: '', $lte: addDays(today(), 14) } }).select('name probationEnds').lean();
     for (const e of list) {
         if (!await claim(Employee, e._id, 'probationReminded', e.probationEnds)) continue;
         await notifyPeople(await hrPeople(), `Probation ending: ${e.name}`, [`Probation ends on ${e.probationEnds}. Confirm or extend it.`], `/admin/hr/employees/${e._id}`);

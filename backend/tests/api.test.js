@@ -1525,3 +1525,348 @@ test('Site content: public reads what staff save, bad input is refused', async (
     assert.equal((await call('PUT', '/api/admin/site', { company: { cin: 'Y' } }, ira)).status, 403);
     assert.equal((await api('GET', '/api/site')).data.data.company.cin, 'U12345KA2026PTC000000');
 });
+
+test('HRM A: shifts, roster, half-day lateness and overtime into pay and comp-off', async () => {
+    const signIn = async (body) => (await api('POST', '/api/auth/login', { body, ip: '203.0.113.31' })).data.token;
+    const admin = await signIn(ADMIN);
+    const branch = (await api('POST', '/api/admin/core/branches', { token: admin, body: { code: 'SH', name: 'Shift Town', country: 'IN', currency: 'INR', timezone: 'Asia/Kolkata', weekend: [0, 6] } })).data.data;
+    const make = async (name, role) => {
+        const user = { name, email: `shift.${name.toLowerCase()}@test.local`, password: 'CrmPassword123', role, branch: branch._id };
+        const id = (await api('POST', '/api/admin/users', { token: admin, body: user })).data.data._id;
+        return { id, token: await signIn(user) };
+    };
+    const officer = await make('Hana', 'hr');
+    const worker = await make('Wes', 'employee');
+    const employee = (await api('POST', '/api/admin/hr/employees', { token: admin, body: { name: 'Wes', branch: branch._id, user: worker.id, joinedOn: '2024-01-01' } })).data.data;
+    const h = (who, method, url, body) => api(method, `/api/admin/hr${url}`, { token: who.token || who, body });
+
+    assert.equal((await h(worker, 'POST', '/shifts', { name: 'Late', branch: branch._id, start: '12:00', end: '20:00' })).status, 403);
+    assert.equal((await h(officer, 'POST', '/shifts', { name: 'Bad', branch: branch._id, start: '25:00', end: '20:00' })).status, 400);
+    assert.equal((await h(officer, 'POST', '/shifts', { name: 'Same', branch: branch._id, start: '10:00', end: '10:00' })).status, 400);
+    const shift = (await h(officer, 'POST', '/shifts', { name: 'Late', branch: branch._id, start: '12:00', end: '20:00', grace: 5, halfDayAfter: 60 })).data.data;
+    assert.equal((await h(officer, 'PUT', '/shifts/assign', { employees: [employee._id], shift: shift._id })).data.data.changed, 1);
+
+    // 12:30 is late; 13:30 is late enough to count as a half day. Under the branch default (09:30) both would be late only.
+    assert.equal((await h(officer, 'PUT', '/attendance', { employee: employee._id, date: '2026-06-01', in: '12:03', out: '20:00' })).status, 200);
+    assert.equal((await h(officer, 'PUT', '/attendance', { employee: employee._id, date: '2026-06-02', in: '12:30', out: '20:00' })).status, 200);
+    assert.equal((await h(officer, 'PUT', '/attendance', { employee: employee._id, date: '2026-06-03', in: '13:30', out: '20:00' })).status, 200);
+    const db = await mongoose.createConnection(mongo.getUri('kamtest')).asPromise();
+    const marks = (await db.collection('hr_attendance').find({ employee: new mongoose.Types.ObjectId(employee._id) }).sort({ date: 1 }).toArray()).map((a) => [a.late, a.short]);
+    await db.close();
+    assert.deepEqual(marks, [[false, false], [true, false], [true, true]]);
+
+    // A day off on the roster shows as a weekly off, and a rostered Saturday as a working day.
+    assert.equal((await h(officer, 'PUT', '/roster', { employees: [employee._id], from: '2026-06-04', to: '2026-06-05', shift: 'off' })).status, 200);
+    assert.equal((await h(officer, 'PUT', '/roster', { employees: [employee._id], from: '2026-06-06', to: '2026-06-06', shift: shift._id })).status, 200);
+    assert.equal((await h(officer, 'PUT', '/roster', { employees: [employee._id], from: '2026-06-07', to: '2026-06-01', shift: 'off' })).status, 400);
+    const roster = (await h(officer, 'GET', '/roster?month=2026-06')).data.data.rows.find((r) => r.code === employee.code);
+    assert.equal(roster.entries['2026-06-04'], 'off');
+    assert.equal(roster.entries['2026-06-06'], shift._id);
+    const register = (await h(officer, 'GET', '/register?month=2026-06')).data.data.rows.find((r) => r.code === employee.code);
+    assert.equal(register.marks[3], 'W');
+    assert.equal(register.marks[5], 'A', 'a rostered Saturday is a working day');
+    assert.equal((await h(worker, 'GET', '/roster?month=2026-06')).status, 403);
+
+    // Overtime: own only, no duplicates, comp-off needs four hours, someone else decides.
+    assert.equal((await h(worker, 'POST', '/overtime', { date: '2026-06-02', hours: 4, payout: 'pay', reason: 'Release' })).status, 201);
+    assert.equal((await h(worker, 'POST', '/overtime', { date: '2026-06-02', hours: 1 })).status, 409);
+    assert.equal((await h(worker, 'POST', '/overtime', { date: '2026-06-08', hours: 2, payout: 'compoff' })).status, 400);
+    assert.equal((await h(worker, 'POST', '/overtime', { date: '2999-01-01', hours: 2 })).status, 400);
+    const full = (await h(worker, 'POST', '/overtime', { date: '2026-06-09', hours: 8, payout: 'compoff' })).data.data;
+    const listed = (await h(worker, 'GET', '/overtime?month=2026-06')).data.data;
+    assert.equal(listed.rows.length, 2);
+    assert.equal(listed.waiting.length, 0);
+    assert.equal((await h(worker, 'PATCH', `/overtime/${full._id}`, { status: 'approved' })).status, 403);
+    assert.equal((await h(officer, 'GET', '/overtime?month=2026-06')).data.data.waiting.length, 2);
+    for (const row of (await h(officer, 'GET', '/overtime?month=2026-06')).data.data.waiting) {
+        assert.equal((await h(officer, 'PATCH', `/overtime/${row._id}`, { status: 'approved' })).status, 200);
+        assert.equal((await h(officer, 'PATCH', `/overtime/${row._id}`, { status: 'rejected' })).status, 409);
+    }
+    const summary = (await h(worker, 'GET', '/leave/summary')).data.data;
+    assert.equal(JSON.stringify(summary).includes('Comp off'), true);
+
+    // Pay: nothing is paid until a multiplier is set; then 4 h x (30000 / 30 / 8) x 1.5 = 750.
+    const pay = (who, method, url, body) => api(method, `/api/admin/pay${url}`, { token: who.token || who, body });
+    assert.equal((await pay(admin, 'PUT', `/structures/${employee._id}`, { components: [{ name: 'Basic', type: 'earning', amount: 30000 }] })).status, 200);
+    assert.equal((await pay(admin, 'PUT', `/settings/${branch._id}`, { divisor: '30' })).status, 200);
+    let made = await pay(admin, 'POST', '/runs', { branch: branch._id, month: '2026-06' });
+    assert.equal((await pay(admin, 'GET', `/runs/${made.data.data._id}`)).data.data.items[0].gross, 30000);
+    await pay(admin, 'DELETE', `/runs/${made.data.data._id}`);
+    assert.equal((await pay(admin, 'PUT', `/settings/${branch._id}`, { overtime: { multiplier: 1.5, hoursPerDay: 8 } })).status, 200);
+    made = await pay(admin, 'POST', '/runs', { branch: branch._id, month: '2026-06' });
+    const [item] = (await pay(admin, 'GET', `/runs/${made.data.data._id}`)).data.data.items;
+    assert.deepEqual([item.gross, item.overtimeHours], [30750, 4]);
+});
+
+test('HRM B: letters, policies to acknowledge, warnings and celebrations', async () => {
+    const signIn = async (body) => (await api('POST', '/api/auth/login', { body, ip: '203.0.113.32' })).data.token;
+    const admin = await signIn(ADMIN);
+    const branch = (await api('POST', '/api/admin/core/branches', { token: admin, body: { code: 'LT', name: 'Letter Town', country: 'IN', currency: 'INR', timezone: 'Asia/Kolkata', weekend: [0, 6] } })).data.data;
+    const make = async (name, role) => {
+        const user = { name, email: `people.${name.toLowerCase()}@test.local`, password: 'CrmPassword123', role, branch: branch._id };
+        const id = (await api('POST', '/api/admin/users', { token: admin, body: user })).data.data._id;
+        return { id, token: await signIn(user) };
+    };
+    const officer = await make('Hita', 'hr');
+    const worker = await make('Wren', 'employee');
+    const other = await make('Olu', 'employee');
+    const soon = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+    const employee = (await api('POST', '/api/admin/hr/employees', { token: admin, body: { name: 'Wren', branch: branch._id, user: worker.id, joinedOn: `2020-${soon.slice(5)}`, dob: `1990-${soon.slice(5)}`, designation: 'Analyst', department: 'Ops', address: '12 Main Road' } })).data.data;
+    await api('POST', '/api/admin/hr/employees', { token: admin, body: { name: 'Olu', branch: branch._id, user: other.id } });
+    const h = (who, method, url, body) => api(method, `/api/admin/hr${url}`, { token: who.token || who, body });
+
+    // Letters: asked for by the employee, drafted and issued by HR, read only by the owner.
+    assert.equal((await h(worker, 'POST', '/letters', { type: 'nonsense' })).status, 400);
+    const asked = await h(worker, 'POST', '/letters', { type: 'address_proof', purpose: 'a bank account' });
+    assert.equal(asked.status, 201);
+    assert.equal((await h(worker, 'POST', '/letters', { type: 'address_proof' })).status, 409);
+    const id = asked.data.data._id;
+    assert.equal((await h(worker, 'GET', `/letters/${id}`)).status, 403, 'a draft is not for the employee');
+    assert.equal((await h(other, 'GET', `/letters/${id}`)).status, 404);
+    const draft = (await h(officer, 'GET', `/letters/${id}`)).data.data.text;
+    assert.match(draft, /Wren/);
+    assert.match(draft, /12 Main Road/);
+    assert.match(draft, /a bank account/);
+    assert.equal((await h(worker, 'POST', `/letters/${id}/issue`, { text: draft })).status, 403);
+    assert.equal((await h(officer, 'POST', `/letters/${id}/issue`, { text: `${draft} __________` })).status, 400, 'blanks must be filled in');
+    assert.equal((await h(officer, 'POST', `/letters/${id}/issue`, { text: draft })).status, 200);
+    assert.equal((await h(officer, 'POST', `/letters/${id}/issue`, { text: draft })).status, 400);
+    const issued = (await h(worker, 'GET', `/letters/${id}`)).data.data;
+    assert.equal(issued.status, 'issued');
+    assert.equal(issued.text, draft);
+    assert.equal((await h(other, 'GET', '/letters')).data.data.rows.length, 0);
+
+    // Policies: acknowledged per version; new wording that must be read again resets it.
+    assert.equal((await h(worker, 'POST', '/policies', { title: 'Code of conduct', body: 'Be kind.' })).status, 403);
+    const policy = (await h(officer, 'POST', '/policies', { title: 'Code of conduct', body: 'Be kind.' })).data.data;
+    assert.equal((await h(worker, 'GET', '/policies')).data.data.rows[0].acknowledged, false);
+    assert.equal((await h(worker, 'POST', `/policies/${policy._id}/acknowledge`)).status, 200);
+    assert.equal((await h(worker, 'POST', `/policies/${policy._id}/acknowledge`)).status, 200);
+    assert.equal((await h(worker, 'GET', '/policies')).data.data.rows[0].acknowledged, true);
+    let seen = (await h(officer, 'GET', '/policies')).data.data.rows.find((p) => p._id === policy._id);
+    assert.equal(seen.signed, 1);
+    assert.ok(seen.pending.some((n) => n.startsWith('Olu')));
+    assert.equal(seen.pending.some((n) => n.startsWith('Wren')), false);
+    await h(officer, 'PATCH', `/policies/${policy._id}`, { body: 'Be kind and honest.', again: true });
+    assert.equal((await h(worker, 'GET', '/policies')).data.data.rows[0].acknowledged, false);
+    seen = (await h(officer, 'GET', '/policies')).data.data.rows.find((p) => p._id === policy._id);
+    assert.equal(seen.signed, 0);
+    await h(officer, 'PATCH', `/policies/${policy._id}`, { active: false });
+    assert.equal((await h(worker, 'GET', '/policies')).data.data.rows.length, 0);
+
+    // Warnings: HR with sensitive rights records them; the employee reads and answers only their own.
+    assert.equal((await h(worker, 'POST', '/warnings', { employee: employee._id, subject: 'Late' })).status, 403);
+    assert.equal((await h(officer, 'POST', '/warnings', { employee: employee._id, subject: '' })).status, 400);
+    const warning = (await h(officer, 'POST', '/warnings', { employee: employee._id, subject: 'Repeated lateness', kind: 'written', details: 'Three times this month' })).data.data;
+    assert.equal((await h(worker, 'GET', '/warnings')).data.data.rows.length, 1);
+    assert.equal((await h(other, 'GET', '/warnings')).data.data.rows.length, 0);
+    assert.equal((await h(other, 'PATCH', `/warnings/${warning._id}`, { reply: 'x' })).status, 404);
+    assert.equal((await h(worker, 'PATCH', `/warnings/${warning._id}`, { reply: 'I will improve' })).status, 200);
+    assert.equal((await h(officer, 'GET', '/warnings')).data.data.rows[0].employeeReply, 'I will improve');
+    assert.equal((await h(worker, 'DELETE', `/warnings/${warning._id}`)).status, 403);
+    assert.equal((await h(officer, 'DELETE', `/warnings/${warning._id}`)).status, 200);
+
+    // Celebrations: name and day only.
+    const party = (await h(other, 'GET', '/celebrations?days=30')).data.data;
+    assert.equal(party.birthdays[0].name, 'Wren');
+    assert.equal(party.anniversaries[0].years, Number(soon.slice(0, 4)) - 2020);
+    assert.ok(!JSON.stringify(party).includes('1990'));
+    assert.equal((await h(officer, 'GET', '/celebrations?days=1')).data.data.birthdays.some((b) => b.name === 'Wren'), false);
+});
+
+test('HRM C: helpdesk, confidential cases, probation decisions and renewals', async () => {
+    const signIn = async (body) => (await api('POST', '/api/auth/login', { body, ip: '203.0.113.33' })).data.token;
+    const admin = await signIn(ADMIN);
+    const branch = (await api('POST', '/api/admin/core/branches', { token: admin, body: { code: 'HD', name: 'Help Town', country: 'IN', currency: 'INR', timezone: 'Asia/Kolkata', weekend: [0, 6] } })).data.data;
+    const make = async (name, role) => {
+        const user = { name, email: `case.${name.toLowerCase()}@test.local`, password: 'CrmPassword123', role, branch: branch._id };
+        const id = (await api('POST', '/api/admin/users', { token: admin, body: user })).data.data._id;
+        return { id, token: await signIn(user) };
+    };
+    const officer = await make('Hema', 'hr');
+    const recruiter = await make('Rex', 'recruiter');
+    const worker = await make('Wick', 'employee');
+    const other = await make('Opal', 'employee');
+    const soon = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+    const later = new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
+    const employee = (await api('POST', '/api/admin/hr/employees', { token: admin, body: { name: 'Wick', branch: branch._id, user: worker.id, probationEnds: soon } })).data.data;
+    await api('POST', '/api/admin/hr/employees', { token: admin, body: { name: 'Opal', branch: branch._id, user: other.id } });
+    await api('POST', '/api/admin/hr/employees', { token: admin, body: { name: 'Rex', branch: branch._id, user: recruiter.id } });
+    const h = (who, method, url, body) => api(method, `/api/admin/hr${url}`, { token: who.token || who, body });
+
+    // Helpdesk
+    assert.equal((await h(worker, 'POST', '/tickets', { subject: 'Payslip', message: '' })).status, 400);
+    assert.equal((await h(worker, 'POST', '/tickets', { subject: 'Payslip', category: 'bogus', message: 'x' })).status, 400);
+    const plain = (await h(worker, 'POST', '/tickets', { subject: 'Payslip is missing', category: 'payroll', message: 'Cannot see May' })).data.data;
+    const secret = (await h(worker, 'POST', '/tickets', { subject: 'Treatment by a manager', category: 'grievance', message: 'Details' })).data.data;
+    assert.equal(secret.confidential, true, 'grievances are confidential unless said otherwise');
+    assert.equal((await h(other, 'GET', '/tickets')).data.data.rows.length, 0);
+    assert.equal((await h(other, 'POST', `/tickets/${plain._id}/reply`, { text: 'hi' })).status, 404);
+    assert.equal((await h(officer, 'GET', '/tickets')).data.data.rows.length, 2);
+    assert.deepEqual((await h(recruiter, 'GET', '/tickets')).data.data.rows.map((r) => r._id), [plain._id], 'HR rights without sensitive access do not see confidential cases');
+    assert.equal((await h(recruiter, 'POST', `/tickets/${secret._id}/reply`, { text: 'peek' })).status, 404);
+    assert.equal((await h(officer, 'POST', `/tickets/${plain._id}/reply`, { text: 'Fixed, please check', status: 'resolved' })).status, 200);
+    assert.equal((await h(worker, 'POST', `/tickets/${plain._id}/reply`, { text: 'Still missing', status: 'resolved' })).status, 200);
+    const reopened = (await h(worker, 'GET', '/tickets')).data.data.rows.find((r) => r._id === plain._id);
+    assert.equal(reopened.status, 'open', 'a reply from the employee opens it again');
+    assert.deepEqual(reopened.thread.map((t) => t.staff), [false, true, false]);
+
+    // Probation
+    assert.equal((await h(worker, 'GET', '/probation')).status, 403);
+    const list = (await h(officer, 'GET', '/probation')).data.data;
+    assert.equal(list.find((e) => e.code === employee.code).days, 5);
+    assert.equal((await h(officer, 'POST', `/probation/${employee._id}`, { decision: 'extend', until: '2000-01-01' })).status, 400);
+    assert.equal((await h(officer, 'POST', `/probation/${employee._id}`, { decision: 'extend', until: later, note: 'Needs more time' })).status, 200);
+    let row = (await h(officer, 'GET', '/probation')).data.data.find((e) => e.code === employee.code);
+    assert.deepEqual([row.probationStatus, row.probationEnds], ['extended', later]);
+    assert.equal((await h(officer, 'POST', `/probation/${employee._id}`, { decision: 'confirm', note: 'Well done' })).status, 200);
+    assert.equal((await h(officer, 'GET', '/probation')).data.data.some((e) => e.code === employee.code), false, 'a confirmed person leaves the list');
+
+    // Renewals: only HR with sensitive access, and progress is recorded.
+    const db = await mongoose.createConnection(mongo.getUri('kamtest')).asPromise();
+    const docId = (await db.collection('hr_documents').insertOne({ employee: new mongoose.Types.ObjectId(employee._id), type: 'visa', title: 'Work visa', expiresOn: soon, storedName: 'x', originalName: 'x' })).insertedId;
+    await db.close();
+    assert.equal((await h(worker, 'GET', '/renewals')).status, 403);
+    assert.equal((await h(recruiter, 'GET', '/renewals')).status, 403);
+    const due = (await h(officer, 'GET', '/renewals')).data.data.find((d) => d._id === String(docId));
+    assert.equal(due.days, 5);
+    assert.equal((await h(officer, 'PATCH', `/renewals/${docId}`, { renewalStatus: 'nope' })).status, 400);
+    assert.equal((await h(officer, 'PATCH', `/renewals/${docId}`, { renewalStatus: 'submitted', renewalNote: 'Papers with the agent' })).status, 200);
+    assert.equal((await h(officer, 'GET', '/renewals')).data.data.find((d) => d._id === String(docId)).renewalStatus, 'submitted');
+});
+
+test('HRM D: statutory statements, yearly statement, tax declarations into TDS', async () => {
+    const signIn = async (body) => (await api('POST', '/api/auth/login', { body, ip: '203.0.113.34' })).data.token;
+    const admin = await signIn(ADMIN);
+    const branch = (await api('POST', '/api/admin/core/branches', { token: admin, body: { code: 'ST', name: 'Stat Town', country: 'IN', currency: 'INR', timezone: 'Asia/Kolkata', weekend: [0, 6] } })).data.data;
+    const make = async (name, role) => {
+        const user = { name, email: `stat.${name.toLowerCase()}@test.local`, password: 'CrmPassword123', role, branch: branch._id };
+        const id = (await api('POST', '/api/admin/users', { token: admin, body: user })).data.data._id;
+        return { id, token: await signIn(user) };
+    };
+    const officer = await make('Hema', 'hr');
+    const boss = await make('Fay', 'finance_manager');
+    const worker = await make('Wick', 'employee');
+    const other = await make('Opal', 'employee');
+    const employee = (await api('POST', '/api/admin/hr/employees', { token: admin, body: { name: 'Wick', branch: branch._id, user: worker.id, joinedOn: '2020-01-01' } })).data.data;
+    await api('POST', '/api/admin/hr/employees', { token: admin, body: { name: 'Opal', branch: branch._id, user: other.id } });
+    const h = (who, method, url, body, form) => api(method, `/api/admin/hr${url}`, { token: who.token || who, body, form });
+    const p = (who, method, url, body) => api(method, `/api/admin/pay${url}`, { token: who.token || who, body });
+    const rules = [{ name: 'PF', payer: 'employee', base: 'basic', percent: 12, ceiling: 15000 }, { name: 'PF', payer: 'employer', base: 'basic', percent: 12, ceiling: 15000 }];
+    assert.equal((await p(officer, 'PUT', `/structures/${employee._id}`, { components: [{ name: 'Basic', type: 'earning', amount: 100000 }] })).status, 200);
+    const slabs = [{ percent: 10, upTo: 0 }];
+    assert.equal((await p(boss, 'PUT', `/settings/${branch._id}`, { divisor: '30', rules, incomeTax: { slabs, useDeclarations: true } })).status, 200);
+
+    const tds = async () => {
+        const made = await p(officer, 'POST', '/runs', { branch: branch._id, month: '2026-06' });
+        const run = (await p(boss, 'GET', `/runs/${made.data.data._id}`)).data.data;
+        return { id: run._id, amount: run.items[0].deductions.find((d) => d.name === 'Income tax (TDS)')?.amount };
+    };
+    let run = await tds();
+    assert.equal(run.amount, 10000, 'no declaration: 10% of 12 lakh, a month at a time');
+    await p(officer, 'DELETE', `/runs/${run.id}`);
+
+    // Declaration: own only, proof upload, locked once sent, checked by someone else.
+    assert.equal((await h(worker, 'PUT', '/declarations', { year: 2026, items: [{ section: '80C', amount: -5 }] })).status, 400);
+    const saved = await h(worker, 'PUT', '/declarations', { year: 2026, items: [{ section: '80C', description: 'PPF', amount: 150000 }] });
+    assert.equal(saved.status, 200, JSON.stringify(saved.data));
+    const decl = saved.data.data;
+    assert.equal((await h(worker, 'POST', `/declarations/${decl._id}/submit`)).status, 200);
+    assert.equal((await h(worker, 'PUT', '/declarations', { year: 2026, items: [{ section: '80C', amount: 1 }] })).status, 400, 'locked once sent');
+    await h(officer, 'PATCH', `/declarations/${decl._id}`, { status: 'draft', note: 'Add the proof' });
+    const form = new FormData();
+    form.append('file', new Blob(['%PDF-1.4 proof'], { type: 'application/pdf' }), 'ppf.pdf');
+    const itemId = (await h(worker, 'GET', '/declarations?year=2026')).data.data.mine.items[0]._id;
+    assert.equal((await h(other, 'POST', `/declarations/${decl._id}/items/${itemId}/proof`, undefined, form)).status, 404);
+    const proof = new FormData();
+    proof.append('file', new Blob(['%PDF-1.4 proof'], { type: 'application/pdf' }), 'ppf.pdf');
+    assert.equal((await h(worker, 'POST', `/declarations/${decl._id}/items/${itemId}/proof`, undefined, proof)).status, 200);
+    assert.equal((await h(worker, 'POST', `/declarations/${decl._id}/submit`)).status, 200);
+    assert.equal((await h(worker, 'GET', `/declarations/${decl._id}/items/${itemId}/proof`)).status, 200);
+    assert.equal((await h(other, 'GET', `/declarations/${decl._id}/items/${itemId}/proof`)).status, 404);
+    assert.equal((await h(worker, 'PATCH', `/declarations/${decl._id}`, { status: 'verified' })).status, 403);
+    assert.equal((await h(officer, 'GET', '/declarations?year=2026')).data.data.waiting.length, 1);
+    assert.equal((await h(officer, 'PATCH', `/declarations/${decl._id}`, { status: 'verified', verified: { [itemId]: 99999999 } })).status, 200);
+    assert.equal((await h(officer, 'GET', '/declarations?year=2026')).data.data.waiting[0].items[0].verifiedAmount, 150000, 'cannot verify more than declared');
+
+    run = await tds();
+    assert.equal(run.amount, 8750, '(12 lakh - 1.5 lakh declared) x 10% / 12');
+    assert.equal((await p(boss, 'POST', `/runs/${run.id}/approve`)).status, 200);
+
+    // Statements from the approved run.
+    assert.equal((await p(worker, 'GET', `/statutory?branch=${branch._id}&from=2026-06&to=2026-06`)).status, 403);
+    assert.equal((await p(officer, 'GET', `/statutory?branch=${branch._id}&from=2026-06&to=2025-01`)).status, 400);
+    const names = (await p(officer, 'GET', `/statutory?branch=${branch._id}&from=2026-04&to=2027-03`)).data.data.names;
+    assert.ok(names.includes('PF') && names.includes('Income tax (TDS)'));
+    const pf = (await p(officer, 'GET', `/statutory?branch=${branch._id}&from=2026-04&to=2027-03&name=PF`)).data.data;
+    assert.deepEqual([pf.rows.length, pf.rows[0].employeeShare, pf.rows[0].employerShare, pf.totals.total], [1, 1800, 1800, 3600]);
+    const csv = await p(officer, 'GET', `/statutory?branch=${branch._id}&from=2026-04&to=2027-03&name=PF&format=csv`);
+    assert.match(csv.data, /Wick/);
+    assert.equal((await p(officer, 'GET', `/statutory?branch=${branch._id}&from=2025-04&to=2026-03&name=PF`)).data.data.rows.length, 0, 'a draft or other period is not counted');
+    const year = (await p(officer, 'GET', `/annual?employee=${employee._id}&year=2026`)).data.data;
+    assert.deepEqual([year.months, year.gross, year.tds, year.from, year.to], [['2026-06'], 100000, 8750, '2026-04', '2027-03']);
+    assert.equal((await p(worker, 'GET', '/mine/annual?year=2026')).data.data.tds, 8750);
+    assert.equal((await p(other, 'GET', '/mine/annual?year=2026')).data.data.gross, 0);
+    assert.equal((await p(worker, 'GET', `/annual?employee=${employee._id}`)).status, 403);
+});
+
+test('HRM E: skills, anonymous 360 feedback and the manpower plan', async () => {
+    const signIn = async (body) => (await api('POST', '/api/auth/login', { body, ip: '203.0.113.35' })).data.token;
+    const admin = await signIn(ADMIN);
+    const branch = (await api('POST', '/api/admin/core/branches', { token: admin, body: { code: 'GR', name: 'Grow Town', country: 'IN', currency: 'INR', timezone: 'Asia/Kolkata', weekend: [0, 6] } })).data.data;
+    const make = async (name, role) => {
+        const user = { name, email: `grow.${name.toLowerCase()}@test.local`, password: 'CrmPassword123', role, branch: branch._id };
+        const id = (await api('POST', '/api/admin/users', { token: admin, body: user })).data.data._id;
+        const employee = (await api('POST', '/api/admin/hr/employees', { token: admin, body: { name, branch: branch._id, user: id, department: 'Ops', joinedOn: '2024-01-01' } })).data.data;
+        return { id, token: await signIn(user), employee: employee._id };
+    };
+    const officer = await make('Hema', 'hr');
+    const subject = await make('Sol', 'employee');
+    const manager = await make('Mo', 'employee');
+    const peers = [await make('Pat', 'employee'), await make('Pam', 'employee')];
+    const h = (who, method, url, body) => api(method, `/api/admin/hr${url}`, { token: who.token || who, body });
+
+    // Skills
+    assert.equal((await h(subject, 'POST', '/skills', { name: 'Excel' })).status, 403);
+    const skill = (await h(officer, 'POST', '/skills', { name: 'Excel', category: 'Tools' })).data.data;
+    assert.equal((await h(officer, 'POST', '/skills', { name: 'Excel' })).status >= 400, true, 'duplicate names are refused');
+    assert.equal((await h(subject, 'PUT', '/skills/rate', { employee: subject.employee, skill: skill._id, level: 3 })).status, 200);
+    assert.equal((await h(subject, 'PUT', '/skills/rate', { employee: manager.employee, skill: skill._id, level: 5 })).status, 404, 'cannot rate a colleague you cannot see');
+    assert.equal((await h(subject, 'PUT', '/skills/rate', { employee: subject.employee, skill: skill._id, level: 9 })).status, 400);
+    assert.equal((await h(officer, 'PUT', '/skills/rate', { employee: subject.employee, skill: skill._id, level: 4 })).status, 200);
+    const row = (await h(officer, 'GET', '/skills')).data.data.rows.find((r) => r._id === subject.employee);
+    assert.deepEqual(row.levels[skill._id], { level: 4, selfLevel: 3 });
+    assert.equal((await h(subject, 'GET', '/skills')).data.data.rows.length, 1);
+
+    // Feedback: asked by HR, answered without names, shown as group averages only when the group is large enough.
+    const raters = [{ employee: manager.employee, relation: 'manager' }, { employee: subject.employee, relation: 'self' }, ...peers.map((p) => ({ employee: p.employee, relation: 'peer' }))];
+    assert.equal((await h(subject, 'POST', '/feedback', { employee: subject.employee, title: 'H1', raters })).status, 403);
+    assert.equal((await h(officer, 'POST', '/feedback', { employee: subject.employee, title: 'H1', raters: [raters[0]] })).status, 400);
+    const round = (await h(officer, 'POST', '/feedback', { employee: subject.employee, title: 'H1', raters })).data.data;
+    assert.equal((await h(manager, 'GET', '/feedback')).data.data.toGive.length, 1);
+    assert.equal((await h(officer, 'GET', '/feedback')).data.data.toGive.length, 0);
+    assert.equal((await h(manager, 'POST', `/feedback/${round._id}/respond`, { ratings: [5, 5, 5] })).status, 400);
+    const good = { ratings: [4, 4, 4, 4, 4, 4], strengths: 'Reliable', improve: 'Delegate' };
+    assert.equal((await h(manager, 'POST', `/feedback/${round._id}/respond`, good)).status, 200);
+    assert.equal((await h(manager, 'POST', `/feedback/${round._id}/respond`, good)).status, 400, 'a second answer is refused');
+    assert.equal((await h(subject, 'POST', `/feedback/${round._id}/respond`, { ...good, ratings: [5, 5, 5, 5, 5, 5] })).status, 200);
+    assert.equal((await h(peers[0], 'POST', `/feedback/${round._id}/respond`, { ratings: [2, 2, 2, 2, 2, 2], strengths: 'Funny', improve: 'Late' })).status, 200);
+    assert.equal((await h(subject, 'GET', '/feedback')).data.data.about.length, 0, 'results wait until the round is closed');
+    assert.equal((await h(subject, 'POST', `/feedback/${round._id}/close`)).status, 403);
+    assert.equal((await h(officer, 'POST', `/feedback/${round._id}/close`)).status, 200);
+    const about = (await h(subject, 'GET', '/feedback')).data.data.about[0];
+    const peer = about.results.groups.find((g) => g.relation === 'peer');
+    assert.deepEqual([peer.count, peer.hidden], [1, true], 'one peer answer is not shown');
+    assert.equal(peer.averages, undefined);
+    assert.equal(JSON.stringify(about).includes('Funny'), false);
+    assert.deepEqual(about.results.groups.find((g) => g.relation === 'manager').strengths, ['Reliable']);
+    assert.equal(JSON.stringify(about).includes(peers[0].employee), false, 'no answer carries a rater');
+    assert.equal((await h(peers[1], 'POST', `/feedback/${round._id}/respond`, good)).status, 400, 'closed rounds take no answers');
+
+    // Manpower plan
+    assert.equal((await h(officer, 'PUT', '/manpower', { rows: [{ branch: branch._id, department: 'Ops', budgeted: 8 }, { branch: branch._id, department: 'Ops', budgeted: 2 }] })).status, 400);
+    assert.equal((await h(subject, 'GET', '/manpower')).status, 403);
+    assert.equal((await h(officer, 'PUT', '/manpower', { rows: [{ branch: branch._id, department: 'Ops', budgeted: 8 }, { branch: branch._id, department: 'Sales', budgeted: 2 }, { branch: branch._id, department: 'Skip', budgeted: '' }] })).status, 200);
+    const plan = (await h(officer, 'GET', '/manpower')).data.data.rows.filter((r) => r.branch === branch._id);
+    assert.deepEqual(plan.map((r) => [r.department, r.budgeted, r.actual, r.gap]), [['Ops', 8, 5, 3], ['Sales', 2, 0, 2]]);
+});

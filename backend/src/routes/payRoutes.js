@@ -3,6 +3,7 @@ const { protect } = require('../middleware/auth');
 const { asyncHandler } = require('../utils/http');
 const { grantFor } = require('../services/access');
 const pay = require('../controllers/payController');
+const statutory = require('../controllers/statutoryController');
 
 const router = express.Router();
 
@@ -19,7 +20,10 @@ const need = (permission) => (req, res, next) => (req.pay.includes(permission)
 
 // Everyone signed in may read their own payslips.
 router.get('/mine', asyncHandler(pay.myPayslips));
+router.get('/mine/annual', asyncHandler(statutory.myAnnual));
 
+router.get('/statutory', need('view'), asyncHandler(statutory.statutory));
+router.get('/annual', need('view'), asyncHandler(statutory.annual));
 router.get('/loans', need('view'), asyncHandler(pay.listLoans));
 router.post('/loans', need('edit'), asyncHandler(pay.createLoan));
 router.post('/loans/:id/repay', need('edit'), asyncHandler(pay.repayLoan));

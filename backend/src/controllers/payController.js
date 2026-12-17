@@ -75,7 +75,7 @@ const saveSettings = async (req, res) => {
     const branch = await findBranch(req, req.params.branch);
     if (!branch) return fail(res, 404, 'Branch not found');
     const settings = await settingsFor(branch);
-    ['divisor', 'deductAbsent', 'rules', 'gratuity', 'incomeTax'].forEach((key) => { if (req.body?.[key] !== undefined) settings[key] = req.body[key]; });
+    ['divisor', 'deductAbsent', 'overtime', 'rules', 'gratuity', 'incomeTax'].forEach((key) => { if (req.body?.[key] !== undefined) settings[key] = req.body[key]; });
     await settings.save();
     await audit(req, 'update', 'payroll rules', { id: settings._id, label: `${branch.name}: ${settings.rules.length} rule(s)` });
     res.json({ success: true });

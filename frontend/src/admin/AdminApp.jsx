@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Routes, Route, NavLink, Navigate, Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { LayoutDashboard, Briefcase, Inbox, MessageSquare, Users, LogOut, Menu, X, ExternalLink, FolderOpen, Newspaper, Megaphone, Target, Building2, Kanban, AlarmClock, Handshake, Settings2, Landmark, History, UserRound, IdCard, CheckSquare, CalendarDays, SlidersHorizontal, PieChart, FileText, Contact, Network, FileSignature, Gauge, Banknote, Laptop, Star, GraduationCap, Clock, DoorOpen, Goal, Scale, PiggyBank, BookOpen, Send, ReceiptText, Wallet, Cog, ChevronDown, Globe, UserCheck, ShieldCheck, HandCoins, FilePenLine } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Inbox, MessageSquare, Users, LogOut, Menu, X, ExternalLink, FolderOpen, Newspaper, Megaphone, Target, Building2, Kanban, AlarmClock, Handshake, Settings2, Landmark, History, UserRound, IdCard, CheckSquare, CalendarDays, SlidersHorizontal, PieChart, FileText, Contact, Network, FileSignature, Gauge, Banknote, Laptop, Star, GraduationCap, Clock, DoorOpen, Goal, Scale, PiggyBank, BookOpen, Send, ReceiptText, Wallet, Cog, ChevronDown, Globe, UserCheck, ShieldCheck, HandCoins, FilePenLine, CalendarClock, Timer, Mail, ScrollText, TriangleAlert, LifeBuoy, UserCheck2, IdCardLanyard, FileSpreadsheet, Sparkles, MessagesSquare, UsersRound } from 'lucide-react';
 import { useSession, clearSession, saveSession, adminRequest, isSuperAdmin, can, roleLabel, isCrmOnly, isCurrent } from './session';
 import AdminLogin from './AdminLogin';
 import { Avatar } from './AdminUi';
@@ -42,6 +42,20 @@ import Assets from './hr/Assets';
 import Reviews from './hr/Reviews';
 import Training from './hr/Training';
 import Timesheets from './hr/Timesheets';
+import Shifts from './hr/Shifts';
+import Overtime from './hr/Overtime';
+import Letters from './hr/Letters';
+import LetterView from './hr/LetterView';
+import Policies from './hr/Policies';
+import Warnings from './hr/Warnings';
+import Helpdesk from './hr/Helpdesk';
+import Probation from './hr/Probation';
+import Renewals from './hr/Renewals';
+import Declarations from './hr/Declarations';
+import Skills from './hr/Skills';
+import Feedback from './hr/Feedback';
+import Manpower from './hr/Manpower';
+import Statutory from './pay/Statutory';
 import Exits from './hr/Exits';
 import Targets from './crm/Targets';
 import FinBank from './fin/Bank';
@@ -82,6 +96,14 @@ const NAV = [
             { to: '/admin/referrals', label: 'Refer someone', icon: Users },
             { to: '/admin/announcements', label: 'Announcements', icon: Megaphone },
             { to: '/admin/timesheets', label: 'Timesheets', icon: Clock, show: (u) => can(u, 'self') || can(u, 'hrm') },
+            { to: '/admin/overtime', label: 'Overtime', icon: Timer, show: (u) => can(u, 'self') || can(u, 'hrm') },
+            { to: '/admin/hr/letters', label: 'Letters', icon: Mail, show: (u) => can(u, 'self') || can(u, 'hrm') },
+            { to: '/admin/hr/policies', label: 'Policies', icon: ScrollText, show: (u) => can(u, 'self') || can(u, 'hrm') },
+            { to: '/admin/hr/declarations', label: 'Tax declaration', icon: ReceiptText, show: (u) => can(u, 'self') || can(u, 'hrm') },
+            { to: '/admin/hr/skills', label: 'Skills', icon: Sparkles, show: (u) => can(u, 'self') || can(u, 'hrm') },
+            { to: '/admin/hr/feedback', label: '360° feedback', icon: MessagesSquare, show: (u) => can(u, 'self') || can(u, 'hrm') },
+            { to: '/admin/hr/helpdesk', label: 'HR helpdesk', icon: LifeBuoy, show: (u) => can(u, 'self') || can(u, 'hrm') },
+            { to: '/admin/hr/warnings', label: 'Warnings', icon: TriangleAlert, show: (u) => can(u, 'self') || can(u, 'hrm') },
             { to: '/admin/reviews', label: 'Reviews', icon: Star, show: (u) => can(u, 'self') || can(u, 'hrm') },
             { to: '/admin/training', label: 'Training', icon: GraduationCap, show: (u) => can(u, 'self') || can(u, 'hrm') },
         ],
@@ -105,6 +127,11 @@ const NAV = [
             { to: '/admin/hr/approvals', label: 'Approvals', icon: CheckSquare, area: 'hrm', level: 'approve' },
             { to: '/admin/hr/attendance', label: 'Attendance', icon: CalendarDays, area: 'hrm' },
             { to: '/admin/pay', label: 'Payroll', icon: Banknote, area: 'pay' },
+            { to: '/admin/pay/statutory', label: 'Statutory statements', icon: FileSpreadsheet, area: 'pay' },
+            { to: '/admin/hr/shifts', label: 'Shifts & roster', icon: CalendarClock, area: 'hrm' },
+            { to: '/admin/hr/manpower', label: 'Manpower plan', icon: UsersRound, area: 'hrm' },
+            { to: '/admin/hr/probation', label: 'Probation', icon: UserCheck2, area: 'hrm' },
+            { to: '/admin/hr/renewals', label: 'Renewals', icon: IdCardLanyard, show: (u) => can(u, 'hrm') && can(u, 'hrm', 'sensitive') },
             { to: '/admin/hr/assets', label: 'Assets', icon: Laptop, area: 'hrm' },
             { to: '/admin/hr/exits', label: 'Exits', icon: DoorOpen, show: (u) => can(u, 'hrm') && can(u, 'hrm', 'sensitive') },
             { to: '/admin/hr/settings', label: 'HR settings', icon: SlidersHorizontal, area: 'hrm', level: 'write' },
@@ -258,6 +285,20 @@ const AdminShell = ({ session }) => {
                             <Route path="pay/loans" element={can(user, 'pay') ? <PayLoans user={user} /> : <Navigate to="/admin" replace />} />
                             <Route path="email" element={user.role === 'super_admin' ? <EmailAdmin /> : <Navigate to="/admin" replace />} />
                             <Route path="timesheets" element={<Timesheets user={user} />} />
+                            <Route path="overtime" element={<Overtime user={user} />} />
+                            <Route path="hr/letters" element={<Letters user={user} />} />
+                            <Route path="hr/letters/:id" element={<LetterView />} />
+                            <Route path="hr/policies" element={<Policies />} />
+                            <Route path="hr/warnings" element={<Warnings />} />
+                            <Route path="hr/helpdesk" element={<Helpdesk />} />
+                            <Route path="hr/declarations" element={<Declarations />} />
+                            <Route path="hr/skills" element={<Skills />} />
+                            <Route path="hr/feedback" element={<Feedback />} />
+                            <Route path="hr/manpower" element={can(user, 'hrm') ? <Manpower /> : <Navigate to="/admin" replace />} />
+                            <Route path="pay/statutory" element={can(user, 'pay') ? <Statutory /> : <Navigate to="/admin" replace />} />
+                            <Route path="hr/probation" element={can(user, 'hrm') ? <Probation user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="hr/renewals" element={can(user, 'hrm') && can(user, 'hrm', 'sensitive') ? <Renewals user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="hr/shifts" element={can(user, 'hrm') ? <Shifts user={user} /> : <Navigate to="/admin" replace />} />
                             <Route path="reviews" element={<Reviews user={user} />} />
                             <Route path="training" element={<Training user={user} />} />
                             <Route path="hr/assets" element={can(user, 'hrm') ? <Assets user={user} /> : <Navigate to="/admin" replace />} />

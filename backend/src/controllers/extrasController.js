@@ -256,7 +256,7 @@ const importAttendance = async (req, res) => {
         if (!person || hr.isSelf(req, person) || !hr.isDay(date) || !hr.isTime(inTime) || (outTime && !hr.isTime(outTime))) {
             problems.push(i + 1);
         } else {
-            await Attendance.updateOne({ employee: person._id, date }, { in: inTime, out: outTime, late: hr.isLate(inTime, person.branch), source: 'import' }, { upsert: true });
+            await Attendance.updateOne({ employee: person._id, date }, { in: inTime, out: outTime, ...(await hr.marks(inTime, person.branch, person, date)), source: 'import' }, { upsert: true });
             done += 1;
         }
     }

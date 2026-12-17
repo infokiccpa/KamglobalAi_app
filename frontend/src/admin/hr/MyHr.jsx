@@ -4,6 +4,8 @@ import LeavePanel from './LeavePanel';
 import Payslips from '../pay/Payslips';
 import { MyClaims } from '../fin/Claims';
 import AttendancePanel from './AttendancePanel';
+import Celebrations from './Celebrations';
+import MyYear from './MyYear';
 import { PrivateDetails, Documents } from './Documents';
 import { HR, PRIVATE_LABELS, showDay } from './shared';
 
@@ -17,6 +19,8 @@ const Profile = ({ id }) => {
     return (
         <>
             <Payslips name={e.name} code={e.code} />
+            <Celebrations />
+            <MyYear />
             <section className="adm-card">
                 <h2>My profile</h2>
                 <dl className="hr-facts">

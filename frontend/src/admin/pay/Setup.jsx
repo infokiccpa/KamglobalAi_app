@@ -21,7 +21,7 @@ const RULE_COLUMNS = [
 const GRATUITY = [['daysFirst', 'Days of basic per year, first tier'], ['tierYears', 'Years in the first tier'], ['daysAfter', 'Days per year after that'], ['monthDays', 'Days counted as a month'], ['minYears', 'Years needed to qualify']];
 
 const TAX_COLUMNS = [['percent', 'Tax percent', amountBox], ['upTo', 'Yearly pay up to (empty = and above)', amountBox]];
-const TAX_FIELDS = [['standardDeduction', 'Standard deduction per year'], ['rebateUpTo', 'No tax if yearly taxable pay is up to'], ['cessPercent', 'Cess percent on the tax']];
+const TAX_FIELDS = [['standardDeduction', 'Standard deduction per year'], ['rebateUpTo', 'No tax if yearly taxable pay is up to'], ['cessPercent', 'Cess percent on the tax'], ['fyStartMonth', 'Tax year starts in month (1–12, empty = April for India)']];
 
 const Rules = ({ view, send }) => {
     const [form, setForm] = useState(() => view.settings);
@@ -43,6 +43,10 @@ const Rules = ({ view, send }) => {
                 </Field>
             </div>
             <label className="crm-check"><input type="checkbox" checked={form.deductAbsent} onChange={(e) => set('deductAbsent', e.target.checked)} /> Cut pay for days marked absent in attendance (unpaid leave is always cut)</label>
+            <div className="adm-grid">
+                <Field label="Overtime pay: times the hourly rate" hint="Hourly rate = basic ÷ days in month ÷ hours per day. 0 = overtime is not paid with salary."><input type="number" min="0" max="10" step="any" value={form.overtime?.multiplier ?? ''} onChange={(e) => set('overtime', { ...form.overtime, multiplier: e.target.value })} /></Field>
+                <Field label="Hours in a working day"><input type="number" min="1" max="24" step="any" value={form.overtime?.hoursPerDay ?? 8} onChange={(e) => set('overtime', { ...form.overtime, hoursPerDay: e.target.value })} /></Field>
+            </div>
             <RowList title="Deductions and employer contributions" columns={RULE_COLUMNS} rows={form.rules} onChange={(rules) => set('rules', rules)} addLabel="Add rule" />
             <h3>Income tax (TDS) on salary</h3>
             <p className="adm-muted">Take the slabs of the current year from your CA. With no slabs, no tax is cut. Tax is estimated on this month’s regular pay × 12, so declarations and arrears need a manual line on the run.</p>
@@ -50,6 +54,7 @@ const Rules = ({ view, send }) => {
             <div className="adm-grid">
                 {TAX_FIELDS.map(([key, title]) => <Field key={key} label={title}><input type="number" min="0" step="any" value={form.incomeTax?.[key] ?? ''} onChange={(e) => set('incomeTax', { ...form.incomeTax, [key]: e.target.value })} /></Field>)}
             </div>
+            <label className="crm-check"><input type="checkbox" checked={Boolean(form.incomeTax?.useDeclarations)} onChange={(e) => set('incomeTax', { ...form.incomeTax, useDeclarations: e.target.checked })} /> Take verified tax declarations off yearly pay before working out tax (only if your slabs match the regime your CA uses)</label>
             <h3>End of service</h3>
             <div className="adm-grid">
                 {GRATUITY.map(([key, title]) => <Field key={key} label={title}><input type="number" min="0" step="any" value={form.gratuity?.[key] ?? ''} onChange={(e) => set('gratuity', { ...form.gratuity, [key]: e.target.value })} /></Field>)}

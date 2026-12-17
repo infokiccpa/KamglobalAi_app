@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const Employee = require('../models/Employee');
 const Branch = require('../models/Branch');
 const { LeaveType, LeaveRequest, LeaveAdjustment, Attendance } = require('../models/Hr');
+const { Roster } = require('../models/HrPlus');
 const { audit } = require('../services/audit');
 const { csvCell } = require('../utils/http');
 const hr = require('../services/hr');
@@ -185,7 +186,7 @@ const punch = async (req, res) => {
     if (await Attendance.exists({ employee: employee._id, date: now.day, in: { $ne: '' } })) return fail(res, 409, 'Attendance for today is already complete');
     const row = await Attendance.findOneAndUpdate(
         { employee: employee._id, date: now.day },
-        { in: now.time, late: hr.isLate(now.time, branch), source: 'self' },
+        { in: now.time, ...(await hr.marks(now.time, branch, employee, now.day)), source: 'self' },
         { new: true, upsert: true, setDefaultsOnInsert: true }
     );
     res.json({ success: true, data: row });
@@ -221,7 +222,7 @@ const decideCorrection = async (req, res) => {
     const { in: inTime, out: outTime } = row.request;
     if (approve) {
         const branch = await Branch.findById(employee.branch);
-        Object.assign(row, { in: inTime, out: outTime, late: hr.isLate(inTime, branch), source: 'correction' });
+        Object.assign(row, { in: inTime, out: outTime, ...(await hr.marks(inTime, branch, employee, row.date)), source: 'correction' });
     }
     row.request = null;
     await row.save();
@@ -240,7 +241,7 @@ const markAttendance = async (req, res) => {
     if (date > hr.clock(branch.timezone).day) return fail(res, 400, 'Choose a day up to today');
     await Attendance.findOneAndUpdate(
         { employee: employee._id, date },
-        { in: inTime, out: outTime, late: hr.isLate(inTime, branch), source: 'hr', request: null },
+        { in: inTime, out: outTime, ...(await hr.marks(inTime, branch, employee, date)), source: 'hr', request: null },
         { upsert: true, setDefaultsOnInsert: true }
     );
     await audit(req, 'mark', 'attendance', record(employee, `${date} ${inTime} to ${outTime || '–'}`));
@@ -264,6 +265,7 @@ const buildRegister = async (req) => {
         LeaveRequest.find({ employee: { $in: ids }, status: 'approved', from: { $lte: last }, to: { $gte: first } }).lean(),
     ]);
     const holidays = new Map(await Promise.all(branches.map(async (b) => [String(b._id), await hr.holidaySet(b._id, first, last)])));
+    const rostered = new Map((await Roster.find({ employee: { $in: ids }, date: { $gte: first, $lte: last } }).lean()).map((r) => [`${r.employee}:${r.date}`, r.shift ? 'work' : 'off']));
     const present = new Map(attendance.filter((a) => a.in).map((a) => [`${a.employee}:${a.date}`, a]));
 
     // Absence is only counted once a branch has started using attendance.
@@ -279,7 +281,9 @@ const buildRegister = async (req) => {
         const totals = { present: 0, leave: 0, absent: 0, late: 0 };
         const marks = days.map((day) => {
             if ((e.joinedOn && day < e.joinedOn) || (e.exitedOn && day > e.exitedOn)) return '';
-            const off = holidays.get(String(branch._id)).has(day) ? 'H' : branch.weekend.includes(hr.weekday(day)) ? 'W' : '';
+            const plan = rostered.get(`${e._id}:${day}`);
+            const weekly = plan ? plan === 'off' : branch.weekend.includes(hr.weekday(day));
+            const off = holidays.get(String(branch._id)).has(day) ? 'H' : weekly ? 'W' : '';
             const away = !off && leave.find((l) => String(l.employee) === String(e._id) && l.from <= day && l.to >= day);
             const here = present.get(`${e._id}:${day}`);
             if (here) {

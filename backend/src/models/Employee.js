@@ -25,6 +25,11 @@ const employeeSchema = new mongoose.Schema(
         loginClosed: { type: Boolean, default: false },
         // End of probation: HR is reminded before it.
         probationEnds: day,
+        // What was decided at the end of probation.
+        probationStatus: { type: String, enum: ['', 'confirmed', 'extended'], default: '' },
+        probationNote: text(300),
+        // Usual shift; a roster entry for a day overrides it.
+        shift: { type: mongoose.Schema.Types.ObjectId, ref: 'Shift', default: null },
         workEmail: text(),
         personalEmail: text(),
         phone: text(40),

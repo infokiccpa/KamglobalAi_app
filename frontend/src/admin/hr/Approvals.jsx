@@ -5,12 +5,15 @@ import { PageTitle, Spinner, ErrorNote, Empty } from '../AdminUi';
 import { HR, showDay } from './shared';
 import { ClaimTable } from '../fin/Claims';
 import { FIN } from '../fin/shared';
+import { OvertimeWaiting } from './Overtime';
 
 const Approvals = () => {
     const { data, error, loading, stale, reload } = useAdminData(`${HR}/approvals`);
     const [actionError, setActionError] = useState('');
     const view = (data || stale)?.data;
     const claimData = useAdminData(`${FIN}/claims`);
+    const overtimeData = useAdminData(`${HR}/overtime`);
+    const overtime = (overtimeData.data || overtimeData.stale)?.data?.waiting || [];
     const claims = ((claimData.data || claimData.stale)?.data || []).filter((c) => c.canDecide);
 
     const send = async (path, body) => {
@@ -32,12 +35,18 @@ const Approvals = () => {
         <>
             <PageTitle title="Approvals" sub="Leave, attendance corrections and expense claims waiting for you. Your own requests are decided by someone else." />
             <ErrorNote>{error || actionError}</ErrorNote>
-            {loading && !view ? <Spinner /> : view && !view.leave.length && !view.attendance.length && !claims.length ? <Empty title="Nothing waiting" /> : view && (
+            {loading && !view ? <Spinner /> : view && !view.leave.length && !view.attendance.length && !claims.length && !overtime.length ? <Empty title="Nothing waiting" /> : view && (
                 <>
                     {claims.length > 0 && (
                         <section className="adm-card">
                             <h2>Expense claims</h2>
                             <ClaimTable claims={claims} onChange={claimData.reload} onError={setActionError} />
+                        </section>
+                    )}
+                    {overtime.length > 0 && (
+                        <section className="adm-card">
+                            <h2>Overtime</h2>
+                            <OvertimeWaiting rows={overtime} onDecide={async (id, status, note) => { setActionError(''); try { await adminRequest(`${HR}/overtime/${id}`, { method: 'PATCH', body: { status, note } }); } catch (err) { setActionError(err.message); } overtimeData.reload(); }} />
                         </section>
                     )}
                     {view.leave.length > 0 && (

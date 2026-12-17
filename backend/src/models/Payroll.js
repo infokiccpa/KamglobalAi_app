@@ -46,6 +46,8 @@ const paySettingsSchema = new mongoose.Schema({
     // What a month is divided by when pay is cut for days not paid.
     divisor: { type: String, enum: ['calendar', 'working', '26', '30'], default: 'calendar' },
     deductAbsent: { type: Boolean, default: false },
+    // Approved overtime paid with salary: hourly rate = basic / days in month / hours per day, times the multiplier. 0 = not paid.
+    overtime: { multiplier: { type: Number, min: 0, max: 10, default: 0 }, hoursPerDay: { type: Number, min: 1, max: 24, default: 8 } },
     rules: [ruleSchema],
     // Yearly income tax worked into each month. No slabs = no tax is taken.
     incomeTax: {
@@ -54,6 +56,10 @@ const paySettingsSchema = new mongoose.Schema({
         // No tax at all when yearly taxable pay is at or below this.
         rebateUpTo: { type: Number, min: 0, default: 0 },
         cessPercent: { type: Number, min: 0, max: 100, default: 0 },
+        // The month the tax year starts in (4 = April). 0 = April for INR, January otherwise. Used for yearly statements and declarations.
+        fyStartMonth: { type: Number, min: 0, max: 12, default: 0 },
+        // Take verified tax declarations off the yearly pay before working out tax. Only switch this on when the slabs match the regime your CA uses.
+        useDeclarations: { type: Boolean, default: false },
     },
     // End-of-service pay: days of basic per year of service, in two tiers.
     gratuity: {

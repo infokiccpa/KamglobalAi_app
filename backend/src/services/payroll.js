@@ -1,6 +1,7 @@
 // Working out a month's pay. All amounts in and out are smallest currency units.
 const Employee = require('../models/Employee');
 const { Attendance, LeaveRequest } = require('../models/Hr');
+const { Roster, Overtime, TaxDeclaration } = require('../models/HrPlus');
 const { SalaryStructure, PaySettings, Loan, PayRun } = require('../models/Payroll');
 const hr = require('./hr');
 const fin = require('./finance');
@@ -41,10 +42,11 @@ const loanBalances = async (loans) => {
 };
 
 // One person's lines from their structure, the days they are paid for, and the branch rules.
-const work = ({ components, extras = [], factor, rules, currency, incomeTax, loans = [] }) => {
+const work = ({ components, extras = [], factor, rules, currency, incomeTax, loans = [], overtime = 0, declared = 0 }) => {
     const earnings = components.filter((c) => c.type === 'earning').map((c) => ({ name: c.name, amount: Math.round(c.amount * factor) }));
     const basic = earnings[0]?.amount || 0;
     extras.filter((x) => x.type === 'earning').forEach((x) => earnings.push({ name: x.name, amount: x.amount }));
+    if (overtime) earnings.push({ name: 'Overtime', amount: overtime });
     const gross = earnings.reduce((t, e) => t + e.amount, 0);
     const deductions = [...components, ...extras].filter((c) => c.type === 'deduction').map((c) => ({ name: c.name, amount: c.amount }));
     const employer = [];
@@ -58,7 +60,7 @@ const work = ({ components, extras = [], factor, rules, currency, incomeTax, loa
     });
     // Worked out on the regular salary, so a one-off bonus does not count twelve times over.
     const regular = components.filter((c) => c.type === 'earning').reduce((t, c) => t + c.amount, 0);
-    const tax = Math.min(gross, Math.round(yearlyTax(regular * 12, incomeTax, minor) / 12));
+    const tax = Math.min(gross, Math.round(yearlyTax(Math.max(0, regular * 12 - declared), incomeTax, minor) / 12));
     if (tax) deductions.push({ name: 'Income tax (TDS)', amount: tax });
     loans.forEach((l) => deductions.push({ name: 'Loan recovery', amount: l.amount }));
     const totalDeductions = deductions.reduce((t, d) => t + d.amount, 0);
@@ -75,6 +77,15 @@ const calculate = async (branch, month, keep = new Map()) => {
         branch: branch._id, $or: [{ status: { $ne: 'exited' } }, { exitedOn: { $gte: first } }],
     }).select('name code joinedOn exitedOn designation').sort({ name: 1 });
     const ids = employees.map((e) => e._id);
+    const [roster, overtimeRows] = await Promise.all([
+        Roster.find({ employee: { $in: ids }, date: { $gte: first, $lte: last } }).lean(),
+        Overtime.find({ employee: { $in: ids }, status: 'approved', payout: 'pay', date: { $gte: first, $lte: last } }).lean(),
+    ]);
+    const start = settings.incomeTax?.fyStartMonth || (branch.currency === 'INR' ? 4 : 1);
+    const taxYear = Number(month.slice(0, 4)) - (Number(month.slice(5)) < start ? 1 : 0);
+    const declarations = settings.incomeTax?.useDeclarations
+        ? await TaxDeclaration.find({ employee: { $in: ids }, year: taxYear, status: 'verified' }).lean() : [];
+    const planned = new Map(roster.map((r) => [`${r.employee}:${r.date}`, r.shift ? 'work' : 'off']));
     const [structures, leave, attendance, holidays] = await Promise.all([
         SalaryStructure.find({ employee: { $in: ids } }).lean(),
         LeaveRequest.find({ employee: { $in: ids }, status: 'approved', from: { $lte: last }, to: { $gte: first } }).populate('type', 'paid').lean(),
@@ -106,7 +117,9 @@ const calculate = async (branch, month, keep = new Map()) => {
             unpaid += await hr.leaveDays(branch, l.from > first ? l.from : first, l.to < last ? l.to : last, l.halfDay);
         }
         if (settings.deductAbsent && since) {
-            unpaid += days.filter((d) => d >= since && d < today && employed(d) && working(d)
+            unpaid += attendance.filter((a) => String(a.employee) === String(e._id) && a.short && a.in && !mine.some((l) => l.from <= a.date && l.to >= a.date)).length / 2;
+            unpaid += days.filter((d) => d >= since && d < today && employed(d) && (planned.get(`${e._id}:${d}`) === 'work' || working(d))
+                && planned.get(`${e._id}:${d}`) !== 'off'
                 && !attendance.some((a) => String(a.employee) === String(e._id) && a.date === d && a.in)
                 && !mine.some((l) => l.from <= d && l.to >= d)).length;
         }
@@ -115,10 +128,15 @@ const calculate = async (branch, month, keep = new Map()) => {
         const extras = keep.get(String(e._id)) || [];
         const recovered = loans.filter((l) => String(l.employee) === String(e._id))
             .map((l) => ({ id: String(l._id), amount: Math.max(0, Math.min(l.instalment, owed.get(String(l._id)))) })).filter((l) => l.amount);
+        // Hours worked beyond the shift, at the branch's multiplier of the hourly basic rate. Nothing is paid until a multiplier is set.
+        const hours = overtimeRows.filter((o) => String(o.employee) === String(e._id)).reduce((t, o) => t + o.hours, 0);
+        const hourly = ((components.find((c) => c.type === 'earning')?.amount || 0) / divisor) / (settings.overtime?.hoursPerDay || 8);
+        const overtime = settings.overtime?.multiplier ? Math.round(hours * hourly * settings.overtime.multiplier) : 0;
+        const declared = declarations.filter((d) => String(d.employee) === String(e._id)).flatMap((d) => d.items).reduce((t, i) => t + i.verifiedAmount, 0);
         items.push({
             employee: String(e._id), code: e.code, name: e.name, designation: e.designation,
-            days: paidDays, of: divisor, unpaidDays: unpaid, extras, loans: recovered,
-            ...work({ components, extras, factor: Math.min(1, paidDays / divisor), rules: settings.rules, currency: branch.currency, incomeTax: settings.incomeTax, loans: recovered }),
+            days: paidDays, of: divisor, unpaidDays: unpaid, overtimeHours: hours, extras, loans: recovered,
+            ...work({ components, extras, factor: Math.min(1, paidDays / divisor), rules: settings.rules, currency: branch.currency, incomeTax: settings.incomeTax, loans: recovered, overtime, declared: declared ? fin.toMinor(declared, branch.currency) : 0 }),
         });
     }
     return { items, skipped };

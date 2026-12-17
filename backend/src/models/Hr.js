@@ -12,6 +12,9 @@ const documentSchema = new mongoose.Schema({
     title: { type: String, required: [true, 'Give the document a title'], trim: true, maxlength: 120 },
     expiresOn: { type: String, default: '', match: [/^(\d{4}-\d{2}-\d{2})?$/, 'Use a date'] },
     remindedFor: { type: String, default: '' },
+    // Progress of renewing a document that is about to expire.
+    renewalStatus: { type: String, enum: ['', 'started', 'submitted'], default: '' },
+    renewalNote: { type: String, trim: true, maxlength: 300, default: '' },
     storedName: { type: String, required: true },
     originalName: { type: String, required: true },
 }, { timestamps: true });
@@ -64,6 +67,8 @@ const attendanceSchema = new mongoose.Schema({
     in: { type: String, default: '' },
     out: { type: String, default: '' },
     late: { type: Boolean, default: false },
+    // Arrived so late that the shift counts it as a half day.
+    short: { type: Boolean, default: false },
     source: { type: String, enum: ['self', 'hr', 'correction', 'import'], default: 'self' },
     // A correction the employee has asked for and nobody has decided yet.
     request: {

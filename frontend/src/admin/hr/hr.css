@@ -27,3 +27,20 @@
 .adm .hr-letter p { line-height: 1.6; overflow-wrap: anywhere; }
 
 .hr-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 14px; }
+
+.adm .adm-roster th, .adm .adm-roster td { text-align: center; padding: 6px 8px; min-width: 34px; }
+.adm .adm-roster th:first-child + th, .adm .adm-roster td:first-child + td { text-align: left; min-width: 150px; }
+.adm .adm-roster-set { font-size: 0.75rem; font-weight: 700; color: var(--adm-accent, #4f46e5); }
+.adm .adm-roster-tool { margin-bottom: 14px; }
+
+.adm .hr-celebrate { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.adm p.hr-letter { white-space: pre-wrap; }
+.adm .hr-letter p { white-space: pre-wrap; }
+
+.adm .hr-thread { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 10px; }
+.adm .hr-thread li { padding: 10px 14px; border-radius: 12px; box-shadow: inset 2px 2px 5px rgba(0,0,0,0.08), inset -2px -2px 5px rgba(255,255,255,0.7); }
+.adm .hr-thread-staff { margin-left: 18px; }
+.adm .hr-thread p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.adm .hr-proofs { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
+.adm .hr-decl { padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.08); }
