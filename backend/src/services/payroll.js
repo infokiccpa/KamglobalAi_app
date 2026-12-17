@@ -1,5 +1,6 @@
 // Working out a month's pay. All amounts in and out are smallest currency units.
 const Employee = require('../models/Employee');
+const { ExpenseClaim } = require('../models/Finance');
 const { Attendance, LeaveRequest } = require('../models/Hr');
 const { Roster, Overtime, TaxDeclaration } = require('../models/HrPlus');
 const { SalaryStructure, PaySettings, Loan, PayRun } = require('../models/Payroll');
@@ -38,7 +39,7 @@ const loanBalances = async (loans) => {
     const runs = await PayRun.find({ status: { $ne: 'draft' }, 'items.loans.id': { $in: loans.map((l) => String(l._id)) } }).select('items.loans').lean();
     const taken = new Map();
     runs.forEach((r) => r.items.forEach((i) => (i.loans || []).forEach((l) => taken.set(l.id, (taken.get(l.id) || 0) + l.amount))));
-    return new Map(loans.map((l) => [String(l._id), l.amount - (taken.get(String(l._id)) || 0) - l.repaid.reduce((t, p) => t + p.amount, 0)]));
+    return new Map(loans.map((l) => [String(l._id), l.amount - (taken.get(String(l._id)) || 0) - l.repaid.reduce((t, p) => t + p.amount, 0) - (l.settled || []).reduce((t, p) => t + p.amount, 0)]));
 };
 
 // One person's lines from their structure, the days they are paid for, and the branch rules.
@@ -97,6 +98,8 @@ const calculate = async (branch, month, keep = new Map()) => {
     const divisor = settings.divisor === 'working' || settings.divisor === 'calendar' ? counted.length : Number(settings.divisor);
     const today = hr.clock(branch.timezone).day;
     const since = attendance.filter((a) => a.in).map((a) => a.date).sort()[0];
+    // Approved claims in the branch currency that nobody has paid yet are paid out with the salary.
+    const claimRows = await ExpenseClaim.find({ employee: { $in: ids }, status: 'approved', currency: branch.currency, date: { $lte: last } }).lean();
     const loans = await Loan.find({ employee: { $in: ids }, startMonth: { $lte: month } }).lean();
     const owed = await loanBalances(loans);
 
@@ -133,11 +136,15 @@ const calculate = async (branch, month, keep = new Map()) => {
         const hourly = ((components.find((c) => c.type === 'earning')?.amount || 0) / divisor) / (settings.overtime?.hoursPerDay || 8);
         const overtime = settings.overtime?.multiplier ? Math.round(hours * hourly * settings.overtime.multiplier) : 0;
         const declared = declarations.filter((d) => String(d.employee) === String(e._id)).flatMap((d) => d.items).reduce((t, i) => t + i.verifiedAmount, 0);
-        items.push({
+        const claims = claimRows.filter((c) => String(c.employee) === String(e._id));
+        const reimbursed = claims.reduce((t, c) => t + c.amount, 0);
+        const slip = {
             employee: String(e._id), code: e.code, name: e.name, designation: e.designation,
             days: paidDays, of: divisor, unpaidDays: unpaid, overtimeHours: hours, extras, loans: recovered,
             ...work({ components, extras, factor: Math.min(1, paidDays / divisor), rules: settings.rules, currency: branch.currency, incomeTax: settings.incomeTax, loans: recovered, overtime, declared: declared ? fin.toMinor(declared, branch.currency) : 0 }),
-        });
+        };
+        if (reimbursed) Object.assign(slip, { claims: claims.map((c) => String(c._id)), reimbursements: claims.map((c) => ({ name: `Expense claim: ${c.category}`, amount: c.amount })), reimbursed, net: slip.net + reimbursed });
+        items.push(slip);
     }
     return { items, skipped };
 };

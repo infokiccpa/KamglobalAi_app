@@ -18,9 +18,12 @@ const DocumentForm = ({ doc, meta, onSave, onCancel, submitLabel = 'Save draft' 
         currency: doc?.currency || meta.branches[0]?.currency || 'INR',
         taxType: doc?.taxType || '',
         notes: doc?.notes || '',
+        project: doc?.project || '',
+        contract: doc?.contract || '',
         bankAccount: doc?.bankAccount || '',
         exchangeRate: doc?.status === 'draft' ? doc?.exchangeRate || '' : '',
     }));
+    const contracts = useAdminData(form.customer ? `${FIN}/contracts?customer=${form.customer}` : null).data?.data || [];
     const [lines, setLines] = useState(() => (doc?.lines || [LINE]).map((l) => ({ ...l })));
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
@@ -31,7 +34,7 @@ const DocumentForm = ({ doc, meta, onSave, onCancel, submitLabel = 'Save draft' 
     const set = (key) => (e) => {
         const { value } = e.target;
         const branch = key === 'branch' && meta.branches.find((b) => b._id === value);
-        setForm((f) => ({ ...f, [key]: value, ...(branch ? { currency: branch.currency } : {}) }));
+        setForm((f) => ({ ...f, [key]: value, ...(key === 'customer' ? { contract: '' } : {}), ...(branch ? { currency: branch.currency } : {}) }));
     };
     const setLine = (i, key) => (e) => setLines((all) => all.map((l, n) => (n === i ? { ...l, [key]: e.target.value } : l)));
     const services = company?.services || [];
@@ -130,6 +133,12 @@ const DocumentForm = ({ doc, meta, onSave, onCancel, submitLabel = 'Save draft' 
                 <span className="adm-muted"> Before tax: {amt(estimate, form.currency)}</span>
             </p>
             <datalist id="fin-services">{services.map((s) => <option key={s.name} value={s.name} />)}</datalist>
+            {contracts.length > 0 && (
+                <Field label="Contract" hint="Optional. The contract on the customer’s CRM record that this bills against.">
+                    <select value={form.contract} onChange={set('contract')}><option value="">None</option>{contracts.map((c) => <option key={c._id} value={c._id}>{c.title}{c.status === 'ended' ? ' (ended)' : ''}</option>)}</select>
+                </Field>
+            )}
+            <Field label="Project" hint="Optional. Used for profit per project."><input maxLength={80} value={form.project} onChange={set('project')} /></Field>
             <Field label="Notes" full><textarea rows={2} maxLength={1000} value={form.notes} onChange={set('notes')} /></Field>
             <ErrorNote>{error}</ErrorNote>
             <div className="adm-form-actions">

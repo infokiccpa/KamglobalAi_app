@@ -22,7 +22,7 @@ import Flag from './Flag';
 import { OFFICE_SCHEDULES, officeStatus, useNow } from '../lib/officeHours';
 import { openCookieSettings } from '../lib/consent';
 import NewsletterSignup from './NewsletterSignup';
-import { useSite } from '../lib/siteContent';
+import { useSite, useLogo } from '../lib/siteContent';
 import './Footer.css';
 
 const WORDMARK = 'KAM GLOBAL';
@@ -257,6 +257,7 @@ const OfficeCard = ({ office, now }) => {
 const Footer = () => {
     const now = useNow();
     const { company = {} } = useSite();
+    const logo = useLogo();
     const registered = [company.registeredOffice && `Registered office: ${company.registeredOffice}`, company.cin && `CIN: ${company.cin}`, company.gstin && `GSTIN: ${company.gstin}`].filter(Boolean).join(' · ');
     return (
         <MotionConfig reducedMotion="user">
@@ -274,7 +275,7 @@ const Footer = () => {
                         <motion.div className="footer-brand" variants={column}>
                             <Link to="/" className="footer-logo">
                                 <img
-                                    src="/logo.png?v=7"
+                                    src={logo}
                                     alt=""
                                     className="footer-logo-mark"
                                     width={558}

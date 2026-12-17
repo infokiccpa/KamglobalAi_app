@@ -1,11 +1,13 @@
+import { useLogo } from '../../lib/siteContent';
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from '../router';
 import { request } from '../../lib/api';
 import { ErrorNote, Spinner } from '../AdminUi';
 import { formatDate } from '../format';
 
 // What a candidate sees from their private link. No sign-in: the link itself is the key.
 const PublicOffer = () => {
+    const logo = useLogo();
     const { token } = useParams();
     const url = `/api/offers/${token}`;
     const [offer, setOffer] = useState(null);
@@ -34,7 +36,7 @@ const PublicOffer = () => {
     return (
         <main className="adm-login">
             <div className="adm-login-card adm-offer">
-                <img src="/logo.png?v=7" alt="Kam Global" width="558" height="320" />
+                <img src={logo} alt="Kam Global" width="558" height="320" />
                 <ErrorNote>{error}</ErrorNote>
                 {!offer ? !error && <Spinner /> : (
                     <>

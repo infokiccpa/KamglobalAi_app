@@ -30,8 +30,8 @@ const Targets = () => {
             {!res ? <Spinner /> : res.data.length === 0 ? <Empty title="No targets for this month" /> : (
                 <div className="adm-table-wrap">
                     <table className="adm-table">
-                        <thead><tr><th scope="col">Person</th><th scope="col">Target</th><th scope="col">Won</th><th scope="col">Deals</th><th scope="col">Reached</th></tr></thead>
-                        <tbody>{res.data.map((t) => <tr key={t._id}><td className="adm-strong">{t.user}</td><td>{money(t.amount, t.currency)}</td><td>{money(t.won, t.currency)}</td><td>{t.deals}</td><td>{t.amount ? `${Math.round((t.won / t.amount) * 100)}%` : '–'}</td></tr>)}</tbody>
+                        <thead><tr><th scope="col">Person</th><th scope="col">Target</th><th scope="col">Won</th><th scope="col">Deals</th><th scope="col">Invoiced</th><th scope="col">Reached</th></tr></thead>
+                        <tbody>{res.data.map((t) => <tr key={t._id}><td className="adm-strong">{t.user}</td><td>{money(t.amount, t.currency)}</td><td>{money(t.won, t.currency)}</td><td>{t.deals}</td><td>{t.invoiced ? money(t.invoiced, t.currency) : '–'}</td><td>{t.amount ? `${Math.round((t.won / t.amount) * 100)}%` : '–'}</td></tr>)}</tbody>
                     </table>
                 </div>
             )}

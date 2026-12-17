@@ -1,7 +1,7 @@
 // Bank reconciliation, budgets, the books (ledger, trial balance, P&L, balance sheet) and Indian e-invoice data.
 const mongoose = require('mongoose');
 const Branch = require('../models/Branch');
-const { FinDocument, Bill, ExpenseClaim, Payment, BankLine, Budget, Journal } = require('../models/Finance');
+const { FinDocument, Bill, ExpenseClaim, Payment, BankLine, Budget, Journal, BankRule } = require('../models/Finance');
 const { audit } = require('../services/audit');
 const { isDay, addDays } = require('../services/hr');
 const fin = require('../services/finance');
@@ -55,6 +55,7 @@ const importBank = async (req, res) => {
     if (!branch) return fail(res, 404, 'Branch not found');
     const rows = Array.isArray(req.body?.rows) ? req.body.rows.slice(0, 2000) : [];
     const seen = new Map();
+    const rules = await BankRule.find({ branch: branch._id }).lean();
     let added = 0;
     const bad = [];
     for (const [i, row] of rows.entries()) {
@@ -69,7 +70,8 @@ const importBank = async (req, res) => {
         seen.set(same, (seen.get(same) || 0) + 1);
         // Importing the same statement twice adds nothing; two equal lines in one file are both kept.
         const key = `${same}|${seen.get(same)}`;
-        const result = await BankLine.updateOne({ branch: branch._id, key }, { $setOnInsert: { branch: branch._id, key, date, description, amount, currency: branch.currency } }, { upsert: true });
+        const hit = rules.find((r) => description.toLowerCase().includes(r.contains));
+        const result = await BankLine.updateOne({ branch: branch._id, key }, { $setOnInsert: { branch: branch._id, key, date, description, amount, currency: branch.currency, note: hit?.note || '' } }, { upsert: true });
         added += result.upsertedCount;
     }
     const matched = await autoMatch(branch._id);

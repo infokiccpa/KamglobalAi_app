@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from '../router';
 import { Users, Target, Trophy, Percent, AlarmClock, FileDown } from 'lucide-react';
 import { useAdminData } from '../useAdminData';
 import { PageTitle, Spinner, ErrorNote } from '../AdminUi';

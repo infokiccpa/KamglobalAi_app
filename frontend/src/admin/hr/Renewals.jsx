@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '../router';
 import { useSend } from '../useSend';
 import { can } from '../session';
 import { PageTitle, Spinner, ErrorNote, Empty, Badge } from '../AdminUi';

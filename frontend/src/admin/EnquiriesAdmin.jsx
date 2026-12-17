@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from './router';
 import { ChevronDown, Mail, Target } from 'lucide-react';
 import { useAdminData } from './useAdminData';
 import EmailBox from './core/EmailBox';

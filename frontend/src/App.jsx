@@ -1,3 +1,6 @@
+import { useFavicon } from './lib/siteContent';
+import { isAdminPath, roleSlug } from './lib/adminPaths';
+import { useSession } from './admin/session';
 import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, useParams, Navigate } from 'react-router-dom';
 import Header from './components/Header';
@@ -84,11 +87,15 @@ const JobToApplication = () => {
 
 const Site = () => {
   const { pathname } = useLocation();
-  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+  useFavicon();
+  const session = useSession();
+  if (isAdminPath(pathname, session?.token ? roleSlug(session.user?.role) : null)) {
     return (
       <Suspense fallback={<div className="route-loading" aria-busy="true" />}>
         <Routes>
+          <Route path="/login" element={<AdminApp />} />
           <Route path="/admin/*" element={<AdminApp />} />
+          <Route path="/:role/*" element={<AdminApp />} />
         </Routes>
       </Suspense>
     );

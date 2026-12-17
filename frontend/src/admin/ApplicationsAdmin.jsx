@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from './router';
 import { Download, Search, Kanban, Plus } from 'lucide-react';
 import AddCandidate from './recruit/AddCandidate';
 import BulkBar from './recruit/BulkBar';

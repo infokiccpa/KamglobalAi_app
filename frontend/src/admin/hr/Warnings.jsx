@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSend } from '../useSend';
 import { useAdminData } from '../useAdminData';
+import { can, useSession } from '../session';
 import { PageTitle, Spinner, ErrorNote, Empty, Field, Badge } from '../AdminUi';
 import { label, dateInput } from '../crm/shared';
 import { HR, showDay } from './shared';
@@ -9,7 +10,7 @@ const KINDS = ['verbal', 'written', 'final', 'suspension', 'other'];
 
 const Warnings = () => {
     const { res, error, send } = useSend(`${HR}/warnings`);
-    const people = useAdminData(`${HR}/org`).data?.data || [];
+    const people = useAdminData(can(useSession()?.user, 'hrm', 'sensitive') ? `${HR}/org` : null).data?.data || [];
     const [form, setForm] = useState(() => ({ employee: '', date: dateInput(new Date()), kind: 'written', subject: '', details: '' }));
     const view = res?.data;
     const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));

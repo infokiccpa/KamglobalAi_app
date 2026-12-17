@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from '../router';
 import { ArrowLeft, ExternalLink, Trash2 } from 'lucide-react';
 import { useAdminData } from '../useAdminData';
 import { adminRequest, can } from '../session';

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from '../router';
 import { useAdminData } from '../useAdminData';
 import { adminRequest, can } from '../session';
 import { Spinner, ErrorNote, Field } from '../AdminUi';
@@ -10,18 +10,21 @@ import StatusBadge from './StatusBadge';
 import { RepeatForm } from './Repeating';
 import EInvoice from './EInvoice';
 import QrCode from './QrCode';
-import { FIN, KIND_LABELS, METHODS, amt, useFinMeta } from './shared';
+import { FIN, KIND_LABELS, METHODS, amt, useFinMeta, useFinLists, withValue } from './shared';
 
 export const PaymentForm = ({ due, currency, onSave, tdsLabel }) => {
-    const [form, setForm] = useState(() => ({ date: dateInput(new Date()), amount: due, tds: '', method: METHODS[0], reference: '' }));
+    const [form, setForm] = useState(() => ({ date: dateInput(new Date()), amount: due, tds: '', tdsSection: '', method: METHODS[0], reference: '' }));
     const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+    const { methods, tdsSections } = useFinLists();
+    const section = tdsSections.find((s) => s.code === form.tdsSection);
     return (
         <form className="adm-form" onSubmit={(e) => { e.preventDefault(); onSave(form); }}>
             <div className="adm-grid">
                 <Field label="Payment date *"><input type="date" required value={form.date} onChange={set('date')} /></Field>
                 <Field label={`Amount (${currency}) *`}><input type="number" min="0" step="any" required value={form.amount} onChange={set('amount')} /></Field>
                 {tdsLabel && <Field label={tdsLabel}><input type="number" min="0" step="any" value={form.tds} onChange={set('tds')} /></Field>}
-                <Field label="Method"><select value={form.method} onChange={set('method')}>{METHODS.map((m) => <option key={m} value={m}>{m}</option>)}</select></Field>
+                {tdsLabel && Number(form.tds) > 0 && <Field label="TDS section" hint={section ? `${section.label || section.code}${section.rate ? `, usual rate ${section.rate}%` : ''}${section.threshold ? `, threshold ${section.threshold}` : ''}. Rates are a reminder only.` : 'Choose one set in Finance settings, or type it.'}><input maxLength={20} list="fin-tds-sections" value={form.tdsSection} onChange={set('tdsSection')} /><datalist id="fin-tds-sections">{tdsSections.map((s) => <option key={s.code} value={s.code}>{s.label}</option>)}</datalist></Field>}
+                <Field label="Method"><select value={form.method} onChange={set('method')}>{withValue(methods, form.method).map((m) => <option key={m} value={m}>{m}</option>)}</select></Field>
                 <Field label="Reference"><input maxLength={100} value={form.reference} onChange={set('reference')} /></Field>
             </div>
             <div className="adm-form-actions">

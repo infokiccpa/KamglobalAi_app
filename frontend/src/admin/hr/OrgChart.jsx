@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '../router';
 import { useAdminData } from '../useAdminData';
 import { PageTitle, Spinner, ErrorNote, Empty } from '../AdminUi';
 import { HR } from './shared';

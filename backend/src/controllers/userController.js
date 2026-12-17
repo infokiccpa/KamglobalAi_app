@@ -53,7 +53,7 @@ const createUser = async (req, res) => {
     await user.save();
     await audit(req, 'create', 'user', record(user), diff({}, user.toObject(), AUDITED));
     // The password is never emailed.
-    notify.toAddress(user.email, 'Your KAM Global admin account is ready', ['Sign in with this email address. Your administrator gives you the first password; change it under My profile.'], '/admin');
+    notify.toAddress(user.email, 'Your KAM Global admin account is ready', ['Sign in with this email address. Your administrator gives you the first password; change it under My profile.'], '/login');
     res.status(201).json({ success: true, data: user });
 };
 

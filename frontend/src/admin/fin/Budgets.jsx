@@ -3,11 +3,12 @@ import { useSend } from '../useSend';
 import { can } from '../session';
 import { PageTitle, Spinner, ErrorNote, Empty, Field } from '../AdminUi';
 import { showDay } from '../hr/shared';
-import { FIN, EXPENSE_CATEGORIES, amt, useFinMeta } from './shared';
+import { FIN, amt, useFinMeta, useFinLists } from './shared';
 
 const BLANK = { branch: '', category: '', department: '', from: '', to: '', amount: '' };
 
 const Budgets = ({ user }) => {
+    const { categories } = useFinLists();
     const meta = useFinMeta();
     const { res, error, send } = useSend(`${FIN}/budgets`);
     const [form, setForm] = useState(BLANK);
@@ -28,7 +29,7 @@ const Budgets = ({ user }) => {
                         <Field label="To *"><input type="date" required value={form.to} onChange={set('to')} /></Field>
                         <Field label="Amount *"><input type="number" min="0" step="any" required value={form.amount} onChange={set('amount')} /></Field>
                     </div>
-                    <datalist id="fin-categories">{EXPENSE_CATEGORIES.map((c) => <option key={c} value={c} />)}</datalist>
+                    <datalist id="fin-categories">{categories.map((c) => <option key={c} value={c} />)}</datalist>
                     <div className="adm-form-actions"><button type="submit" className="adm-btn adm-btn--primary">Save budget</button></div>
                 </form>
             )}

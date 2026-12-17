@@ -95,6 +95,10 @@ router.delete('/posts/:id', authorize(...RES_WRITE), asyncHandler(content.delete
 
 router.get('/site', authorize(...RES_READ), asyncHandler(site.getAdmin));
 router.put('/site', authorize(...RES_WRITE), asyncHandler(site.save));
+router.put('/site/logo', authorize(...RES_WRITE), asyncHandler(site.logo.set));
+router.delete('/site/logo', authorize(...RES_WRITE), asyncHandler(site.logo.remove));
+router.put('/site/favicon', authorize(...RES_WRITE), asyncHandler(site.favicon.set));
+router.delete('/site/favicon', authorize(...RES_WRITE), asyncHandler(site.favicon.remove));
 
 router.get('/ads', authorize(...RES_READ), asyncHandler(content.listAds));
 router.post('/ads', authorize(...RES_WRITE), asyncHandler(content.saveAd));

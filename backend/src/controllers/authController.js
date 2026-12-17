@@ -97,7 +97,7 @@ const forgotPassword = async (req, res) => {
     if (user) {
         const token = crypto.randomBytes(32).toString('hex');
         await User.updateOne({ _id: user._id }, { reset: { hash: hashOf(token), expires: Date.now() + RESET_MINUTES * 60000 } });
-        const link = `${process.env.SITE_URL || 'https://kamglobalai.com'}/admin?reset=${token}`;
+        const link = `${process.env.SITE_URL || 'https://kamglobalai.com'}/login?reset=${token}`;
         // Not awaited, so the reply takes the same time for an unknown address.
         sendToCustomer(user.email, 'Set a new password', `<p>Hello ${escapeHtml(user.name)},</p><p><a href="${escapeHtml(link)}">Set a new password</a>. The link works once, for ${RESET_MINUTES} minutes.</p><p>If you did not ask for this, ignore this email.</p>`)
             .catch((err) => console.error(`Reset email failed: ${err.message}`));

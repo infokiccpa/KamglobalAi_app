@@ -1,3 +1,4 @@
+import { isAdminPath } from '../lib/adminPaths';
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { hasMarketingConsent } from '../lib/metaPixel';
@@ -6,7 +7,7 @@ import { loadGa4, trackGa4PageView } from '../lib/ga4';
 /** Loads GA4 after marketing consent and tracks SPA page views. Admin excluded. */
 const Ga4 = () => {
     const { pathname, search } = useLocation();
-    const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/');
+    const isAdmin = isAdminPath(pathname);
     const lastTracked = useRef('');
 
     useEffect(() => {

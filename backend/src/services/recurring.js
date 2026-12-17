@@ -5,7 +5,7 @@ const { addDays, clock } = require('./hr');
 const fin = require('./finance');
 
 const MONTHS = { month: 1, quarter: 3, year: 12 };
-const COPIED = ['branch', 'customer', 'currency', 'taxType', 'lines', 'subtotal', 'cgst', 'sgst', 'igst', 'taxTotal', 'total', 'notes', 'terms'];
+const COPIED = ['branch', 'customer', 'currency', 'taxType', 'lines', 'subtotal', 'cgst', 'sgst', 'igst', 'taxTotal', 'total', 'notes', 'terms', 'project', 'contract'];
 
 // The next date, staying on the chosen day of the month (the last day when the month is shorter).
 const advance = (day, every, anchor) => {

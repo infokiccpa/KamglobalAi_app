@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../router';
 import { adminRequest } from '../session';
 import { ErrorNote, Field } from '../AdminUi';
 import ImportBox from '../ImportBox';

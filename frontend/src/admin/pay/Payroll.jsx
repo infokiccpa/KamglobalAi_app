@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from '../router';
 import { useSend } from '../useSend';
 import { useAdminData } from '../useAdminData';
 import { can } from '../session';

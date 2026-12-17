@@ -31,13 +31,14 @@ const Annual = ({ branch, people }) => {
 
 const Statutory = () => {
     const setup = useAdminData(`${PAY}/setup`).data?.data;
-    const people = useAdminData('/api/admin/hr/org').data?.data || [];
     const [branch, setBranch] = useState('');
     const [from, setFrom] = useState(() => `${thisMonth().slice(0, 4)}-01`);
     const [to, setTo] = useState(thisMonth);
     const [name, setName] = useState('');
     const [problem, setProblem] = useState('');
     const chosen = branch || setup?.branches?.[0]?._id || '';
+    // The people of the chosen branch come from the payroll setup, which anyone who may open this page can read.
+    const people = (useAdminData(chosen ? `${PAY}/setup?branch=${chosen}` : null).data?.data?.employees || []).map((p) => ({ _id: p._id, name: p.name, branch: chosen }));
     const query = chosen ? `${PAY}/statutory?branch=${chosen}&from=${from}&to=${to}` : null;
     const { data, error } = useAdminData(query && (name ? `${query}&name=${encodeURIComponent(name)}` : query));
     const view = data?.data;

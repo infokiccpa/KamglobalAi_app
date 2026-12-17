@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../router';
 import { useSend } from '../useSend';
 import { useAdminData } from '../useAdminData';
 import { can } from '../session';
@@ -29,6 +29,11 @@ const Exit = ({ exit, edit, send }) => {
                 <dl className="fin-totals">{exit.settlement.map((l) => <div key={l.name}><dt>{l.name}</dt><dd>{amt(l.amount, exit.currency)}</dd></div>)}</dl>
             )}
             <p className="fin-grand">Settlement total: {amt(exit.total, exit.currency)}</p>
+            {exit.status === 'closed' && edit && exit.total > 0 && (
+                <div className="adm-filters">
+                    <label>Settlement paid on <input type="date" defaultValue={exit.paidOn || ''} onBlur={(e) => e.target.value !== (exit.paidOn || '') && update({ paidOn: e.target.value })} /></label>
+                </div>
+            )}
             {open && (
                 <div className="adm-form-actions">
                     <button type="button" className="adm-btn" onClick={() => update({ settlement: lines })}>Save settlement</button>

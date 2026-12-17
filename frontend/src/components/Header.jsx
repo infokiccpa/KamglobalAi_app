@@ -1,3 +1,4 @@
+import { useLogo } from '../lib/siteContent';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -107,6 +108,7 @@ const DropLinks = ({ items, onNavigate }) => (
 );
 
 const Header = () => {
+  const logo = useLogo();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [openMenu, setOpenMenu] = useState(null);
@@ -258,7 +260,7 @@ const Header = () => {
           <div className="sh-container sh-main-inner">
             <Link to="/" className="sh-brand" aria-label={`${COMPANY.brand} — home`}>
               <img
-                src="/logo.png?v=7"
+                src={logo}
                 alt=""
                 className="sh-brand-mark"
                 width={558}
@@ -385,7 +387,7 @@ const Header = () => {
       >
         <div className="sh-drawer-head">
           <Link to="/" className="sh-brand sh-brand--drawer" onClick={closeAll} aria-label={`${COMPANY.brand} — home`}>
-            <img src="/logo.png?v=7" alt="" className="sh-brand-mark" width={558} height={320} />
+            <img src={logo} alt="" className="sh-brand-mark" width={558} height={320} />
           </Link>
           <button type="button" className="sh-drawer-close" onClick={closeAll} aria-label="Close menu">
             <X size={22} />

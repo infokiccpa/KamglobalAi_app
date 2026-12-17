@@ -4,14 +4,14 @@ const { closeLogins } = require('../services/reminders');
 const Branch = require('../models/Branch');
 const Employee = require('../models/Employee');
 const { Attendance, LeaveType } = require('../models/Hr');
-const { SalaryStructure } = require('../models/Payroll');
-const { FinDocument, Party } = require('../models/Finance');
+const { SalaryStructure, Loan } = require('../models/Payroll');
+const { FinDocument, Party, ExpenseClaim } = require('../models/Finance');
 const { Asset, Review, Training, Timesheet, Exit } = require('../models/Extras');
 const { audit } = require('../services/audit');
 const hr = require('../services/hr');
 const fin = require('../services/finance');
 const { balance } = hr;
-const { gratuity, settingsFor } = require('../services/payroll');
+const { gratuity, settingsFor, loanBalances } = require('../services/payroll');
 const { grantFor } = require('../services/access');
 const notify = require('../services/notify');
 
@@ -218,8 +218,17 @@ const updateExit = async (req, res) => {
     const exit = oid(req.params.id) ? await Exit.findById(req.params.id).populate('employee') : null;
     if (!exit || !(await found(req, exit.employee._id))) return fail(res, 404, 'Not found');
     if (hr.isSelf(req, exit.employee)) return fail(res, 403, 'Someone else has to handle your exit');
-    if (exit.status === 'closed') return fail(res, 400, 'This exit is closed');
-    const { clearance, settlement, close } = req.body || {};
+    const { clearance, settlement, close, paidOn } = req.body || {};
+    if (paidOn !== undefined) {
+        if (paidOn && !hr.isDay(paidOn)) return fail(res, 400, 'Choose the payment date');
+        if (paidOn && exit.status !== 'closed') return fail(res, 400, 'Close the exit before recording the payment');
+        exit.paidOn = paidOn;
+    }
+    if (exit.status === 'closed') {
+        if (paidOn === undefined) return fail(res, 400, 'This exit is closed');
+        await exit.save();
+        return res.json({ success: true });
+    }
     if (Array.isArray(clearance)) exit.clearance = clearance;
     if (Array.isArray(settlement)) {
         exit.settlement = settlement.map((l) => {
@@ -231,6 +240,14 @@ const updateExit = async (req, res) => {
     if (close) {
         if (exit.clearance.some((c) => !c.done)) return fail(res, 400, 'Finish the clearance steps first');
         if (await Asset.exists({ holder: exit.employee._id })) return fail(res, 400, 'This person still holds company assets');
+        if (await ExpenseClaim.exists({ employee: exit.employee._id, status: { $in: ['pending', 'approved'] } })) return fail(res, 400, 'This person has expense claims that are not paid or rejected yet');
+        // Loans still owed have to be recovered in the settlement (as negative lines) before the exit can close.
+        const loans = await Loan.find({ employee: exit.employee._id });
+        const owing = [...(await loanBalances(loans))].filter(([, left]) => left > 0);
+        const owed = owing.reduce((t, [, left]) => t + left, 0);
+        const recovered = exit.settlement.reduce((t, l) => t + (l.amount < 0 ? -l.amount : 0), 0);
+        if (owed > recovered) return fail(res, 400, `This person still owes ${fin.fromMinor(owed, exit.currency)} on loans. Recover it with a negative line in the settlement, or record the repayment first`);
+        for (const [id, left] of owing) await Loan.updateOne({ _id: id }, { $push: { settled: { date: exit.lastDay, amount: left } } });
         exit.status = 'closed';
         await Employee.updateOne({ _id: exit.employee._id }, { status: 'exited', exitedOn: exit.lastDay });
     }

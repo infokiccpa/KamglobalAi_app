@@ -14,6 +14,9 @@ const siteSchema = new mongoose.Schema(
         board: [{ ...line, name: { type: String, trim: true, maxlength: 80 }, title: { type: String, trim: true, maxlength: 80 }, focus: { type: String, trim: true, maxlength: 200 }, featured: Boolean }],
         // A figure with no value stays off the website.
         stats: [{ ...line, key: String, value: { type: Number, min: 0, max: 10000000, default: null }, suffix: { type: String, trim: true, maxlength: 3 }, label: { type: String, trim: true, maxlength: 60 } }],
+        // The logo shown on the website and in the admin panel. The picture itself is never sent with the text; see /api/site/logo.
+        logo: { data: { type: String, select: false }, version: Number },
+        favicon: { data: { type: String, select: false }, version: Number },
         company: {
             legalName: { type: String, trim: true, maxlength: 160 },
             cin: { type: String, trim: true, maxlength: 40 },

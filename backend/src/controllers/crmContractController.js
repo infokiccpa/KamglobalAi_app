@@ -3,6 +3,8 @@ const mongoose = require('mongoose');
 const C = require('../config/crm');
 const CrmLead = require('../models/CrmLead');
 const CrmContract = require('../models/CrmContract');
+const { FinDocument } = require('../models/Finance');
+const fin = require('../services/finance');
 const { audit } = require('../services/audit');
 
 const fail = (res, status, error) => res.status(status).json({ success: false, error });
@@ -27,7 +29,11 @@ const listContracts = async (req, res) => {
     const leads = await CrmLead.find(visible(req, only)).select('companyName').lean();
     const names = new Map(leads.map((l) => [String(l._id), l.companyName]));
     const contracts = await CrmContract.find({ lead: { $in: leads.map((l) => l._id) } }).sort({ status: 1, endDate: 1 }).limit(1000).lean();
-    res.json({ success: true, data: contracts.map((c) => ({ ...c, company: names.get(String(c.lead)) })) });
+    // What has been billed so far against each contract, in its own currency (issued invoices less credit notes).
+    const billed = new Map();
+    const docs = await FinDocument.find({ contract: { $in: contracts.map((c) => c._id) }, status: { $in: ['issued', 'accepted'] }, kind: { $in: ['invoice', 'credit_note'] } }).select('contract kind currency subtotal').lean();
+    docs.forEach((d) => billed.set(`${d.contract}-${d.currency}`, (billed.get(`${d.contract}-${d.currency}`) || 0) + (d.kind === 'credit_note' ? -1 : 1) * fin.fromMinor(d.subtotal, d.currency)));
+    res.json({ success: true, data: contracts.map((c) => ({ ...c, company: names.get(String(c.lead)), invoiced: billed.get(`${c._id}-${c.currency}`) || 0 })) });
 };
 
 // @route   POST /api/admin/crm/leads/:id/contracts

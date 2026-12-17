@@ -5,6 +5,7 @@ const mongoose = require('mongoose');
 const Branch = require('../models/Branch');
 const Employee = require('../models/Employee');
 const { Party, Bill, ExpenseClaim, Payment } = require('../models/Finance');
+const { PayRun } = require('../models/Payroll');
 const { audit } = require('../services/audit');
 const { isDay, clock } = require('../services/hr');
 const { teamIds } = require('../services/access');
@@ -64,7 +65,7 @@ const buildBill = async (req) => {
         bill: new Bill({
             exchangeRate: await fin.rateOn(currency, branch.currency, body.date),
             branch: branch._id, vendor: vendor._id, billNo, date: body.date, dueDate: body.dueDate || '', category: body.category,
-            currency, amount, tax, total: amount + tax, note: body.note, createdBy: req.user._id, ...fileFields(req.file),
+            currency, amount, tax, total: amount + tax, note: body.note, project: String(body.project || '').trim().slice(0, 80), createdBy: req.user._id, ...fileFields(req.file),
         }),
         vendor,
     };
@@ -76,6 +77,10 @@ const createBill = async (req, res) => {
     try {
         const { bill, vendor, error } = await buildBill(req);
         if (error) return fail(res, 400, error);
+        const branch = await Branch.findById(bill.branch);
+        const limit = (await fin.companyFor(branch)).billApprovalAbove;
+        const inBranch = bill.currency === branch.currency ? fin.fromMinor(bill.total, bill.currency) : bill.exchangeRate ? fin.fromMinor(bill.total, bill.currency) * bill.exchangeRate : Infinity;
+        if (limit > 0 && inBranch > limit) bill.approval = 'pending';
         await bill.save();
         saved = true;
         await audit(req, 'create', 'bill', { id: bill._id, label: `${vendor.name} ${bill.billNo}: ${bill.currency} ${fin.fromMinor(bill.total, bill.currency)}` });
@@ -101,7 +106,44 @@ const cancelBill = async (req, res) => {
 const payBill = async (req, res) => {
     const bill = await findBill(req, req.params.id);
     if (!bill) return fail(res, 404, 'Bill not found');
+    if (bill.approval !== 'approved') return fail(res, 400, 'This bill is waiting for approval');
     return settle(req, res, { target: bill, Model: Bill, filter: { status: 'open' }, direction: 'out', link: 'bill', what: `Bill ${bill.billNo}` });
+};
+
+// @route   POST /api/admin/fin/bills/:id/approval   { decision: approve | reject }
+const decideBill = async (req, res) => {
+    const bill = await findBill(req, req.params.id);
+    if (!bill || bill.approval !== 'pending') return fail(res, 404, 'No bill is waiting for approval here');
+    if (String(bill.createdBy) === String(req.user._id) && req.user.role !== 'super_admin') return fail(res, 403, 'Someone else has to approve a bill you entered');
+    const approve = req.body?.decision === 'approve';
+    if (!approve && req.body?.decision !== 'reject') return fail(res, 400, 'Choose approve or reject');
+    await Bill.updateOne({ _id: bill._id, approval: 'pending' }, approve ? { approval: 'approved', approvedBy: req.user._id } : { approval: 'rejected', approvedBy: req.user._id, status: 'cancelled' });
+    await audit(req, approve ? 'approve' : 'reject', 'bill', { id: bill._id, label: bill.billNo });
+    return res.json({ success: true });
+};
+
+// A debit note reduces what is owed on a bill: the vendor credits you. It is a bill with negative amounts, so the books and the statement follow without extra work.
+// @route   POST /api/admin/fin/bills/:id/debit-note   { date, amount, tax, note }
+const debitNote = async (req, res) => {
+    const bill = await findBill(req, req.params.id);
+    if (!bill || bill.status !== 'open' || bill.debitFor) return fail(res, 404, 'Bill not found');
+    const amount = fin.toMinor(req.body?.amount, bill.currency);
+    const tax = req.body?.tax ? fin.toMinor(req.body.tax, bill.currency) : 0;
+    if (!amount || Number.isNaN(tax)) return fail(res, 400, 'Enter the amount before tax, and the tax if any');
+    if (!isDay(req.body?.date)) return fail(res, 400, 'Choose the date');
+    const locked = fin.lockError(await fin.companyFor(await Branch.findById(bill.branch)), req.body.date);
+    if (locked) return fail(res, 400, locked);
+    const total = amount + tax;
+    // It can never take more off than what is still owed.
+    const claimed = await Bill.findOneAndUpdate({ _id: bill._id, status: 'open', $expr: { $lte: [{ $add: ['$paid', total] }, '$total'] } }, { $inc: { paid: total } });
+    if (!claimed) return fail(res, 400, 'This is more than what is still owed');
+    const count = await Bill.countDocuments({ debitFor: bill._id });
+    const note = await Bill.create({
+        branch: bill.branch, vendor: bill.vendor, billNo: `DN${count + 1}-${bill.billNo}`.slice(0, 60), date: req.body.date, category: bill.category, currency: bill.currency,
+        amount: -amount, tax: -tax, total: -total, paid: -total, exchangeRate: bill.exchangeRate, note: String(req.body?.note || '').slice(0, 500), debitFor: bill._id, project: bill.project, createdBy: req.user._id,
+    });
+    await audit(req, 'create', 'debit note', { id: note._id, label: `${note.billNo}: ${bill.currency} ${fin.fromMinor(total, bill.currency)}` });
+    return res.status(201).json({ success: true, data: presentBill(note) });
 };
 
 const billFile = async (req, res) => {
@@ -118,7 +160,7 @@ const myClaims = async (req, res) => {
     const employee = await ownEmployee(req);
     if (!employee) return fail(res, 404, 'No employee record');
     const [data, branch] = await Promise.all([ExpenseClaim.find({ employee: employee._id }).sort({ date: -1, createdAt: -1 }).limit(200), Branch.findById(employee.branch)]);
-    res.json({ success: true, data: data.map(presentClaim), currency: branch.currency, today: clock(branch.timezone).day });
+    res.json({ success: true, data: data.map(presentClaim), currency: branch.currency, today: clock(branch.timezone).day, categories: ((await fin.companyFor(branch)).expenseCategories || []).map((c) => c.name) });
 };
 
 // @route   POST /api/admin/fin/claims   (multipart, optional "file")
@@ -212,6 +254,7 @@ const decideClaim = async (req, res) => {
 
 // @route   POST /api/admin/fin/claims/:id/pay   { date, method, reference }
 const payClaim = async (req, res) => {
+    if (oid(req.params.id) && await PayRun.exists({ status: { $in: ['approved'] }, 'items.claims': String(req.params.id) })) return fail(res, 400, 'This claim is being paid with the salary in an approved payroll');
     const found = await findClaim(req, req.params.id);
     if (!found || !req.fin.includes('view')) return fail(res, 404, 'Claim not found');
     if (found.own) return fail(res, 403, 'Someone else has to pay your own claim');
@@ -234,5 +277,6 @@ const claimFile = async (req, res) => {
 };
 
 module.exports = {
+    decideBill, debitNote,
     FIN_DIR, listBills, createBill, cancelBill, payBill, billFile, myClaims, createClaim, listClaims, decideClaim, payClaim, claimFile,
 };

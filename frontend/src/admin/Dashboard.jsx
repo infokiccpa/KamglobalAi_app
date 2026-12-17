@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from './router';
 import { Plus, UserRound, FileText, Building2 } from 'lucide-react';
 import { useAdminData } from './useAdminData';
 import { can, canEdit, isSuperAdmin } from './session';

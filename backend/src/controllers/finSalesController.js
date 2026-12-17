@@ -2,6 +2,7 @@
 const mongoose = require('mongoose');
 const Branch = require('../models/Branch');
 const CrmLead = require('../models/CrmLead');
+const CrmContract = require('../models/CrmContract');
 const { TAX_TYPES, Company, Party, FinDocument, Bill, Payment, ExchangeRate } = require('../models/Finance');
 const { audit, diff } = require('../services/audit');
 const { escapeRegex } = require('../utils/http');
@@ -35,7 +36,7 @@ const getMeta = async (req, res) => {
 };
 
 const COMPANY_FIELDS = ['legalName', 'address', 'state', 'taxId', 'email', 'phone', 'bankDetails', 'prefix', 'fiscalStartMonth',
-    'dueDays', 'city', 'pincode', 'taxRates', 'exportNote', 'terms', 'lockedThrough', 'services', 'bankAccounts', 'managerClaimLimit', 'issueLimit'];
+    'dueDays', 'city', 'pincode', 'taxRates', 'exportNote', 'terms', 'lockedThrough', 'services', 'bankAccounts', 'managerClaimLimit', 'issueLimit', 'billApprovalAbove', 'fxGainLoss', 'expenseCategories', 'paymentMethods', 'tdsSections'];
 
 // @route   PUT /api/admin/fin/company/:branch
 const saveCompany = async (req, res) => {
@@ -88,6 +89,13 @@ const wonLeads = async (_req, res) => {
     const linked = await Party.find({ lead: { $ne: null } }).distinct('lead');
     const leads = await CrmLead.find({ stage: 'Won', deletedAt: null, _id: { $nin: linked } }).select('companyName').sort({ updatedAt: -1 }).limit(100);
     res.json({ success: true, data: leads });
+};
+
+// @route   GET /api/admin/fin/contracts?customer=
+const customerContracts = async (req, res) => {
+    const customer = oid(req.query.customer) ? await Party.findOne({ _id: req.query.customer, kind: 'customer' }).select('lead').lean() : null;
+    const data = customer?.lead ? await CrmContract.find({ lead: customer.lead }).sort({ status: 1, endDate: -1 }).select('title status currency value endDate').lean() : [];
+    res.json({ success: true, data });
 };
 
 // @route   POST /api/admin/fin/parties/from-lead/:id
@@ -146,7 +154,15 @@ const applyDraft = async (req, doc, body) => {
         dueDate: dueDate || (doc.kind === 'invoice' ? addDays(date, company.dueDays) : ''),
         ...totals,
     });
-    ['notes', 'terms', 'bankAccount'].forEach((key) => { if (body[key] !== undefined) doc[key] = body[key]; });
+    if (body.contract !== undefined) {
+        if (!body.contract) doc.contract = undefined;
+        else {
+            const contract = oid(body.contract) && customer.lead ? await CrmContract.findOne({ _id: body.contract, lead: customer.lead }) : null;
+            if (!contract) return 'That contract does not belong to this customer';
+            doc.contract = contract._id;
+        }
+    }
+    ['notes', 'terms', 'bankAccount', 'project'].forEach((key) => { if (body[key] !== undefined) doc[key] = body[key]; });
     if (body.exchangeRate !== undefined) doc.exchangeRate = Number(body.exchangeRate) > 0 ? Number(body.exchangeRate) : undefined;
     if (doc.isNew && body.terms === undefined) doc.terms = company.terms;
     return null;
@@ -396,7 +412,7 @@ const settle = async (req, res, { target, Model, filter, direction, link, what }
     );
     if (!updated) return fail(res, 400, 'This is more than what is still owed');
     const payment = await Payment.create({
-        direction, branch: target.branch, date, currency: target.currency, amount, tds, method, reference, [link]: target._id, createdBy: req.user._id,
+        direction, branch: target.branch, date, currency: target.currency, amount, tds, tdsSection: tds ? String(req.body?.tdsSection || '').slice(0, 20) : '', method, reference, [link]: target._id, createdBy: req.user._id,
     });
     await audit(req, 'record', 'payment', { id: payment._id, label: `${what}: ${target.currency} ${fin.fromMinor(amount, target.currency)}` });
     if (direction === 'in') paymentReceipt(target._id, payment);
@@ -428,5 +444,5 @@ const voidPayment = async (req, res) => {
 module.exports = {
     getMeta, saveCompany, listParties, saveParty, wonLeads, customerFromLead, listDocuments, createDocument, getDocument,
     updateDocument, deleteDocument, issueDocument, cancelDocument, answerQuote, convertQuote, reviseQuote, creditNote, receivePayment,
-    voidPayment, settle, presentPayment, listRates, saveRate,
+    voidPayment, settle, presentPayment, listRates, saveRate, customerContracts,
 };

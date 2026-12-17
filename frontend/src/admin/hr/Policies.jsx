@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSend } from '../useSend';
 import { useAdminData } from '../useAdminData';
+import { can, useSession } from '../session';
 import { PageTitle, Spinner, ErrorNote, Empty, Field, Badge } from '../AdminUi';
 import { HR } from './shared';
 
@@ -8,7 +9,7 @@ const BLANK = { title: '', body: '', branch: '' };
 
 const Policies = () => {
     const { res, error, send } = useSend(`${HR}/policies`);
-    const meta = useAdminData(`${HR}/meta`).data?.data;
+    const meta = useAdminData(can(useSession()?.user, 'hrm', 'write') ? `${HR}/meta` : null).data?.data;
     const [form, setForm] = useState(BLANK);
     const [editing, setEditing] = useState(null);
     const [again, setAgain] = useState(true);

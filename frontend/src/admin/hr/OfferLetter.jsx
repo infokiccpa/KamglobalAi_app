@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from '../router';
 import { useAdminData } from '../useAdminData';
 import { Spinner, ErrorNote, Field } from '../AdminUi';
 import { HR, showDay } from './shared';

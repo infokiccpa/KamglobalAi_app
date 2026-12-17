@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const Branch = require('../models/Branch');
 const Employee = require('../models/Employee');
 const { SalaryStructure, PayRun, Loan } = require('../models/Payroll');
+const { ExpenseClaim } = require('../models/Finance');
 const { audit } = require('../services/audit');
 const { allBranches, isDay } = require('../services/hr');
 const fin = require('../services/finance');
@@ -25,7 +26,8 @@ const label = (run) => ({ id: run._id, label: `Payroll ${run.month} (${run.curre
 const lines = (list, currency) => list.map((l) => ({ name: l.name, amount: fin.fromMinor(l.amount, currency) }));
 const presentItem = (item, currency) => ({
     ...item,
-    ...fin.major(item, currency, ['gross', 'totalDeductions', 'net']),
+    ...fin.major(item, currency, ['gross', 'totalDeductions', 'net', 'reimbursed']),
+    reimbursements: (item.reimbursements || []).map((x) => ({ ...x, amount: fin.fromMinor(x.amount, currency) })),
     earnings: lines(item.earnings, currency),
     deductions: lines(item.deductions, currency),
     employer: lines(item.employer, currency),
@@ -180,6 +182,8 @@ const approveRun = async (req, res) => {
     // Another month may have taken an instalment since this draft was worked out.
     const owed = await loanBalances(await Loan.find({ _id: { $in: found.items.flatMap((i) => (i.loans || []).map((l) => l.id)) } }).lean());
     if (found.items.some((i) => (i.loans || []).some((l) => l.amount > (owed.get(l.id) ?? 0)))) return fail(res, 400, 'A loan balance has changed. Press “Work out again” first.');
+    const claimIds = found.items.flatMap((i) => i.claims || []);
+    if (claimIds.length && await ExpenseClaim.countDocuments({ _id: { $in: claimIds }, status: 'approved' }) !== claimIds.length) return fail(res, 400, 'An expense claim in this payroll has changed. Press “Work out again” first.');
     const run = await PayRun.findOneAndUpdate({ _id: found._id, status: 'draft' }, { status: 'approved', approvedBy: req.user._id }, { new: true });
     if (!run) return fail(res, 400, 'This payroll is already approved');
     await audit(req, 'approve', 'payroll', label(run));
@@ -196,6 +200,7 @@ const markPaid = async (req, res) => {
     if (!isDay(req.body?.date)) return fail(res, 400, 'Choose the payment date');
     const run = await PayRun.findOneAndUpdate({ _id: found._id, status: 'approved' }, { status: 'paid', paidOn: req.body.date }, { new: true });
     if (!run) return fail(res, 400, 'Approve the payroll first');
+    await ExpenseClaim.updateMany({ _id: { $in: run.items.flatMap((i) => i.claims || []) }, status: 'approved' }, { status: 'paid', paidOn: req.body.date });
     await audit(req, 'pay', 'payroll', label(run));
     return res.json({ success: true });
 };

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../router';
 import { useSend } from '../useSend';
 import { PageTitle, Spinner, ErrorNote, Empty, Field, Badge } from '../AdminUi';
 import { formatDate } from '../format';

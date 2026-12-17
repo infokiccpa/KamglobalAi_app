@@ -68,7 +68,7 @@ router.put('/declarations', asyncHandler(tax.saveDeclaration));
 router.post('/declarations/:id/items/:item/proof', upload.single('file'), asyncHandler(tax.uploadProof));
 router.get('/declarations/:id/items/:item/proof', asyncHandler(tax.downloadProof));
 router.post('/declarations/:id/submit', asyncHandler(tax.submitDeclaration));
-router.patch('/declarations/:id', need('approve'), asyncHandler(tax.decideDeclaration));
+router.patch('/declarations/:id', need('approve', 'sensitive'), asyncHandler(tax.decideDeclaration));
 
 // Skills and 360 feedback: everyone sees their own; HR manages.
 router.get('/skills', asyncHandler(growth.skillMatrix));

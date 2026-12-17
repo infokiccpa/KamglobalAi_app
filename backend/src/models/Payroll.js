@@ -25,6 +25,8 @@ const loanSchema = new mongoose.Schema({
     note: { type: String, trim: true, maxlength: 300, default: '' },
     // Paid back by hand, outside payroll.
     repaid: [{ _id: false, date: String, amount: Number }],
+    // Cleared against a leaving employee's final settlement, so no cash moves.
+    settled: [{ _id: false, date: String, amount: Number }],
 }, { timestamps: true });
 
 // A statutory or company rule. Nothing is filled in: the rates come from the CA or consultant.

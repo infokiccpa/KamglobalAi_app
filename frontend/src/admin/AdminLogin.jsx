@@ -1,11 +1,13 @@
+import { useLogo } from '../lib/siteContent';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from './router';
 import { LogIn, Loader, Eye, EyeOff } from 'lucide-react';
 import { request } from '../lib/api';
 import { saveSession } from './session';
 import { ErrorNote } from './AdminUi';
 
 const AdminLogin = () => {
+    const logo = useLogo();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [busy, setBusy] = useState(false);
@@ -67,7 +69,7 @@ const AdminLogin = () => {
         <main className="adm-login">
             {mode !== 'signin' ? (
             <form className="adm-login-card" onSubmit={recover}>
-                <img src="/logo.png?v=7" alt="Kam Global" width="558" height="320" />
+                <img src={logo} alt="Kam Global" width="558" height="320" />
                 <h1>{mode === 'forgot' ? 'Forgot password' : 'Set a new password'}</h1>
                 <p>{mode === 'forgot' ? 'We email a link that lets you set a new one.' : 'At least 10 characters, with letters and numbers.'}</p>
                 {mode === 'forgot' ? (
@@ -88,7 +90,7 @@ const AdminLogin = () => {
             </form>
             ) : (
             <form className="adm-login-card" onSubmit={submit}>
-                <img src="/logo.png?v=7" alt="Kam Global" width="558" height="320" />
+                <img src={logo} alt="Kam Global" width="558" height="320" />
                 <h1>Admin sign in</h1>
                 <p>CRM, HR, payroll, finance and the website, in one place.</p>
                 {askCode ? (

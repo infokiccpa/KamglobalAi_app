@@ -1,3 +1,4 @@
+import { isAdminPath } from '../lib/adminPaths';
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { CONSENT_CHANGED_EVENT, hasAnalyticsConsent } from '../lib/consent';
@@ -6,7 +7,7 @@ import { loadGtm, pushGtmPageView } from '../lib/gtm';
 /** Loads GTM after analytics consent and pushes SPA page views to dataLayer. Admin excluded. */
 const Gtm = () => {
     const { pathname, search } = useLocation();
-    const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/');
+    const isAdmin = isAdminPath(pathname);
     const lastTracked = useRef('');
 
     useEffect(() => {

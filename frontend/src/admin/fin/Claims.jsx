@@ -4,7 +4,7 @@ import { adminRequest, downloadFile } from '../session';
 import { PageTitle, Spinner, ErrorNote, Badge, Empty, Field } from '../AdminUi';
 import { dateInput, label } from '../crm/shared';
 import { showDay } from '../hr/shared';
-import { FIN, EXPENSE_CATEGORIES, METHODS, amt } from './shared';
+import { FIN, METHODS, amt, useFinLists, withValue } from './shared';
 
 const claimBadge = (status) => (
     <Badge value={status === 'pending' ? 'pending' : status === 'rejected' || status === 'cancelled' ? 'closed' : 'active'} label={label(status)} />
@@ -12,6 +12,7 @@ const claimBadge = (status) => (
 
 // Claims this person may decide or pay. Used on the finance page and the approvals page.
 export const ClaimTable = ({ claims, onChange, onError }) => {
+    const { methods } = useFinLists();
     const [paying, setPaying] = useState(null);
     const [pay, setPay] = useState(() => ({ date: dateInput(new Date()), method: METHODS[0], reference: '' }));
 
@@ -58,7 +59,7 @@ export const ClaimTable = ({ claims, onChange, onError }) => {
                     <h3>Reimburse {paying.employee?.name}: {amt(paying.amount, paying.currency)}</h3>
                     <div className="adm-grid">
                         <Field label="Payment date *"><input type="date" required value={pay.date} onChange={(e) => setPay((p) => ({ ...p, date: e.target.value }))} /></Field>
-                        <Field label="Method"><select value={pay.method} onChange={(e) => setPay((p) => ({ ...p, method: e.target.value }))}>{METHODS.map((m) => <option key={m} value={m}>{m}</option>)}</select></Field>
+                        <Field label="Method"><select value={pay.method} onChange={(e) => setPay((p) => ({ ...p, method: e.target.value }))}>{withValue(methods, pay.method).map((m) => <option key={m} value={m}>{m}</option>)}</select></Field>
                         <Field label="Reference"><input maxLength={100} value={pay.reference} onChange={(e) => setPay((p) => ({ ...p, reference: e.target.value }))} /></Field>
                     </div>
                     <div className="adm-form-actions">
@@ -87,6 +88,7 @@ export const Claims = () => {
 
 // The signed-in employee's own claims.
 export const MyClaims = () => {
+    const { categories } = useFinLists();
     const { data, error, stale, reload } = useAdminData(`${FIN}/claims/mine`);
     const view = data || stale;
     const blank = { date: dateInput(new Date()), category: '', description: '', currency: '', amount: '' };
@@ -154,7 +156,7 @@ export const MyClaims = () => {
                     <Field label="Category *">
                         <select required value={form.category} onChange={set('category')}>
                             <option value="">Choose…</option>
-                            {EXPENSE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                            {(view.categories?.length ? view.categories : categories).map((c) => <option key={c} value={c}>{c}</option>)}
                         </select>
                     </Field>
                     <Field label="Amount *"><input type="number" min="0" step="any" required value={form.amount} onChange={set('amount')} /></Field>

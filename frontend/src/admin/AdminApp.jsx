@@ -1,7 +1,9 @@
+import { useLogo } from '../lib/siteContent';
+import { roleSlug, toExternal, toInternal } from '../lib/adminPaths';
 import { useEffect, useState } from 'react';
-import { Routes, Route, NavLink, Navigate, Link, useLocation } from 'react-router-dom';
+import { Routes, Route, NavLink, Navigate, Link, useLocation } from './router';
 import { Helmet } from 'react-helmet-async';
-import { LayoutDashboard, Briefcase, Inbox, MessageSquare, Users, LogOut, Menu, X, ExternalLink, FolderOpen, Newspaper, Megaphone, Target, Building2, Kanban, AlarmClock, Handshake, Settings2, Landmark, History, UserRound, IdCard, CheckSquare, CalendarDays, SlidersHorizontal, PieChart, FileText, Contact, Network, FileSignature, Gauge, Banknote, Laptop, Star, GraduationCap, Clock, DoorOpen, Goal, Scale, PiggyBank, BookOpen, Send, ReceiptText, Wallet, Cog, ChevronDown, Globe, UserCheck, ShieldCheck, HandCoins, FilePenLine, CalendarClock, Timer, Mail, ScrollText, TriangleAlert, LifeBuoy, UserCheck2, IdCardLanyard, FileSpreadsheet, Sparkles, MessagesSquare, UsersRound } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Inbox, MessageSquare, Users, LogOut, Menu, X, ExternalLink, FolderOpen, Newspaper, Megaphone, Target, Building2, Kanban, AlarmClock, Handshake, Settings2, Landmark, History, UserRound, IdCard, CheckSquare, CalendarDays, SlidersHorizontal, PieChart, FileText, Contact, Network, FileSignature, Gauge, Banknote, Laptop, Star, GraduationCap, Clock, DoorOpen, Goal, Scale, PiggyBank, BookOpen, Send, ReceiptText, Wallet, Cog, ChevronDown, Globe, UserCheck, ShieldCheck, HandCoins, FilePenLine, CalendarClock, Timer, Mail, ScrollText, TriangleAlert, LifeBuoy, UserCheck2, IdCardLanyard, FileSpreadsheet, ChartNoAxesCombined, Package, Sparkles, MessagesSquare, UsersRound } from 'lucide-react';
 import { useSession, clearSession, saveSession, adminRequest, isSuperAdmin, can, roleLabel, isCrmOnly, isCurrent } from './session';
 import AdminLogin from './AdminLogin';
 import { Avatar } from './AdminUi';
@@ -56,6 +58,8 @@ import Skills from './hr/Skills';
 import Feedback from './hr/Feedback';
 import Manpower from './hr/Manpower';
 import Statutory from './pay/Statutory';
+import FinReports from './fin/Reports';
+import FixedAssets from './fin/Assets';
 import Exits from './hr/Exits';
 import Targets from './crm/Targets';
 import FinBank from './fin/Bank';
@@ -147,6 +151,8 @@ const NAV = [
             { to: '/admin/fin/claims', label: 'Expense claims', icon: Wallet, area: 'fin' },
             { to: '/admin/fin/bank', label: 'Bank', icon: Scale, area: 'fin' },
             { to: '/admin/fin/budgets', label: 'Budgets', icon: PiggyBank, area: 'fin' },
+            { to: '/admin/fin/reports', label: 'Finance reports', icon: ChartNoAxesCombined, area: 'fin' },
+            { to: '/admin/fin/assets', label: 'Fixed assets', icon: Package, area: 'fin' },
             { to: '/admin/fin/books', label: 'Books', icon: BookOpen, show: (u) => Boolean(u.fin?.includes('export')) },
             { to: '/admin/fin/settings', label: 'Finance settings', icon: Cog, area: 'fin', level: 'approve' },
         ],
@@ -185,7 +191,7 @@ const allowed = (user, locked) => (n) => (!locked || n.to === '/admin/account') 
 const holds = (path) => (n) => (n.end ? path === n.to : path === n.to || path.startsWith(`${n.to}/`));
 
 const SideNav = ({ user, locked, onPick }) => {
-    const { pathname } = useLocation();
+    const pathname = toInternal(useLocation().pathname, roleSlug(user.role));
     const groups = NAV.map((n) => (n.items ? { ...n, items: n.items.filter(allowed(user, locked)) } : n))
         .filter((n) => (n.items ? n.items.length : allowed(user, locked)(n)));
     const current = groups.find((g) => g.items?.some(holds(pathname)))?.label;
@@ -218,9 +224,10 @@ const SideNav = ({ user, locked, onPick }) => {
 };
 
 const AdminShell = ({ session }) => {
+    const logo = useLogo();
     const { user } = session;
     const [open, setOpen] = useState(false);
-    const { pathname } = useLocation();
+    const pathname = toInternal(useLocation().pathname, roleSlug(user.role));
     const locked = Boolean(user.mustEnableTwoFactor);
 
     useEffect(() => {
@@ -234,7 +241,7 @@ const AdminShell = ({ session }) => {
         <div className={`adm${open ? ' adm--nav-open' : ''}`}>
             <aside className="adm-side" aria-label="Admin navigation">
                 <div className="adm-brand">
-                    <img src="/logo.png?v=7" alt="" width="558" height="320" />
+                    <img src={logo} alt="" width="558" height="320" />
                     <span>KAM Global <small>Admin</small></span>
                     <button type="button" className="adm-nav-close" aria-label="Close menu" onClick={() => setOpen(false)}><X size={20} /></button>
                 </div>
@@ -260,7 +267,8 @@ const AdminShell = ({ session }) => {
                 <div className="adm-content">
                     {locked && pathname !== '/admin/account' ? <Navigate to="/admin/account" replace /> : (
                         <Routes>
-                            <Route index element={<Dashboard user={user} />} />
+                            <Route index element={<Navigate to="/admin" replace />} />
+                            <Route path="dashboard" element={<Dashboard user={user} />} />
                             <Route path="jobs" element={<JobsAdmin user={user} />} />
                             <Route path="jobs/new" element={<JobEditor user={user} />} />
                             <Route path="jobs/:id" element={<JobEditor user={user} />} />
@@ -309,6 +317,8 @@ const AdminShell = ({ session }) => {
                             <Route path="crm/targets" element={can(user, 'crm') ? <Targets /> : <Navigate to="/admin" replace />} />
                             <Route path="fin/bank" element={can(user, 'fin') ? <FinBank user={user} /> : <Navigate to="/admin" replace />} />
                             <Route path="fin/budgets" element={can(user, 'fin') ? <FinBudgets user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="fin/reports" element={can(user, 'fin') ? <FinReports user={user} /> : <Navigate to="/admin" replace />} />
+                            <Route path="fin/assets" element={can(user, 'fin') ? <FixedAssets user={user} /> : <Navigate to="/admin" replace />} />
                             <Route path="fin/books" element={can(user, 'fin') ? <FinBooks user={user} /> : <Navigate to="/admin" replace />} />
                             <Route path="crm/settings" element={isSuperAdmin(user) ? <CrmSettings /> : <Navigate to="/admin" replace />} />
                             <Route path="site" element={can(user, 'resources') ? <SiteContent user={user} /> : <Navigate to="/admin" replace />} />
@@ -345,19 +355,43 @@ const AdminShell = ({ session }) => {
     );
 };
 
+// Where the address bar should be: /login when signed out, /<role>/... when signed in. Old /admin/... addresses
+// (bookmarks, emailed links, saved notifications) are carried over to the new ones.
+const useRedirect = (session) => {
+    const { pathname, search, hash } = useLocation();
+    const slug = session?.token ? roleSlug(session.user?.role) : null;
+    const offer = pathname.startsWith('/admin/offer/');
+    if (offer) return null;
+    if (!slug) {
+        if (pathname === '/login') return null;
+        const bare = pathname === '/admin' || pathname === '/admin/' || pathname.endsWith('/dashboard');
+        return bare ? `/login${search}` : `/login?next=${encodeURIComponent(pathname + search + hash)}`;
+    }
+    if (pathname === '/login') {
+        const next = new URLSearchParams(search).get('next') || '';
+        return next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/login') ? next : `/${slug}/dashboard`;
+    }
+    if (pathname === '/admin' || pathname.startsWith('/admin/')) return slug === 'admin' ? null : toExternal(pathname, slug) + search + hash;
+    const first = pathname.split('/')[1];
+    return first === slug ? null : `/${slug}${pathname.slice(first.length + 1) || '/dashboard'}${search}${hash}`;
+};
+
 const AdminApp = () => {
     const session = useSession();
+    const redirect = useRedirect(session);
     return (
         <>
             <Helmet>
                 <title>Admin | KAM Global</title>
                 <meta name="robots" content="noindex, nofollow" />
             </Helmet>
-            <Routes>
-                {/* A candidate's private offer link works without a sign-in. */}
-                <Route path="offer/:token" element={<PublicOffer />} />
-                <Route path="*" element={session?.token ? <AdminShell session={session} /> : <AdminLogin />} />
-            </Routes>
+            {redirect ? <Navigate to={redirect} replace /> : (
+                <Routes>
+                    {/* A candidate's private offer link works without a sign-in. */}
+                    <Route path="offer/:token" element={<PublicOffer />} />
+                    <Route path="*" element={session?.token ? <AdminShell session={session} /> : <AdminLogin />} />
+                </Routes>
+            )}
         </>
     );
 };

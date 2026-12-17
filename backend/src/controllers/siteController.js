@@ -30,9 +30,14 @@ const PARTS = {
 
 const read = async () => {
     const doc = await SiteContent.findById('site').lean();
-    const { _id, createdAt, updatedAt, __v, ...rest } = doc || {};
-    return rest;
+    const { _id, createdAt, updatedAt, __v, logo, favicon, ...rest } = doc || {};
+    return { ...rest, ...(logo?.version && { logoVersion: logo.version }), ...(favicon?.version && { faviconVersion: favicon.version }) };
 };
+
+// A small PNG, WebP or JPEG sent as a data URL (the admin page shrinks it first). The type is checked from the bytes too.
+const MAX_LOGO = 150000;
+const LOGO = /^data:image\/(png|webp|jpeg);base64,([A-Za-z0-9+/]+={0,2})$/;
+const MAGIC = { png: 'iVBORw0KGgo', webp: 'UklGR', jpeg: '/9j/' };
 
 // @route   GET /api/site   (public: what the website shows)
 const getPublic = async (_req, res) => {
@@ -57,4 +62,32 @@ const save = async (req, res) => {
     return res.json({ success: true, data: await read() });
 };
 
-module.exports = { getPublic, getAdmin, save };
+// The logo and the browser-tab icon work the same way: one picture each, stored with the site text but sent apart.
+const picture = (field, what) => ({
+    // @route   PUT /api/admin/site/${field}   { image }
+    set: async (req, res) => {
+        const image = req.body?.image;
+        const match = typeof image === 'string' && image.length <= MAX_LOGO ? LOGO.exec(image) : null;
+        if (!match || !match[2].startsWith(MAGIC[match[1]])) return fail(res, 400, `Choose a PNG, WebP or JPG ${what}, small enough to send`);
+        await SiteContent.updateOne({ _id: 'site' }, { $set: { [field]: { data: image, version: Date.now() } } }, { upsert: true });
+        await audit(req, 'update', 'website content', { label: field });
+        return res.json({ success: true, data: await read() });
+    },
+    // @route   DELETE /api/admin/site/${field}   (back to the built-in one)
+    remove: async (req, res) => {
+        await SiteContent.updateOne({ _id: 'site' }, { $unset: { [field]: 1 } });
+        await audit(req, 'delete', 'website content', { label: field });
+        return res.json({ success: true, data: await read() });
+    },
+    // @route   GET /api/site/${field}   (public; the address changes with every new upload, so it can be kept)
+    get: async (_req, res) => {
+        const doc = await SiteContent.findById('site').select(`+${field}.data`).lean();
+        const match = doc?.[field]?.data ? LOGO.exec(doc[field].data) : null;
+        if (!match) return res.status(404).end();
+        return res.set({ 'Content-Type': `image/${match[1]}`, 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' }).send(Buffer.from(match[2], 'base64'));
+    },
+});
+const logo = picture('logo', 'logo');
+const favicon = picture('favicon', 'icon');
+
+module.exports = { getPublic, getAdmin, save, logo, favicon };

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from '../router';
 import { Plus, Upload, Download, FileSpreadsheet, Search } from 'lucide-react';
 import { useAdminData } from '../useAdminData';
 import { adminRequest, can } from '../session';

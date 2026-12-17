@@ -32,6 +32,7 @@ const Payslips = ({ name, code }) => {
                     <p><strong>Payslip {slip.month}</strong> · {name} ({code}) · {slip.days} of {slip.of} days paid</p>
                     {rows('Earnings', slip.earnings)}
                     {rows('Deductions', slip.deductions)}
+                    {slip.reimbursements?.length > 0 && rows('Expense claims paid with salary', slip.reimbursements)}
                     <p className="fin-grand">Net pay: {amt(slip.net, slip.currency)}</p>
                 </div>
             )}

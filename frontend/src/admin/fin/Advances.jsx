@@ -4,11 +4,12 @@ import { can } from '../session';
 import { PageTitle, Spinner, ErrorNote, Empty, Field } from '../AdminUi';
 import { dateInput } from '../crm/shared';
 import { showDay } from '../hr/shared';
-import { FIN, METHODS, amt, useFinMeta } from './shared';
+import { FIN, METHODS, amt, useFinMeta, useFinLists, withValue } from './shared';
 
 const today = () => dateInput(new Date());
 
 const NewAdvance = ({ meta, parties, send }) => {
+    const { methods } = useFinLists();
     const blank = () => ({ branch: meta.branches[0]?._id || '', party: '', date: today(), amount: '', currency: meta.branches[0]?.currency || 'INR', tds: '', method: METHODS[0], reference: '' });
     const [form, setForm] = useState(blank);
     const set = (key) => (e) => {
@@ -41,7 +42,7 @@ const NewAdvance = ({ meta, parties, send }) => {
                 <Field label="Currency"><select value={form.currency} onChange={set('currency')}>{meta.currencies.map((c) => <option key={c} value={c}>{c}</option>)}</select></Field>
                 <Field label="Money moved *"><input type="number" min="0" step="any" required value={form.amount} onChange={set('amount')} /></Field>
                 <Field label="TDS held back" hint="Leave empty if none."><input type="number" min="0" step="any" value={form.tds} onChange={set('tds')} /></Field>
-                <Field label="Method"><select value={form.method} onChange={set('method')}>{METHODS.map((m) => <option key={m} value={m}>{m}</option>)}</select></Field>
+                <Field label="Method"><select value={form.method} onChange={set('method')}>{withValue(methods, form.method).map((m) => <option key={m} value={m}>{m}</option>)}</select></Field>
                 <Field label="Reference"><input maxLength={100} value={form.reference} onChange={set('reference')} /></Field>
             </div>
             <div className="adm-form-actions"><button type="submit" className="adm-btn adm-btn--primary">Record advance</button></div>

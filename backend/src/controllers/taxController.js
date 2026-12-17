@@ -17,11 +17,13 @@ const drop = (file) => (file ? fs.promises.unlink(path.join(HR_DIR, path.basenam
 const thisYear = () => { const now = new Date(); return now.getUTCMonth() >= 3 ? now.getUTCFullYear() : now.getUTCFullYear() - 1; };
 const safe = (d) => { const o = d.toObject(); o.items.forEach((i) => { i.hasProof = Boolean(i.proofStored); delete i.proofStored; }); return o; };
 
-// The declaration and its owner, for the owner or for HR who may approve.
+// The declaration and its owner, for the owner or for HR. Tax proofs show a person's investments and rent, so they are as
+// private as the personal details: a manager's approval right is not enough, the right to see private records is needed too.
+const checks = (req) => req.hr.includes('approve') && req.hr.includes('sensitive');
 const open = async (req, id) => {
     const row = oid(id) ? await TaxDeclaration.findById(id) : null;
     const person = row ? await hr.findEmployee(req, row.employee) : null;
-    if (!row || !person || (!hr.isSelf(req, person) && !req.hr.includes('approve'))) return {};
+    if (!row || !person || (!hr.isSelf(req, person) && !checks(req))) return {};
     return { row, person };
 };
 
@@ -31,7 +33,7 @@ const listDeclarations = async (req, res) => {
     const own = await mine(req);
     const ownRow = own ? await TaxDeclaration.findOne({ employee: own._id, year }) : null;
     let waiting = [];
-    if (req.hr.includes('approve')) {
+    if (checks(req)) {
         const ids = await Employee.find(await hr.employeeFilter(req)).distinct('_id');
         const rows = await TaxDeclaration.find({ employee: { $in: ids }, year, status: { $in: ['submitted', 'verified', 'rejected'] } }).populate('employee', 'name code user').sort({ updatedAt: -1 }).limit(500);
         waiting = rows.filter((r) => String(r.employee?.user || '') !== String(req.user._id)).map((r) => ({ ...safe(r), employeeName: r.employee?.name, code: r.employee?.code }));
@@ -90,14 +92,14 @@ const submitDeclaration = async (req, res) => {
     if (!row.items.length) return fail(res, 400, 'Add at least one item');
     row.status = 'submitted';
     await row.save();
-    notify.toRole('hrm', 'approve', { branch: person.branch, except: req.user._id }, `Tax declaration from ${person.name}`, [`${row.items.length} item(s) for ${row.year}-${String(row.year + 1).slice(2)} are waiting to be checked.`], '/admin/hr/declarations');
+    notify.toRole('hrm', 'sensitive', { branch: person.branch, except: req.user._id }, `Tax declaration from ${person.name}`, [`${row.items.length} item(s) for ${row.year}-${String(row.year + 1).slice(2)} are waiting to be checked.`], '/admin/hr/declarations');
     await audit(req, 'submit', 'tax declaration', note(person, `${row.year}`));
     return res.json({ success: true });
 };
 // @route   PATCH /api/admin/hr/declarations/:id   { status: verified | rejected | draft, note, verified: { itemId: amount } }
 const decideDeclaration = async (req, res) => {
     const { row, person } = await open(req, req.params.id);
-    if (!row || hr.isSelf(req, person) || !req.hr.includes('approve')) return fail(res, 404, 'Not found');
+    if (!row || hr.isSelf(req, person) || !checks(req)) return fail(res, 404, 'Not found');
     const { status, note: text = '', verified = {} } = req.body || {};
     if (!['verified', 'rejected', 'draft'].includes(status)) return fail(res, 400, 'Invalid status');
     if (status !== 'draft' && row.status !== 'submitted') return fail(res, 400, 'Only a submitted declaration can be decided');

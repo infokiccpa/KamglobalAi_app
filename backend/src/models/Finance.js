@@ -30,11 +30,19 @@ const companySchema = new mongoose.Schema({
     // Ready-made lines and the accounts customers can be asked to pay into.
     city: text(60),
     pincode: text(10),
+    // Lists each branch keeps for itself. Empty means the built-in choices. The TDS rate is a reminder, never applied by itself.
+    expenseCategories: [{ _id: false, name: { type: String, required: true, trim: true, maxlength: 60 } }],
+    paymentMethods: [{ _id: false, name: { type: String, required: true, trim: true, maxlength: 40 } }],
+    tdsSections: [{ _id: false, code: { type: String, required: true, trim: true, maxlength: 20 }, label: text(100), rate: { type: Number, min: 0, max: 100, default: 0 }, threshold: { type: Number, min: 0, default: 0 } }],
     services: [{ _id: false, name: { type: String, required: true, trim: true, maxlength: 200 }, hsn: text(10), rate: { type: Number, min: 0, default: 0 }, taxRate: { type: Number, min: 0, max: 100, default: 0 } }],
     bankAccounts: [{ _id: false, label: { type: String, required: true, trim: true, maxlength: 60 }, details: { type: String, required: true, trim: true, maxlength: 600 } }],
     // In the branch currency; 0 means no limit. Claims above the first need Finance, documents above the second a Super Admin.
     managerClaimLimit: { type: Number, min: 0, default: 0 },
     issueLimit: { type: Number, min: 0, default: 0 },
+    // Vendor bills above this (branch currency, 0 = none) wait for approval before they can be paid.
+    billApprovalAbove: { type: Number, min: 0, default: 0 },
+    // Work out realised exchange gain or loss on foreign payments.
+    fxGainLoss: { type: Boolean, default: false },
 }, { timestamps: true });
 
 const partySchema = new mongoose.Schema({
@@ -100,6 +108,10 @@ const documentSchema = new mongoose.Schema({
     // A newer version of a quotation: the one it replaces, and its version number (2, 3, ...).
     revisionOf: { type: ObjectId, ref: 'FinDocument' },
     revision: Number,
+    // A project or cost centre, for profit per project.
+    project: text(80),
+    // The CRM contract this bills against, for the customer's lead.
+    contract: { type: ObjectId, ref: 'CrmContract' },
     // Set on drafts made by a repeating invoice.
     recurring: { type: ObjectId, ref: 'Recurring' },
     emailedAt: Date,
@@ -128,6 +140,11 @@ const billSchema = new mongoose.Schema({
     storedName: String,
     originalName: String,
     status: { type: String, enum: ['open', 'cancelled'], default: 'open' },
+    // On a debit note: the bill it reduces. Its amounts are negative.
+    debitFor: { type: ObjectId, ref: 'Bill', default: null },
+    approval: { type: String, enum: ['approved', 'pending', 'rejected'], default: 'approved' },
+    approvedBy: user,
+    project: text(80),
     createdBy: user,
 }, { timestamps: true });
 
@@ -156,6 +173,8 @@ const paymentSchema = new mongoose.Schema({
     amount,
     // Tax the customer deducted at source: settles the invoice without reaching the bank.
     tds: amount,
+    // The tax section the deduction was made under, as told by your CA.
+    tdsSection: text(20),
     method: text(40),
     reference: text(100),
     document: { type: ObjectId, ref: 'FinDocument' },
@@ -216,7 +235,31 @@ const journalSchema = new mongoose.Schema({
     createdBy: user,
 }, { timestamps: true });
 
+// Tax deducted from vendors and paid in to the government.
+const tdsDepositSchema = new mongoose.Schema({
+    branch, date: day, amount: { type: Number, required: true, min: 1 }, section: text(20), period: { type: String, match: /^(\d{4}-(0[1-9]|1[0-2]))?$/, default: '' },
+    challan: text(60), bsr: text(20), note: text(200), createdBy: user,
+}, { timestamps: true });
+
+// Cost in the smallest unit. `costBooked`: opening = the system posts the cost against opening balances; booked = a bill or journal already debited Fixed assets; none = no cost posting.
+const assetSchema = new mongoose.Schema({
+    branch, tag: { type: String, required: [true, 'Give it a tag'], trim: true, maxlength: 40 }, name: { type: String, required: [true, 'Say what it is'], trim: true, maxlength: 200 },
+    category: text(60), purchaseDate: day, cost: { type: Number, required: [true, 'Enter the cost'], min: 1 }, salvage: { type: Number, min: 0, default: 0 },
+    lifeYears: { type: Number, required: true, min: 1, max: 60 }, method: { type: String, enum: ['straight', 'wdv'], default: 'straight' }, wdvRate: { type: Number, min: 0, max: 100, default: 0 },
+    costBooked: { type: String, enum: ['opening', 'booked', 'none'], default: 'none' },
+    status: { type: String, enum: ['active', 'disposed'], default: 'active' }, disposedOn: optionalDay, proceeds: { type: Number, min: 0, default: 0 }, note: text(300),
+}, { timestamps: true });
+assetSchema.index({ branch: 1, tag: 1 }, { unique: true });
+
+// Words in a bank line's description that set its note when a statement is imported.
+const bankRuleSchema = new mongoose.Schema({
+    branch, contains: { type: String, required: [true, 'Enter the words to look for'], trim: true, lowercase: true, maxlength: 60 }, note: { type: String, required: [true, 'Enter the note'], trim: true, maxlength: 200 },
+}, { timestamps: true });
+
 module.exports = {
+    TdsDeposit: mongoose.model('TdsDeposit', tdsDepositSchema, 'fin_tds_deposits'),
+    FixedAsset: mongoose.model('FixedAsset', assetSchema, 'fin_assets'),
+    BankRule: mongoose.model('BankRule', bankRuleSchema, 'fin_bank_rules'),
     AdvanceUse: mongoose.model('AdvanceUse', advanceUseSchema, 'fin_advance_uses'),
     BankLine: mongoose.model('BankLine', bankSchema, 'fin_bank_lines'),
     Budget: mongoose.model('Budget', budgetSchema, 'fin_budgets'),

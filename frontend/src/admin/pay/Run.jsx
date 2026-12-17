@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from '../router';
 import { useSend } from '../useSend';
 import { can, downloadFile } from '../session';
 import { PageTitle, Spinner, ErrorNote, Field } from '../AdminUi';

@@ -5,10 +5,11 @@ import { PageTitle, Spinner, ErrorNote, Badge, Empty, Field } from '../AdminUi';
 import { dateInput } from '../crm/shared';
 import { showDay } from '../hr/shared';
 import { PaymentForm } from './DocumentView';
-import { FIN, EXPENSE_CATEGORIES, amt, useFinMeta } from './shared';
+import { FIN, amt, useFinMeta, useFinLists } from './shared';
 
 const BillForm = ({ meta, onDone }) => {
     const vendors = useAdminData(`${FIN}/parties?kind=vendor`).data?.data || [];
+    const { categories } = useFinLists();
     const blank = () => ({ branch: meta.branches[0]?._id || '', vendor: '', billNo: '', date: dateInput(new Date()), dueDate: '', category: '', currency: meta.branches[0]?.currency || 'INR', amount: '', tax: '', note: '' });
     const [form, setForm] = useState(blank);
     const [file, setFile] = useState(null);
@@ -56,9 +57,10 @@ const BillForm = ({ meta, onDone }) => {
                 <Field label="Amount before tax *"><input type="number" min="0" step="any" required value={form.amount} onChange={set('amount')} /></Field>
                 <Field label="Tax"><input type="number" min="0" step="any" value={form.tax} onChange={set('tax')} /></Field>
                 <Field label="Bill copy" hint="PDF, JPG or PNG, up to 5 MB."><input key={inputKey} type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setFile(e.target.files[0])} /></Field>
+                <Field label="Project" hint="Optional. Used for profit per project."><input maxLength={80} value={form.project ?? ''} onChange={set('project')} /></Field>
                 <Field label="Note" full><input maxLength={500} value={form.note} onChange={set('note')} /></Field>
             </div>
-            <datalist id="fin-categories">{EXPENSE_CATEGORIES.map((c) => <option key={c} value={c} />)}</datalist>
+            <datalist id="fin-categories">{categories.map((c) => <option key={c} value={c} />)}</datalist>
             <ErrorNote>{error}</ErrorNote>
             <div className="adm-form-actions"><button type="submit" className="adm-btn adm-btn--primary">Save bill</button></div>
         </form>
@@ -73,6 +75,13 @@ const Bills = ({ user }) => {
     const bills = (data || stale)?.data || [];
     const edit = can(user, 'fin', 'write');
     const target = bills.find((b) => b._id === paying);
+
+    const debit = (bill) => {
+        const amount = window.prompt(`Amount the vendor credits you, before tax (${bill.currency}). It reduces what you owe on bill ${bill.billNo}:`);
+        if (!amount) return;
+        const tax = window.prompt('Tax on it, if any:', '0') || '0';
+        act(() => adminRequest(`${FIN}/bills/${bill._id}/debit-note`, { body: { date: dateInput(new Date()), amount, tax } }));
+    };
 
     const act = async (task) => {
         setActionError('');
@@ -100,10 +109,13 @@ const Bills = ({ user }) => {
                                     <td>{showDay(b.dueDate)}</td>
                                     <td>{amt(b.total, b.currency)}</td>
                                     <td>{b.outstanding ? amt(b.outstanding, b.currency) : '–'}</td>
-                                    <td><Badge value={b.status === 'cancelled' ? 'closed' : b.outstanding ? 'pending' : 'active'} label={b.status === 'cancelled' ? 'Cancelled' : b.outstanding ? 'Unpaid' : 'Paid'} /></td>
+                                    <td><Badge value={b.status === 'cancelled' ? 'closed' : b.approval === 'pending' || b.outstanding ? 'pending' : 'active'} label={b.status === 'cancelled' ? (b.approval === 'rejected' ? 'Rejected' : 'Cancelled') : b.approval === 'pending' ? 'Waiting for approval' : b.debitFor ? 'Debit note' : b.outstanding ? 'Unpaid' : 'Paid'} /></td>
                                     <td className="adm-actions">
                                         {b.hasFile && <button type="button" onClick={() => act(() => downloadFile(`${FIN}/bills/${b._id}/file`, b.originalName))}>Copy</button>}
-                                        {edit && b.outstanding > 0 && <button type="button" onClick={() => setPaying(b._id)}>Pay</button>}
+                                        {edit && b.outstanding > 0 && b.approval === 'approved' && <button type="button" onClick={() => setPaying(b._id)}>Pay</button>}
+                                        {can(user, 'fin', 'approve') && b.approval === 'pending' && <button type="button" onClick={() => act(() => adminRequest(`${FIN}/bills/${b._id}/approval`, { body: { decision: 'approve' } }))}>Approve</button>}
+                                        {can(user, 'fin', 'approve') && b.approval === 'pending' && <button type="button" className="adm-danger" onClick={() => window.confirm('Reject this bill?') && act(() => adminRequest(`${FIN}/bills/${b._id}/approval`, { body: { decision: 'reject' } }))}>Reject</button>}
+                                        {edit && b.status === 'open' && !b.debitFor && b.total > 0 && b.outstanding > 0 && <button type="button" onClick={() => debit(b)}>Debit note</button>}
                                         {can(user, 'fin', 'approve') && b.status === 'open' && !b.paid && <button type="button" className="adm-danger" onClick={() => window.confirm('Cancel this bill?') && act(() => adminRequest(`${FIN}/bills/${b._id}/cancel`, { method: 'POST' }))}>Cancel</button>}
                                     </td>
                                 </tr>

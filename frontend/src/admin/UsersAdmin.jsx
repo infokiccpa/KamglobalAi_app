@@ -41,7 +41,7 @@ const UsersAdmin = ({ user: me }) => {
         setCreated('');
         try {
             await adminRequest('/api/admin/users', { body: form });
-            setCreated(`${form.name} can now sign in at /admin with ${form.email}. Share the password with them securely.`);
+            setCreated(`${form.name} can now sign in at /login with ${form.email}. Share the password with them securely.`);
             setForm(BLANK);
             reload();
         } catch (err) {

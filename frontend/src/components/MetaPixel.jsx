@@ -1,3 +1,4 @@
+import { isAdminPath } from '../lib/adminPaths';
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { CONSENT_CHANGED_EVENT } from '../lib/consent';
@@ -9,7 +10,7 @@ import { hasMarketingConsent, loadMetaPixel, trackMetaPageView } from '../lib/me
  */
 const MetaPixel = () => {
     const { pathname, search } = useLocation();
-    const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/');
+    const isAdmin = isAdminPath(pathname);
     const lastTracked = useRef('');
 
     useEffect(() => {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../router';
 import { useAdminData } from '../useAdminData';
 import { adminRequest, can } from '../session';
 import { PageTitle, Spinner, ErrorNote, Field, Badge, Empty } from '../AdminUi';
@@ -19,13 +19,14 @@ const State = ({ c }) => {
 const Table = ({ contracts, editable, onEnd, showCompany }) => (
     <div className="adm-table-wrap">
         <table className="adm-table">
-            <thead><tr>{showCompany && <th scope="col">Company</th>}<th scope="col">Contract</th><th scope="col">Value</th><th scope="col">Ends</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
+            <thead><tr>{showCompany && <th scope="col">Company</th>}<th scope="col">Contract</th><th scope="col">Value</th><th scope="col">Invoiced</th><th scope="col">Ends</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>
                 {contracts.map((c) => (
                     <tr key={c._id}>
                         {showCompany && <td><Link className="adm-strong" to={`/admin/crm/leads/${c.lead}`}>{c.company}</Link></td>}
                         <td>{c.title}</td>
                         <td>{c.value ? money(c.value, c.currency) : '–'}</td>
+                        <td>{c.invoiced ? money(c.invoiced, c.currency) : '–'}</td>
                         <td>{showDay(c.endDate)}</td>
                         <td><State c={c} /></td>
                         <td className="adm-actions">{editable && c.status === 'active' && <button type="button" onClick={() => onEnd(c)}>Mark ended</button>}</td>

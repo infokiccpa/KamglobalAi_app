@@ -1870,3 +1870,395 @@ test('HRM E: skills, anonymous 360 feedback and the manpower plan', async () => 
     const plan = (await h(officer, 'GET', '/manpower')).data.data.rows.filter((r) => r.branch === branch._id);
     assert.deepEqual(plan.map((r) => [r.department, r.budgeted, r.actual, r.gap]), [['Ops', 8, 5, 3], ['Sales', 2, 0, 2]]);
 });
+
+test('Finance F1-F2: statements, ageing and the GST working summary', async () => {
+    const signIn = async (body) => (await api('POST', '/api/auth/login', { body, ip: '203.0.113.41' })).data.token;
+    const admin = await signIn(ADMIN);
+    const branch = (await api('POST', '/api/admin/core/branches', { token: admin, body: { code: 'AC', name: 'Acct Town', country: 'IN', currency: 'INR', timezone: 'Asia/Kolkata', weekend: [0, 6] } })).data.data;
+    const make = async (name, role) => {
+        const user = { name, email: `acct.${name.toLowerCase()}@test.local`, password: 'CrmPassword123', role, branch: branch._id };
+        await api('POST', '/api/admin/users', { token: admin, body: user });
+        return { token: await signIn(user) };
+    };
+    const clerk = await make('Cleo', 'accountant');
+    const boss = await make('Bo', 'finance_manager');
+    const worker = await make('Wes', 'employee');
+    const f = (who, method, url, body) => api(method, `/api/admin/fin${url}`, { token: who.token || who, body });
+    await f(boss, 'PUT', `/company/${branch._id}`, { legalName: 'Acct Ltd', taxId: '29ABCDE1234F1Z5', state: 'Karnataka', prefix: 'AC' });
+    const buyer = (await f(clerk, 'POST', '/parties', { kind: 'customer', name: 'Registered Buyer', state: 'Karnataka', country: 'IN', taxId: '29AAAAA0000A1Z5' })).data.data;
+    const walkin = (await f(clerk, 'POST', '/parties', { kind: 'customer', name: 'Walk In', state: 'Kerala', country: 'IN' })).data.data;
+    const issue = async (customer, date, rate, hsn) => {
+        const d = (await f(clerk, 'POST', '/documents', { kind: 'invoice', branch: branch._id, customer: customer._id, date, dueDate: date, lines: [{ description: 'Work', hsn, qty: 1, rate, taxRate: 18 }] })).data.data;
+        assert.equal((await f(boss, 'POST', `/documents/${d._id}/issue`)).status, 200);
+        return d;
+    };
+    const first = await issue(buyer, '2026-04-10', '1000', '9983');
+    const second = await issue(walkin, '2026-04-20', '500', '9983');
+    assert.equal((await f(clerk, 'POST', `/documents/${first._id}/payments`, { date: '2026-04-25', amount: '1000', tds: '100' })).status, 201);
+
+    // Statement: opening, running balance, tax deducted shown, per currency.
+    assert.equal((await f(worker, 'GET', `/statement?party=${buyer._id}`)).status, 403);
+    assert.equal((await f(clerk, 'GET', '/statement?party=bad')).status, 404);
+    const s = (await f(clerk, 'GET', `/statement?party=${buyer._id}&from=2026-04-01&to=2026-04-30`)).data.data.currencies.INR;
+    assert.deepEqual(s.rows.map((r) => [r.text, r.debit, r.credit, r.balance]), [['Invoice', 1180, 0, 1180], ['Payment received', 0, 1000, 180], ['Tax deducted at source', 0, 100, 80]]);
+    assert.equal(s.closing, 80);
+    const later = (await f(clerk, 'GET', `/statement?party=${buyer._id}&from=2026-05-01&to=2026-05-31`)).data.data.currencies.INR;
+    assert.deepEqual([later.opening, later.rows.length, later.closing], [80, 0, 80]);
+
+    // Ageing: balances by days past due, as of a chosen day.
+    const age = (await f(clerk, 'GET', `/ageing?kind=customer&branch=${branch._id}&asOf=2026-06-10`)).data.data;
+    const row = (name) => age.rows.find((r) => r.party === name);
+    assert.deepEqual(row('Registered Buyer').buckets, [0, 0, 0, 80, 0]);
+    assert.deepEqual(row('Walk In').buckets, [0, 0, 590, 0, 0]);
+    assert.equal(age.totals[0].total, 670);
+    assert.equal((await f(clerk, 'GET', `/ageing?kind=customer&branch=${branch._id}&asOf=2026-04-15`)).data.data.rows.find((r) => r.party === 'Registered Buyer').buckets[1], 1180);
+
+    // Vendors owed
+    const vendor = (await f(clerk, 'POST', '/parties', { kind: 'vendor', name: 'No Id Vendor' })).data.data;
+    await f(clerk, 'POST', '/bills', { branch: branch._id, vendor: vendor._id, billNo: 'V-1', date: '2026-04-12', amount: '200', tax: '36' });
+    const owed = (await f(clerk, 'GET', `/ageing?kind=vendor&branch=${branch._id}&asOf=2026-04-30`)).data.data;
+    assert.equal(owed.totals[0].total, 236);
+    const vs = (await f(clerk, 'GET', `/statement?party=${vendor._id}&from=2026-04-01&to=2026-04-30`)).data.data.currencies.INR;
+    assert.equal(vs.closing, 236);
+
+    // GST working summary
+    assert.equal((await f(worker, 'GET', `/gst?branch=${branch._id}&from=2026-04-01&to=2026-04-30`)).status, 403);
+    const g = (await f(boss, 'GET', `/gst?branch=${branch._id}&from=2026-04-01&to=2026-04-30`)).data.data;
+    assert.deepEqual([g.sections.b2b.length, g.sections.b2c.length, g.sections.b2b[0].cgst], [1, 1, 90]);
+    assert.deepEqual([g.summary.outputTax, g.summary.inputTax, g.summary.netPayable, g.summary.billsWithoutVendorId], [270, 36, 234, 1]);
+    assert.deepEqual(g.sections.hsn.map((h) => [h.hsn, h.taxable, h.tax]), [['9983', 1500, 270]]);
+    assert.equal(g.sections.rates.find((r) => r.taxType === 'inter').rate, 18);
+    assert.match((await f(boss, 'GET', `/gst?branch=${branch._id}&from=2026-04-01&to=2026-04-30&section=b2b`)).data, /Registered Buyer/);
+    assert.equal((await f(boss, 'GET', `/gst?branch=${branch._id}&from=2026-04-01&to=2026-04-30&section=nope`)).status, 404);
+    assert.equal((await f(boss, 'GET', `/gst?branch=${branch._id}&from=2026-04-30&to=2026-04-01`)).status, 400);
+});
+
+test('Finance F3-F9: TDS, fixed assets, bill approval, debit notes, projects, year-end, exchange gain, bank rules', async () => {
+    const signIn = async (body) => (await api('POST', '/api/auth/login', { body, ip: '203.0.113.42' })).data.token;
+    const admin = await signIn(ADMIN);
+    const branch = (await api('POST', '/api/admin/core/branches', { token: admin, body: { code: 'AD', name: 'Acct Two', country: 'IN', currency: 'INR', timezone: 'Asia/Kolkata', weekend: [0, 6] } })).data.data;
+    const make = async (name, role) => {
+        const user = { name, email: `acct2.${name.toLowerCase()}@test.local`, password: 'CrmPassword123', role, branch: branch._id };
+        await api('POST', '/api/admin/users', { token: admin, body: user });
+        return { token: await signIn(user) };
+    };
+    const clerk = await make('Cleo', 'accountant');
+    const boss = await make('Bo', 'finance_manager');
+    const f = (who, method, url, body) => api(method, `/api/admin/fin${url}`, { token: who.token || who, body });
+    const books = async (to = '2027-03-31') => (await f(boss, 'GET', `/books?branch=${branch._id}&from=2026-04-01&to=${to}`)).data.data;
+    const account = (rows, name) => rows.find((r) => r.account === name);
+    await f(boss, 'PUT', `/company/${branch._id}`, { legalName: 'Acct Two Ltd', taxId: '29ABCDE1234F1Z5', state: 'Karnataka', prefix: 'AD', billApprovalAbove: 5000 });
+    const vendor = (await f(clerk, 'POST', '/parties', { kind: 'vendor', name: 'Big Vendor' })).data.data;
+    const customer = (await f(clerk, 'POST', '/parties', { kind: 'customer', name: 'Project Client', state: 'Karnataka', country: 'IN' })).data.data;
+
+    // Bill approval: large bills wait, the one who entered it cannot approve, payment waits.
+    const small = (await f(clerk, 'POST', '/bills', { branch: branch._id, vendor: vendor._id, billNo: 'S-1', date: '2026-05-01', amount: '1000', tax: '0', project: 'Alpha' })).data.data;
+    assert.equal((await f(clerk, 'POST', `/bills/${small._id}/payments`, { date: '2026-05-02', amount: '500', tds: '0' })).status, 201);
+    const big = (await f(clerk, 'POST', '/bills', { branch: branch._id, vendor: vendor._id, billNo: 'B-1', date: '2026-05-03', amount: '10000', tax: '1800', project: 'Alpha' })).data.data;
+    assert.equal((await f(clerk, 'POST', `/bills/${big._id}/payments`, { date: '2026-05-04', amount: '100' })).status, 400, 'waiting for approval');
+    assert.equal((await f(clerk, 'POST', `/bills/${big._id}/approval`, { decision: 'approve' })).status, 403);
+    assert.equal((await f(boss, 'POST', `/bills/${big._id}/approval`, { decision: 'approve' })).status, 200);
+    assert.equal((await f(boss, 'POST', `/bills/${big._id}/approval`, { decision: 'approve' })).status, 404);
+    // TDS withheld from the vendor while paying
+    assert.equal((await f(clerk, 'POST', `/bills/${big._id}/payments`, { date: '2026-05-10', amount: '10000', tds: '1000', tdsSection: '194J' })).status, 201);
+
+    // Debit note: reduces what is owed, never more than what is owed
+    assert.equal((await f(clerk, 'POST', `/bills/${small._id}/debit-note`, { date: '2026-05-15', amount: '600' })).status, 400);
+    const note = await f(clerk, 'POST', `/bills/${small._id}/debit-note`, { date: '2026-05-15', amount: '300', tax: '0' });
+    assert.equal(note.status, 201);
+    assert.equal(note.data.data.total, -300);
+    const owed = (await f(clerk, 'GET', `/ageing?kind=vendor&branch=${branch._id}&asOf=2026-05-31`)).data.data;
+    assert.equal(owed.totals[0].total, 1000, 'Small bill 1000 - 500 paid - 300 debit note = 200, and 800 is left on the big bill');
+    assert.equal((await f(boss, 'POST', `/bills/${note.data.data._id}/cancel`)).status, 400);
+
+    // TDS register and deposits
+    const t1 = (await f(clerk, 'GET', `/tds?branch=${branch._id}&from=2026-04-01&to=2026-06-30`)).data.data;
+    assert.deepEqual([t1.sections.withheld.length, t1.sections.withheld[0].section, t1.summary.withheld, t1.summary.stillToDeposit], [1, '194J', 1000, 1000]);
+    assert.equal((await f(clerk, 'POST', '/tds/deposits', { branch: branch._id, date: '2026-06-07', amount: '1000' })).status, 403);
+    const deposit = await f(boss, 'POST', '/tds/deposits', { branch: branch._id, date: '2026-06-07', amount: '1000', section: '194J', challan: 'C-123', bsr: '0510308', period: '2026-05' });
+    assert.equal(deposit.status, 201);
+    const t2 = (await f(clerk, 'GET', `/tds?branch=${branch._id}&from=2026-04-01&to=2026-06-30`)).data.data;
+    assert.deepEqual([t2.summary.deposited, t2.summary.stillToDeposit], [1000, 0]);
+    assert.match((await f(clerk, 'GET', `/tds?branch=${branch._id}&from=2026-04-01&to=2026-06-30&section=withheld`)).data, /Big Vendor/);
+    assert.equal((await books()).trial.some((r) => r.account === 'TDS payable'), false, 'what was withheld has been deposited, so nothing is left payable');
+
+    // Fixed assets: depreciation posts to the books and book value falls
+    assert.equal((await f(clerk, 'POST', '/assets', { branch: branch._id, tag: 'LP-1', name: 'Laptop', purchaseDate: '2026-04-10', cost: '120000', salvage: '12000', lifeYears: 3, costBooked: 'opening' })).status, 201);
+    assert.equal((await f(clerk, 'POST', '/assets', { branch: branch._id, tag: 'LP-1', name: 'Dup', purchaseDate: '2026-04-10', cost: '1000', lifeYears: 3 })).status >= 400, true);
+    assert.equal((await f(clerk, 'POST', '/assets', { branch: branch._id, tag: 'BAD', name: 'Bad', purchaseDate: '2026-04-10', cost: '1000', salvage: '2000', lifeYears: 3 })).status, 400);
+    const asset = (await f(clerk, 'GET', '/assets')).data.data.find((a) => a.tag === 'LP-1');
+    const plan = (await f(clerk, 'GET', `/assets/${asset._id}/schedule`)).data.data.rows;
+    assert.deepEqual([plan.length, plan[0].depreciation, plan.at(-1).bookValue], [36, 3000, 12000]);
+    let sheet = await books('2026-06-30');
+    assert.equal(account(sheet.trial, 'Depreciation').debit, 9000, 'April, May and June');
+    assert.equal(account(sheet.trial, 'Accumulated depreciation').credit, 9000);
+    assert.equal(sheet.balanceSheet.totalAssets, sheet.balanceSheet.totalLiabilitiesAndEquity, 'the books still balance');
+    // Disposal: sold for 100000 after 12 months of depreciation
+    assert.equal((await f(clerk, 'POST', `/assets/${asset._id}/dispose`, { date: '2027-03-31', proceeds: '100000' })).status, 403);
+    assert.equal((await f(boss, 'POST', `/assets/${asset._id}/dispose`, { date: '2027-03-31', proceeds: '100000' })).status, 200);
+    sheet = await books('2027-03-31');
+    assert.equal(sheet.balanceSheet.totalAssets, sheet.balanceSheet.totalLiabilitiesAndEquity);
+    assert.equal(account(sheet.profitAndLoss.income, 'Other income').amount, 16000, 'gain on sale: 100000 - book value 84000');
+    assert.equal((await f(boss, 'PATCH', `/assets/${asset._id}`, { name: 'x' })).status, 400);
+
+    // Projects
+    const inv = (await f(clerk, 'POST', '/documents', { kind: 'invoice', branch: branch._id, customer: customer._id, date: '2026-05-20', project: 'Alpha', lines: [{ description: 'Work', qty: 1, rate: '8000', taxRate: 0 }] })).data.data;
+    await f(boss, 'POST', `/documents/${inv._id}/issue`);
+    const pr = (await f(clerk, 'GET', `/projects?branch=${branch._id}&from=2026-04-01&to=2026-06-30`)).data.data.rows.find((r) => r.project === 'Alpha');
+    assert.deepEqual([pr.income, pr.cost, pr.profit], [8000, 10000 + 1000 - 300, 8000 - 10700]);
+
+    // Year-end: not while a draft is open; then the books close
+    await f(clerk, 'POST', '/documents', { kind: 'invoice', branch: branch._id, customer: customer._id, date: '2026-06-01', lines: [{ description: 'Draft', qty: 1, rate: '1' }] });
+    assert.equal((await f(clerk, 'POST', '/year-end', { branch: branch._id, through: '2027-03-31' })).status, 403);
+    assert.equal((await f(boss, 'POST', '/year-end', { branch: branch._id, through: '2999-03-31' })).status, 400);
+    const check = (await f(boss, 'POST', '/year-end', { branch: branch._id, through: '2026-06-30' })).data.data;
+    assert.equal(check.closed, false);
+    assert.match(check.problems[0], /draft/);
+    assert.equal((await f(boss, 'POST', '/year-end', { branch: branch._id, through: '2026-06-30', apply: true })).status, 400);
+    const closed = await f(boss, 'POST', '/year-end', { branch: branch._id, through: '2026-06-30', apply: true, force: true });
+    assert.equal(closed.data.data.closed, true);
+    assert.equal((await f(clerk, 'POST', '/bills', { branch: branch._id, vendor: vendor._id, billNo: 'LATE', date: '2026-06-15', amount: '10' })).status, 400, 'a closed period takes nothing new');
+
+    // Bank rules set the note on import
+    assert.equal((await f(clerk, 'POST', '/bank-rules', { branch: branch._id, contains: 'SMS CHG', note: 'Bank charges' })).status, 201);
+    const imp = await f(clerk, 'POST', '/bank/import', { branch: branch._id, rows: [{ date: '2026-07-02', description: 'SMS CHG QTR', amount: '-5' }, { date: '2026-07-03', description: 'Random', amount: '-9' }] });
+    assert.equal(imp.data.data.added, 2);
+    const lines = (await f(clerk, 'GET', `/bank?branch=${branch._id}`)).data.data;
+    assert.equal(JSON.stringify(lines).includes('Bank charges'), true);
+});
+
+test('Finance F7: exchange gain shows only when the branch switches it on', async () => {
+    const signIn = async (body) => (await api('POST', '/api/auth/login', { body, ip: '203.0.113.43' })).data.token;
+    const admin = await signIn(ADMIN);
+    const branch = (await api('POST', '/api/admin/core/branches', { token: admin, body: { code: 'AE', name: 'Acct Three', country: 'IN', currency: 'INR', timezone: 'Asia/Kolkata', weekend: [0, 6] } })).data.data;
+    const f = (method, url, body) => api(method, `/api/admin/fin${url}`, { token: admin, body });
+    await f('PUT', `/company/${branch._id}`, { legalName: 'Acct Three Ltd', prefix: 'AE' });
+    await f('POST', '/rates', { from: 'USD', to: 'INR', date: '2026-04-01', rate: 80 });
+    await f('POST', '/rates', { from: 'USD', to: 'INR', date: '2026-05-01', rate: 82 });
+    const customer = (await f('POST', '/parties', { kind: 'customer', name: 'US Client', country: 'US' })).data.data;
+    const inv = (await f('POST', '/documents', { kind: 'invoice', branch: branch._id, customer: customer._id, currency: 'USD', date: '2026-04-05', lines: [{ description: 'Work', qty: 1, rate: '100' }] })).data.data;
+    await f('POST', `/documents/${inv._id}/issue`);
+    assert.equal((await f('POST', `/documents/${inv._id}/payments`, { date: '2026-05-05', amount: '100' })).status, 201);
+    const sheet = async () => (await f('GET', `/books?branch=${branch._id}&from=2026-04-01&to=2026-06-30`)).data.data;
+    let books = await sheet();
+    assert.equal(books.trial.some((r) => r.account === 'Exchange gain or loss'), false);
+    assert.equal(books.trial.find((r) => r.account === 'Bank').debit, 8000, 'off: money is worth the rate of the invoice');
+    assert.equal((await f('PUT', `/company/${branch._id}`, { fxGainLoss: true })).status, 200);
+    books = await sheet();
+    assert.equal(books.trial.find((r) => r.account === 'Bank').debit, 8200);
+    assert.equal(books.trial.find((r) => r.account === 'Exchange gain or loss').credit, 200);
+    assert.equal(books.balanceSheet.totalAssets, books.balanceSheet.totalLiabilitiesAndEquity);
+});
+
+test('Connections: claims with salary, leaver checks, contract on invoice, asset holder, target invoiced', async () => {
+    const signIn = async (body) => (await api('POST', '/api/auth/login', { body, ip: '203.0.113.95' })).data.token;
+    const admin = await signIn(ADMIN);
+    const call = (method, url, body, token = admin) => api(method, url, { token, body });
+    const today = new Date().toISOString().slice(0, 10);
+    const month = today.slice(0, 7);
+    const branch = (await call('POST', '/api/admin/core/branches', { code: 'CN', name: 'Link Town', country: 'IN', currency: 'INR', timezone: 'Asia/Kolkata', weekend: [] })).data.data;
+    const account = { name: 'Link Person', email: 'link@test.local', password: 'CrmPassword123', role: 'employee', branch: branch._id };
+    const userId = (await call('POST', '/api/admin/users', account)).data.data._id;
+    const person = (await call('POST', '/api/admin/hr/employees', { name: 'Link Person', branch: branch._id, user: userId, joinedOn: '2026-01-01' })).data.data;
+    const staff = await signIn(account);
+    await call('PUT', `/api/admin/pay/structures/${person._id}`, { components: [{ name: 'Basic', type: 'earning', amount: 30000 }] });
+    await call('PUT', `/api/admin/pay/settings/${branch._id}`, { incomeTax: { slabs: [{ upTo: 0, percent: 0 }], standardDeduction: 0, rebateUpTo: 0, cessPercent: 0 } });
+    const books = async () => {
+        const b = (await call('GET', `/api/admin/fin/books?branch=${branch._id}&from=2026-01-01&to=2099-12-31`)).data.data;
+        const sum = (key) => Math.round(b.trial.reduce((t, r) => t + r[key], 0) * 100) / 100;
+        assert.equal(sum('debit'), sum('credit'));
+        return b;
+    };
+    const net = (b, name) => { const r = b.trial.find((x) => x.account === name); return r ? Math.round((r.debit - r.credit) * 100) / 100 : 0; };
+
+    // A claim is paid with the salary: on the run and payslip, hand payment refused meanwhile, paid when the run is.
+    const claim = (await call('POST', '/api/admin/fin/claims', { date: today, category: 'Travel', description: 'Taxi', amount: 700 }, staff)).data.data;
+    assert.equal((await call('PATCH', `/api/admin/fin/claims/${claim._id}`, { status: 'approved' })).status, 200);
+    const runId = (await call('POST', '/api/admin/pay/runs', { branch: branch._id, month })).data.data._id;
+    const item = (await call('GET', `/api/admin/pay/runs/${runId}`)).data.data.items[0];
+    assert.deepEqual([item.gross, item.reimbursed, item.net], [30000, 700, 30700]);
+    assert.equal((await call('POST', `/api/admin/pay/runs/${runId}/approve`)).status, 200);
+    assert.equal((await call('POST', `/api/admin/fin/claims/${claim._id}/pay`, { date: today })).status, 400);
+    assert.equal((await call('POST', `/api/admin/pay/runs/${runId}/paid`, { date: today })).status, 200);
+    assert.equal((await call('GET', '/api/admin/fin/claims/mine', undefined, staff)).data.data[0].status, 'paid');
+    assert.equal((await call('GET', '/api/admin/pay/mine', undefined, staff)).data.data[0].reimbursements[0].amount, 700);
+    let b = await books();
+    assert.equal(net(b, 'Employee claims payable'), 0);
+    assert.equal(net(b, 'Salaries payable'), 0);
+    assert.equal(net(b, 'Bank'), -30700);
+
+    // A leaver: loans owed must be recovered in the settlement, then the loan clears and the settlement posts.
+    assert.equal((await call('POST', '/api/admin/pay/loans', { employee: person._id, date: today, amount: 15000, instalment: 1000, startMonth: '2099-01' })).status, 201);
+    const open = (await call('POST', '/api/admin/hr/exits', { employee: person._id, resignedOn: today, lastDay: today })).status;
+    assert.equal(open, 201);
+    const [exit] = (await call('GET', '/api/admin/hr/exits')).data.data.filter((x) => x.employee?._id === person._id);
+    const clear = exit.clearance.map((c) => ({ ...c, done: true }));
+    const pending = (await call('POST', '/api/admin/fin/claims', { date: today, category: 'Food', description: 'Lunch', amount: 100 }, staff)).data.data;
+    assert.match((await call('PATCH', `/api/admin/hr/exits/${exit._id}`, { clearance: clear, close: true })).data.error, /claims/);
+    assert.equal((await call('PATCH', `/api/admin/fin/claims/${pending._id}`, { status: 'rejected' })).status, 200);
+    assert.match((await call('PATCH', `/api/admin/hr/exits/${exit._id}`, { clearance: clear, settlement: [{ name: 'Notice pay', amount: 20000 }], close: true })).data.error, /owes 15000/);
+    assert.equal((await call('PATCH', `/api/admin/hr/exits/${exit._id}`, { clearance: clear, settlement: [{ name: 'Notice pay', amount: 20000 }, { name: 'Loan recovery', amount: -15000 }], close: true })).status, 200);
+    assert.equal((await call('PATCH', `/api/admin/hr/exits/${exit._id}`, { paidOn: today })).status, 200);
+    assert.equal((await call('GET', '/api/admin/pay/loans')).data.data.find((l) => l.employee?._id === person._id || l.employee === person._id)?.balance ?? 0, 0);
+    b = await books();
+    assert.equal(net(b, 'Employee loans'), 0);
+    assert.equal(net(b, 'Salaries payable'), 0);
+    assert.equal(net(b, 'Bank'), -30700 - 15000 - 5000, 'salary and claim, the loan given, and the settlement paid');
+    assert.equal(net(b, 'Salaries'), 30000 + 20000);
+
+    // Contract on an invoice, shown as invoiced; the salesperson's target counts invoices.
+    const lead = (await call('POST', '/api/admin/crm/leads', { companyName: 'Linked Co' })).data.data;
+    assert.equal((await call('PATCH', `/api/admin/crm/leads/${lead._id}`, { currentStatus: 'Project Won' })).data.data.stage, 'Won');
+    const contract = (await call('POST', `/api/admin/crm/leads/${lead._id}/contracts`, { title: 'Retainer', startDate: '2026-01-01', endDate: '2099-01-01', value: 5000, currency: 'INR' })).data.data;
+    const customer = (await call('POST', `/api/admin/fin/parties/from-lead/${lead._id}`)).data.data;
+    const stranger = (await call('POST', '/api/admin/fin/parties', { kind: 'customer', name: 'Stranger', country: 'IN', state: 'Karnataka' })).data.data;
+    assert.equal((await call('GET', `/api/admin/fin/contracts?customer=${customer._id}`)).data.data.length, 1);
+    assert.equal((await call('GET', `/api/admin/fin/contracts?customer=${stranger._id}`)).data.data.length, 0);
+    await call('PUT', `/api/admin/fin/company/${branch._id}`, { legalName: 'Link Ltd', state: 'Karnataka', prefix: 'LK' });
+    const doc = { kind: 'invoice', branch: branch._id, date: today, dueDate: today, lines: [{ description: 'Retainer', qty: 1, rate: '1000', taxRate: 0 }] };
+    assert.equal((await call('POST', '/api/admin/fin/documents', { ...doc, customer: stranger._id, contract: contract._id })).status, 400);
+    const invoice = (await call('POST', '/api/admin/fin/documents', { ...doc, customer: customer._id, contract: contract._id })).data.data;
+    const issued = await call('POST', `/api/admin/fin/documents/${invoice._id}/issue`);
+    assert.equal(issued.status, 200, JSON.stringify(issued.data));
+    assert.equal((await call('GET', '/api/admin/crm/contracts')).data.data.find((c) => c._id === contract._id).invoiced, 1000);
+    const me = (await call('GET', '/api/auth/me')).data;
+    const adminId = (me.user || me.data)._id || (me.user || me.data).id;
+    await call('PATCH', `/api/admin/crm/leads/${lead._id}`, { owner: adminId });
+    assert.equal((await call('POST', '/api/admin/crm/targets', { user: adminId, month, currency: 'INR', amount: 5000 })).status, 201);
+    assert.equal((await call('GET', `/api/admin/crm/targets?month=${month}`)).data.data.find((t) => t.amount === 5000)?.invoiced, 1000);
+
+    // Equipment: the HR record with the same tag shows who holds a fixed asset, and blocks disposal until returned.
+    const hrAsset = (await call('POST', '/api/admin/hr/assets', { branch: branch._id, tag: 'EQ-1', name: 'Laptop' })).data.data;
+    assert.equal((await call('POST', `/api/admin/hr/assets/${hrAsset._id}/move`, { employee: person._id })).status, 200);
+    const fixed = (await call('POST', '/api/admin/fin/assets', { branch: branch._id, tag: 'EQ-1', name: 'Laptop', purchaseDate: '2026-01-01', cost: '50000', lifeYears: 3 })).data.data;
+    assert.equal((await call('GET', '/api/admin/fin/assets')).data.data.find((a) => a._id === fixed._id).heldBy, 'Link Person');
+    assert.match((await call('POST', `/api/admin/fin/assets/${fixed._id}/dispose`, { date: today, proceeds: '0' })).data.error, /issued/);
+    await call('POST', `/api/admin/hr/assets/${hrAsset._id}/move`, { action: 'return' });
+    assert.equal((await call('POST', `/api/admin/fin/assets/${fixed._id}/dispose`, { date: today, proceeds: '0' })).status, 200);
+
+    // Hours on a project show beside its income and cost.
+    assert.equal((await call('GET', `/api/admin/fin/projects?branch=${branch._id}&from=2026-01-01&to=2099-12-31`)).status, 200);
+});
+
+test('Finance settings: a branch keeps its own categories, payment methods and TDS sections', async () => {
+    const signIn = async (body) => (await api('POST', '/api/auth/login', { body, ip: '203.0.113.96' })).data.token;
+    const admin = await signIn(ADMIN);
+    const call = (method, url, body, token = admin) => api(method, url, { token, body });
+    const branch = (await call('POST', '/api/admin/core/branches', { code: 'DY', name: 'Dyn Town', country: 'IN', currency: 'INR', timezone: 'Asia/Kolkata', weekend: [] })).data.data;
+    const account = { name: 'Dyn Person', email: 'dyn@test.local', password: 'CrmPassword123', role: 'employee', branch: branch._id };
+    const userId = (await call('POST', '/api/admin/users', account)).data.data._id;
+    await call('POST', '/api/admin/hr/employees', { name: 'Dyn Person', branch: branch._id, user: userId, joinedOn: '2026-01-01' });
+    const staff = await signIn(account);
+    const saved = await call('PUT', `/api/admin/fin/company/${branch._id}`, { legalName: 'Dyn Ltd', prefix: 'DY', expenseCategories: [{ name: 'Fuel' }, { name: 'Courier' }], paymentMethods: [{ name: 'NEFT' }], tdsSections: [{ code: '194J', label: 'Professional fees', rate: 10, threshold: 30000 }] });
+    assert.equal(saved.status, 200, JSON.stringify(saved.data));
+    const company = (await call('GET', '/api/admin/fin/meta')).data.data.companies.find((c) => String(c.branch) === String(branch._id));
+    assert.deepEqual(company.expenseCategories.map((c) => c.name), ['Fuel', 'Courier']);
+    assert.deepEqual([company.tdsSections[0].code, company.tdsSections[0].rate], ['194J', 10]);
+    assert.deepEqual((await call('GET', '/api/admin/fin/claims/mine', undefined, staff)).data.categories, ['Fuel', 'Courier']);
+    assert.equal((await call('PUT', `/api/admin/fin/company/${branch._id}`, { tdsSections: [{ code: '', rate: 500 }] })).status, 400);
+    assert.equal((await call('PUT', `/api/admin/fin/company/${branch._id}`, { legalName: 'Dyn Ltd' }, staff)).status, 403);
+});
+
+test('Logo: staff upload one picture, the public site and admin use it, bad files are refused', async () => {
+    const signIn = async (body) => (await api('POST', '/api/auth/login', { body, ip: '203.0.113.97' })).data.token;
+    const admin = await signIn(ADMIN);
+    const worker = { name: 'Logo Worker', email: 'logo.worker@test.local', password: 'CrmPassword123', role: 'employee' };
+    await api('POST', '/api/admin/users', { token: admin, body: worker });
+    const staff = await signIn(worker);
+    const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+    assert.equal((await api('GET', '/api/site/logo')).status, 404);
+    assert.equal((await api('PUT', '/api/admin/site/logo', { token: staff, body: { image: png } })).status, 403);
+    assert.equal((await api('PUT', '/api/admin/site/logo', { token: admin, body: { image: 'data:image/svg+xml;base64,PHN2Zz4=' } })).status, 400);
+    assert.equal((await api('PUT', '/api/admin/site/logo', { token: admin, body: { image: 'data:image/png;base64,AAAA' } })).status, 400, 'bytes must really be a PNG');
+    assert.equal((await api('PUT', '/api/admin/site/logo', { token: admin, body: { image: `data:image/png;base64,iVBORw0KGgo${'A'.repeat(150000)}` } })).status, 400);
+    const saved = await api('PUT', '/api/admin/site/logo', { token: admin, body: { image: png } });
+    assert.equal(saved.status, 200);
+    assert.ok(saved.data.data.logoVersion);
+    const site = (await api('GET', '/api/site')).data.data;
+    assert.ok(site.logoVersion);
+    assert.equal(JSON.stringify(site).includes('iVBOR'), false, 'the picture is not sent with the text');
+    const res = await fetch(`${BASE}/api/site/logo`);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('content-type'), 'image/png');
+    assert.equal((await res.arrayBuffer()).byteLength, Buffer.from(png.split(',')[1], 'base64').length);
+    assert.equal((await api('DELETE', '/api/admin/site/logo', { token: admin })).status, 200);
+    assert.equal((await api('GET', '/api/site/logo')).status, 404);
+    assert.equal((await api('GET', '/api/site')).data.data.logoVersion, undefined);
+});
+
+test('Favicon: same rules as the logo, kept apart from it', async () => {
+    const signIn = async (body) => (await api('POST', '/api/auth/login', { body, ip: '203.0.113.98' })).data.token;
+    const admin = await signIn(ADMIN);
+    const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+    assert.equal((await api('GET', '/api/site/favicon')).status, 404);
+    assert.equal((await api('PUT', '/api/admin/site/favicon', { token: admin, body: { image: 'data:image/png;base64,AAAA' } })).status, 400);
+    const saved = await api('PUT', '/api/admin/site/favicon', { token: admin, body: { image: png } });
+    assert.equal(saved.status, 200);
+    const site = (await api('GET', '/api/site')).data.data;
+    assert.ok(site.faviconVersion);
+    assert.equal(site.logoVersion, undefined, 'the logo was not touched');
+    assert.equal(JSON.stringify(site).includes('iVBOR'), false);
+    const res = await fetch(`${BASE}/api/site/favicon`);
+    assert.equal(res.headers.get('content-type'), 'image/png');
+    assert.equal((await api('GET', '/api/site/logo')).status, 404);
+    assert.equal((await api('DELETE', '/api/admin/site/favicon', { token: admin })).status, 200);
+    assert.equal((await api('GET', '/api/site/favicon')).status, 404);
+});
+
+test('Permissions: nobody signed out gets in, roles stay inside their module, tax proofs need the private-records right', async () => {
+    const signIn = async (body) => (await api('POST', '/api/auth/login', { body, ip: '203.0.113.99' })).data.token;
+    const admin = await signIn(ADMIN);
+    const branch = (await api('POST', '/api/admin/core/branches', { token: admin, body: { code: 'PM', name: 'Perm Town', country: 'IN', currency: 'INR', timezone: 'Asia/Kolkata', weekend: [] } })).data.data;
+    const people = {};
+    for (const role of ['hr', 'recruiter', 'department_manager', 'sales', 'employee', 'finance_manager', 'accountant', 'viewer']) {
+        const user = { name: `P ${role}`, email: `perm.${role}@test.local`, password: 'CrmPassword123', role, branch: branch._id };
+        const made = (await api('POST', '/api/admin/users', { token: admin, body: user })).data.data;
+        const employee = (await api('POST', '/api/admin/hr/employees', { token: admin, body: { name: `P ${role}`, branch: branch._id, user: made._id, joinedOn: '2026-01-01' } })).data.data;
+        people[role] = { token: await signIn(user), userId: made._id, employee };
+    }
+    // Every admin address refuses a visitor who has not signed in.
+    const routers = ['crm', 'core', 'hr', 'fin', 'pay'].map((name) => [`/api/admin/${name}`, require(`../src/routes/${name}Routes`)]).concat([['/api/admin', require('../src/routes/adminRoutes')]]);
+    let checked = 0;
+    for (const [prefix, router] of routers) {
+        for (const layer of router.stack.filter((l) => l.route)) {
+            for (const method of Object.keys(layer.route.methods)) {
+                const url = prefix + layer.route.path.replace(/:\w+/g, '000000000000000000000000');
+                const res = await api(method.toUpperCase(), url, { body: method === 'get' || method === 'delete' ? undefined : {} });
+                assert.equal(res.status, 401, `${method.toUpperCase()} ${url} answered ${res.status} to a visitor`);
+                checked += 1;
+            }
+        }
+    }
+    assert.ok(checked > 250);
+
+    // A role without a module cannot read or change its records.
+    const getting = async (who, url) => (await api('GET', url, { token: people[who].token })).status;
+    for (const [who, url] of [['sales', '/api/admin/hr/employees'], ['sales', '/api/admin/pay/runs'], ['sales', '/api/admin/fin/meta'], ['employee', '/api/admin/crm/leads'], ['employee', '/api/admin/hr/register'],
+        ['employee', '/api/admin/fin/documents'], ['employee', '/api/admin/pay/runs'], ['viewer', '/api/admin/fin/bills'], ['viewer', '/api/admin/pay/loans'], ['recruiter', '/api/admin/fin/documents'],
+        ['recruiter', '/api/admin/pay/runs'], ['accountant', '/api/admin/hr/employees'], ['accountant', '/api/admin/crm/leads'], ['finance_manager', '/api/admin/hr/register'], ['department_manager', '/api/admin/pay/runs']]) {
+        assert.equal(await getting(who, url), 403, `${who} should not open ${url}`);
+    }
+    // Reading is not writing: a view-only grant cannot change anything.
+    assert.equal((await api('POST', '/api/admin/crm/leads', { token: people.viewer.token, body: { companyName: 'Nope' } })).status, 403);
+    assert.equal((await api('POST', '/api/admin/pay/loans', { token: people.accountant.token, body: {} })).status, 403);
+    assert.equal((await api('POST', '/api/admin/fin/documents', { token: people.viewer.token, body: {} })).status, 403);
+    assert.equal((await api('POST', '/api/admin/pay/runs/000000000000000000000000/approve', { token: people.hr.token })).status, 403);
+    assert.equal((await api('GET', '/api/admin/users', { token: admin })).status, 200);
+    assert.equal((await api('GET', '/api/admin/users', { token: people.hr.token })).status, 403);
+
+    // Tax declarations: HR (private-records right) decides them; a manager of the person, the recruiter and the administrator do not even see them.
+    const worker = people.employee;
+    const saved = await api('PUT', '/api/admin/hr/declarations', { token: worker.token, body: { year: 2026, items: [{ section: '80C', description: 'PPF', amount: 150000 }] } });
+    assert.equal(saved.status, 200);
+    const declaration = saved.data.data;
+    assert.equal((await api('POST', `/api/admin/hr/declarations/${declaration._id}/submit`, { token: worker.token })).status, 200);
+    await api('PATCH', `/api/admin/users/${worker.userId}`, { token: admin, body: { reportsTo: people.department_manager.userId } });
+    assert.equal(JSON.stringify((await api('GET', '/api/admin/hr/employees', { token: people.department_manager.token })).data).includes('P employee'), true, 'the manager does have this person on their team');
+    const waiting = async (who) => (await api('GET', '/api/admin/hr/declarations?year=2026', { token: people[who].token })).data.data.waiting.filter((w) => w._id === declaration._id).length;
+    assert.equal(await waiting('hr'), 1);
+    assert.equal(await waiting('department_manager'), 0, 'a manager sees their team for leave and attendance, not for tax proofs');
+    assert.equal(await waiting('recruiter'), 0);
+    assert.equal((await api('PATCH', `/api/admin/hr/declarations/${declaration._id}`, { token: people.department_manager.token, body: { status: 'verified' } })).status, 403);
+    assert.equal((await api('GET', `/api/admin/hr/declarations/${declaration._id}/items/${declaration.items?.[0]?._id}/proof`, { token: people.recruiter.token })).status, 404);
+    assert.equal((await api('PATCH', `/api/admin/hr/declarations/${declaration._id}`, { token: people.hr.token, body: { status: 'verified' } })).status, 200);
+});

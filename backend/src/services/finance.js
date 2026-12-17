@@ -69,6 +69,13 @@ const fiscalYear = (day, startMonth) => {
     return `${String(first).slice(2)}-${String(first + 1).slice(2)}`;
 };
 
+// The first day of the financial year that contains the day.
+const fyStart = (day, startMonth) => {
+    const year = Number(day.slice(0, 4));
+    const first = Number(day.slice(5, 7)) >= startMonth ? year : year - 1;
+    return `${first}-${String(startMonth).padStart(2, '0')}-01`;
+};
+
 const SERIES = { quote: 'QT', invoice: '', credit_note: 'CN' };
 // One unbroken series per branch, kind and financial year, such as IN/26-27/0001 or IN-CN/26-27/0001.
 const nextNumber = async (company, kind, day) => {
@@ -103,5 +110,5 @@ const findBranch = async (req, id) => {
 };
 
 module.exports = {
-    isCurrency, toMinor, fromMinor, major, computeTotals, defaultTaxType, companyFor, nextNumber, lockError, rateOn, inBase, branchFilter, findBranch,
+    isCurrency, fyStart, toMinor, fromMinor, major, computeTotals, defaultTaxType, companyFor, nextNumber, lockError, rateOn, inBase, branchFilter, findBranch,
 };

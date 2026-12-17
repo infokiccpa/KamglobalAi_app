@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSend } from '../useSend';
 import { useAdminData } from '../useAdminData';
+import { can, useSession } from '../session';
 import { PageTitle, Spinner, ErrorNote, Empty, Field, Badge } from '../AdminUi';
 import { label } from '../crm/shared';
 import { HR } from './shared';
@@ -79,7 +80,7 @@ const Start = ({ people, send }) => {
 
 const Feedback = () => {
     const { res, error, send } = useSend(`${HR}/feedback`);
-    const people = useAdminData(`${HR}/org`).data?.data || [];
+    const people = useAdminData(can(useSession()?.user, 'hrm', 'write') ? `${HR}/org` : null).data?.data || [];
     const view = res?.data;
     return (
         <>

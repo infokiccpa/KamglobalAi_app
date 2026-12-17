@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSend, readSheet } from '../useSend';
 import { can } from '../session';
-import { PageTitle, Spinner, ErrorNote, Empty, Badge } from '../AdminUi';
+import { PageTitle, Spinner, ErrorNote, Empty, Badge, Field } from '../AdminUi';
 import { showDay } from '../hr/shared';
 import { FIN, amt, useFinMeta } from './shared';
 
@@ -80,6 +80,29 @@ const Statement = ({ branch, edit }) => {
     );
 };
 
+const Rules = ({ branch, edit }) => {
+    const { res, error, send } = useSend(`${FIN}/bank-rules?branch=${branch}`);
+    const [form, setForm] = useState({ contains: '', note: '' });
+    const rules = res?.data || [];
+    return (
+        <section className="adm-card adm-form">
+            <h2>Rules for imported lines</h2>
+            <p className="adm-muted">When a statement line’s description contains these words, its note is filled in on import, so charges and interest are not left unmatched.</p>
+            <ErrorNote>{error}</ErrorNote>
+            <ul>{rules.map((r) => <li key={r._id}>“{r.contains}” → {r.note} {edit && <button type="button" className="adm-link" onClick={() => send(`${FIN}/bank-rules/${r._id}`, { method: 'DELETE' })}>Remove</button>}</li>)}</ul>
+            {edit && (
+                <>
+                    <div className="adm-grid">
+                        <Field label="Description contains"><input maxLength={60} value={form.contains} onChange={(e) => setForm((f) => ({ ...f, contains: e.target.value }))} /></Field>
+                        <Field label="Note to set"><input maxLength={200} value={form.note} onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))} /></Field>
+                    </div>
+                    <div className="adm-form-actions"><button type="button" className="adm-btn" disabled={!form.contains.trim() || !form.note.trim()} onClick={async () => { if (await send(`${FIN}/bank-rules`, { body: { branch, ...form } })) setForm({ contains: '', note: '' }); }}>Add rule</button></div>
+                </>
+            )}
+        </section>
+    );
+};
+
 const Bank = ({ user }) => {
     const meta = useFinMeta();
     const [branch, setBranch] = useState('');
@@ -89,6 +112,7 @@ const Bank = ({ user }) => {
             <PageTitle title="Bank reconciliation" sub="Check the statement against the money recorded." />
             {meta && <div className="adm-filters"><select aria-label="Branch" value={chosen} onChange={(e) => setBranch(e.target.value)}>{meta.branches.map((b) => <option key={b._id} value={b._id}>{b.name}</option>)}</select></div>}
             {chosen ? <Statement key={chosen} branch={chosen} edit={can(user, 'fin', 'write')} /> : <Spinner />}
+            {chosen && <Rules key={`rules-${chosen}`} branch={chosen} edit={can(user, 'fin', 'write')} />}
         </>
     );
 };

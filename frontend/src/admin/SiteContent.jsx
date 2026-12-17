@@ -5,6 +5,7 @@ import RowList from './fin/RowList';
 import { PageTitle, Spinner, ErrorNote, Field } from './AdminUi';
 import { founderProfile, executiveBoard } from '../data/leadershipContent';
 import { hrStats, hrTechnology } from '../data/hrWorkforce';
+import { apiUrl } from '../lib/api';
 
 const URL_BASE = '/api/admin/site';
 const FIGURES = { years: 'Years of experience', clients: 'Clients served', industries: 'Industries supported', countries: 'Countries in focus' };
@@ -25,6 +26,62 @@ const Part = ({ title, hint, name, value, send, children }) => {
             {saved && <p className="adm-success" role="status">Saved. It is on the website now.</p>}
             <div className="adm-form-actions"><button type="submit" className="adm-btn adm-btn--primary">Save</button></div>
         </form>
+    );
+};
+
+// Shrinks the picture so it can be sent, keeping any transparent background.
+// An icon is made square, with the picture centred and nothing cut off.
+const shrinkLogo = async (file, square) => {
+    const image = await createImageBitmap(file);
+    const scale = square ? Math.min(256 / image.width, 256 / image.height) : Math.min(1, 640 / image.width, 360 / image.height);
+    const canvas = document.createElement('canvas');
+    const [w, h] = [Math.max(1, Math.round(image.width * scale)), Math.max(1, Math.round(image.height * scale))];
+    canvas.width = square ? 256 : w;
+    canvas.height = square ? 256 : h;
+    canvas.getContext('2d').drawImage(image, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+    const png = canvas.toDataURL('image/png');
+    if (png.length <= 140000) return png;
+    const webp = canvas.toDataURL('image/webp', 0.9);
+    if (webp.startsWith('data:image/webp') && webp.length <= 140000) return webp;
+    throw new Error('This picture is too detailed. Use a simpler or smaller logo.');
+};
+
+const Picture = ({ field, title, intro, fallback, square, version, send }) => {
+    const [preview, setPreview] = useState('');
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [inputKey, setInputKey] = useState(0);
+    const shown = preview || (version ? apiUrl(`/api/site/${field}?v=${version}`) : fallback);
+    const choose = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        setError('');
+        setBusy(true);
+        try {
+            if (!/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error('Choose a PNG, JPG or WebP picture');
+            const image = await shrinkLogo(file, square);
+            if (await send(`${URL_BASE}/${field}`, { method: 'PUT', body: { image } })) setPreview(image);
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setBusy(false);
+            setInputKey((k) => k + 1);
+        }
+    };
+    const reset = async () => {
+        if (window.confirm('Go back to the built-in one?') && await send(`${URL_BASE}/${field}`, { method: 'DELETE' })) setPreview(fallback);
+    };
+    return (
+        <section className="adm-card adm-form">
+            <h2>{title}</h2>
+            <p className="adm-muted">{intro} A PNG with a clear background works best. It is shrunk before it is saved, and shows within a minute.</p>
+            <img src={shown} alt={`Current ${title.toLowerCase()}`} style={{ maxWidth: square ? 64 : 240, maxHeight: square ? 64 : 120, objectFit: 'contain', background: '#fff', padding: 8, borderRadius: 12 }} />
+            <ErrorNote>{error}</ErrorNote>
+            <div className="adm-form-actions">
+                <label className="adm-btn adm-btn--primary">{busy ? 'Saving…' : `Upload ${title.toLowerCase() === 'logo' ? 'a logo' : 'an icon'}`}<input key={inputKey} type="file" accept="image/png,image/jpeg,image/webp" hidden disabled={busy} onChange={choose} /></label>
+                {(version || preview) && <button type="button" className="adm-btn" onClick={reset}>Use the built-in one</button>}
+            </div>
+        </section>
     );
 };
 
@@ -127,6 +184,8 @@ const SiteContent = ({ user }) => {
             <ErrorNote>{error}</ErrorNote>
             {!data ? <Spinner /> : (
                 <fieldset className="adm-bare" disabled={!can(user, 'resources', 'write')}>
+                    <Picture field="logo" title="Logo" intro="Shown in the website header and footer, on the admin sign-in page and in the admin sidebar." fallback="/logo.png?v=7" version={data.logoVersion} send={send} />
+                    <Picture field="favicon" title="Browser tab icon" intro="The small icon in the browser tab and bookmarks, for the website and the admin panel. Use a square picture." fallback="/favicon-32x32.png?v=9" square version={data.faviconVersion} send={send} />
                     <Founder saved={data.founder} send={send} />
                     <Board saved={data.board} send={send} />
                     <Figures saved={data.stats} send={send} />

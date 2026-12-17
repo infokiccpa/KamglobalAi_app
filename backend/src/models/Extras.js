@@ -42,6 +42,8 @@ module.exports = {
         // Amounts in the smallest unit of the branch currency.
         settlement: [{ _id: false, name: need('Name each line', 80), amount: { type: Number, required: true } }],
         currency: String,
+        // The day the settlement was paid out; empty while it is still owed.
+        paidOn: { type: String, default: '' },
         status: { type: String, enum: ['open', 'closed'], default: 'open' },
     }, 'hr_exits'),
     Target: model('Target', {
