@@ -181,6 +181,24 @@ const applicationSchema = new mongoose.Schema({
         feedbackReminded: Boolean,
     }],
     notes: [noteSchema],
+    // What the AI said about the résumé against the job. Advice only; it never moves a candidate.
+    analysis: {
+        _id: false,
+        status: { type: String, enum: ['ok', 'failed'] },
+        failCode: String,
+        error: String,
+        score: { type: Number, min: 0, max: 100 },
+        verdict: { type: String, enum: ['strong', 'possible', 'weak'] },
+        matched: [String],
+        missing: [String],
+        summary: String,
+        experienceYears: Number,
+        questions: [String],
+        model: String,
+        jobHash: String,
+        at: Date,
+        byName: String,
+    },
     appliedAt: {
         type: Date,
         default: Date.now
@@ -197,6 +215,7 @@ applicationSchema.index({ appliedAt: -1 });
 applicationSchema.index({ email: 1 });
 applicationSchema.index({ phone: 1 });
 applicationSchema.index({ job: 1, status: 1 });
+applicationSchema.index({ job: 1, 'analysis.score': -1 });
 
 applicationSchema.set('toJSON', {
     transform: (_doc, ret) => {

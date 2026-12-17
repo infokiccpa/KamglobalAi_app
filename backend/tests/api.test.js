@@ -6,6 +6,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 const mongoose = require('mongoose');
+const http = require('node:http');
+const PDFDocument = require('pdfkit');
 
 const PORT = 5099;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -14,7 +16,39 @@ const ADMIN = { email: 'admin@test.local', password: 'SuperSecret123' };
 let mongo;
 let server;
 let workdir;
+let aiMock;
+const aiCalls = [];
+const AI_PORT = 5098;
 const ctx = {};
+
+// Stands in for the OpenAI service: the résumé text decides the answer.
+const startAiMock = () => new Promise((resolve) => {
+    aiMock = http.createServer((req, res) => {
+        let raw = '';
+        req.on('data', (c) => { raw += c; });
+        req.on('end', () => {
+            const body = JSON.parse(raw || '{}');
+            aiCalls.push({ auth: req.headers.authorization, body });
+            const content = body.messages?.[1]?.content || '';
+            const reply = (status, payload) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(payload)); };
+            if (content.includes('RATELIMITED')) return reply(429, {});
+            const msg = (text) => reply(200, { model: 'mock-model', choices: [{ message: { content: text } }] });
+            if (content.includes('GARBAGE')) return msg('not json at all');
+            const score = Number((content.match(/SCORE=(\d+)/) || [])[1] ?? 60);
+            return msg(JSON.stringify({ score, matched: ['Payroll'], missing: ['Kuwait labour law'], summary: 'Fits the role.', experienceYears: 3, questions: ['Tell us about a payroll error you fixed.'] }));
+        });
+    }).listen(AI_PORT);
+    aiMock.on('listening', resolve);
+});
+
+const pdfBuffer = (text) => new Promise((resolve) => {
+    const doc = new PDFDocument();
+    const parts = [];
+    doc.on('data', (d) => parts.push(d));
+    doc.on('end', () => resolve(Buffer.concat(parts)));
+    doc.fontSize(11).text(text);
+    doc.end();
+});
 
 const api = async (method, url, { token, body, form, ip } = {}) => {
     const headers = {};
@@ -77,6 +111,7 @@ const applicant = {
 };
 
 before(async () => {
+    await startAiMock();
     mongo = await MongoMemoryServer.create({ instance: { launchTimeout: 60000 } });
     workdir = fs.mkdtempSync(path.join(os.tmpdir(), 'kam-api-'));
     server = spawn(process.execPath, [path.resolve(__dirname, '../src/index.js')], {
@@ -91,6 +126,10 @@ before(async () => {
             ADMIN_PASSWORD: ADMIN.password,
             DATA_KEY: 'test-only-data-key-of-32-characters!!',
             MAIL_CAPTURE: '1',
+            OPENAI_API_KEY: 'sk-test-not-real',
+            OPENAI_BASE_URL: `http://127.0.0.1:${AI_PORT}/v1`,
+            CV_ANALYZER_CONSENT_OK: 'true',
+            CV_BULK_MAX: '3',
             EMAIL_USER: '',
             EMAIL_PASS: '',
             TRUST_PROXY: '1',
@@ -106,6 +145,7 @@ before(async () => {
 
 after(async () => {
     server?.kill();
+    aiMock?.close();
     await mongo?.stop();
     if (workdir) fs.rmSync(workdir, { recursive: true, force: true });
 });
@@ -2261,4 +2301,116 @@ test('Permissions: nobody signed out gets in, roles stay inside their module, ta
     assert.equal((await api('PATCH', `/api/admin/hr/declarations/${declaration._id}`, { token: people.department_manager.token, body: { status: 'verified' } })).status, 403);
     assert.equal((await api('GET', `/api/admin/hr/declarations/${declaration._id}/items/${declaration.items?.[0]?._id}/proof`, { token: people.recruiter.token })).status, 404);
     assert.equal((await api('PATCH', `/api/admin/hr/declarations/${declaration._id}`, { token: people.hr.token, body: { status: 'verified' } })).status, 200);
+});
+
+test('CV analyzer: one résumé, a whole job, ranked by score, advice only', async () => {
+    const admin = ctx.admin;
+    const reader = await api('POST', '/api/admin/users', { token: admin, body: { name: 'Only Reads', email: 'reads-cv@test.local', password: 'Password12345', role: 'viewer' } });
+    assert.equal(reader.status, 201);
+    const viewer = (await api('POST', '/api/auth/login', { body: { email: 'reads-cv@test.local', password: 'Password12345' } })).data.token;
+    const status = await api('GET', '/api/admin/applications/ai-status', { token: admin });
+    assert.equal(status.data.data.ready, true);
+
+    const job = (await api('POST', '/api/admin/jobs', { token: admin, body: { board: 'hr', title: 'Payroll Lead', location: 'Kuwait', experience: '3+ years', status: 'published', requirements: ['Payroll processing', 'Kuwait labour law'], description: 'Run monthly payroll.' } })).data.data;
+    const cvText = (extra) => `Asha K Rao. Email asha.secret@example.com Phone +91 98765 43210. Date of birth: 12 April 1998. Gender: Female. Payroll specialist with experience running monthly payroll for several hundred staff, statutory returns, reconciliations, vendor payments and audits across India and the Gulf. ${extra}`;
+    const apply = async (name, extra) => {
+        const form = new FormData();
+        Object.entries({ ...applicant, firstName: name, email: `${name.toLowerCase()}@example.com`, jobId: job._id }).forEach(([k, v]) => form.append(k, v));
+        form.append('resume', new Blob([await pdfBuffer(cvText(extra))], { type: 'application/pdf' }), 'cv.pdf');
+        form.append('degreeCertificate', new Blob(['%PDF-1.4 degree'], { type: 'application/pdf' }), 'degree.pdf');
+        assert.equal((await api('POST', '/api/applications', { form })).status, 201);
+        return (await api('GET', `/api/admin/applications?q=${name.toLowerCase()}@example.com`, { token: admin })).data.data[0];
+    };
+    const low = await apply('Lowa', 'SCORE=35');
+    const high = await apply('Higha', 'SCORE=88');
+    const mid = await apply('Midda', 'SCORE=61');
+    const bad = await apply('Badda', 'GARBAGE');
+    const scan = (await (async () => {
+        const form = new FormData();
+        Object.entries({ ...applicant, firstName: 'Scana', email: 'scana@example.com', jobId: job._id }).forEach(([k, v]) => form.append(k, v));
+        form.append('resume', new Blob([await pdfBuffer('x')], { type: 'application/pdf' }), 'cv.pdf');
+        form.append('degreeCertificate', new Blob(['%PDF-1.4 degree'], { type: 'application/pdf' }), 'degree.pdf');
+        await api('POST', '/api/applications', { form });
+        return (await api('GET', '/api/admin/applications?q=scana@example.com', { token: admin })).data.data[0];
+    })());
+
+    // Single analysis: the score is stored, nothing else about the candidate moves.
+    const one = await api('POST', `/api/admin/applications/${high._id}/analyze`, { token: admin });
+    assert.equal(one.status, 200, JSON.stringify(one.data));
+    assert.equal(one.data.data.analysis.score, 88);
+    assert.equal(one.data.data.analysis.verdict, 'strong');
+    assert.equal(one.data.data.status, 'pending', 'a score never moves the candidate');
+    const sent = aiCalls.at(-1);
+    assert.equal(sent.auth, 'Bearer sk-test-not-real');
+    const asked = JSON.stringify(sent.body);
+    for (const leak of ['asha.secret', '98765', '12 April', 'Female', 'Higha']) assert.equal(asked.includes(leak), false, `${leak} must not leave the server`);
+    assert.equal((await api('POST', `/api/admin/applications/${high._id}/analyze`, { token: admin })).status, 409, 'already has a current score');
+    assert.equal((await api('POST', `/api/admin/applications/${high._id}/analyze`, { token: admin, body: { force: true } })).status, 200);
+
+    // A reader without write rights, and a candidate with no readable text.
+    assert.equal((await api('POST', `/api/admin/applications/${low._id}/analyze`, { token: viewer })).status, 403);
+    assert.equal((await api('POST', `/api/admin/applications/${low._id}/analyze`)).status, 401);
+    const empty = await api('POST', `/api/admin/applications/${scan._id}/analyze`, { token: admin });
+    assert.equal(empty.status, 422);
+    assert.equal(empty.data.code, 'no_text');
+
+    // A whole job. The limit is 3 per run for this test, the scan is not retried, the garbled answer is stored as failed.
+    const before = (await api('GET', `/api/admin/jobs/${job._id}/analyze`, { token: admin })).data.data;
+    assert.equal(before.pending, 3, 'low, mid and bad still need a score; the scan cannot be read; high is done');
+    const run = await api('POST', `/api/admin/jobs/${job._id}/analyze`, { token: admin });
+    assert.equal(run.status, 202);
+    assert.equal(run.data.data.total, 3);
+    let state;
+    for (let i = 0; i < 50; i += 1) {
+        state = (await api('GET', `/api/admin/jobs/${job._id}/analyze`, { token: admin })).data.data;
+        if (!state.run?.running) break;
+        await new Promise((r) => setTimeout(r, 100));
+    }
+    assert.equal(state.run.done, 3);
+    assert.equal(state.run.failed, 1);
+    assert.equal(state.pending, 1, 'only the garbled one may be tried again');
+    assert.equal((await api('POST', `/api/admin/jobs/${job._id}/analyze`, { token: viewer })).status, 403);
+
+    // Ranking and filters.
+    const ranked = (await api('GET', `/api/admin/applications?job=${job._id}&sort=score`, { token: admin })).data.data;
+    assert.deepEqual(ranked.slice(0, 3).map((a) => a.analysis.score), [88, 61, 35]);
+    assert.equal(ranked[0].analysis.questions, undefined, 'the list stays light');
+    const min = (await api('GET', `/api/admin/applications?job=${job._id}&minScore=60`, { token: admin })).data.data;
+    assert.deepEqual(min.map((a) => a.analysis.score).sort(), [61, 88]);
+    assert.equal((await api('GET', `/api/admin/applications?job=${job._id}&analyzed=no`, { token: admin })).data.total, 2);
+    assert.equal(mid.status, 'pending');
+
+    // Changing the job's wording makes the old scores out of date.
+    const detail = async () => (await api('GET', `/api/admin/applications/${high._id}`, { token: admin })).data.data;
+    assert.equal((await detail()).analysis.stale, false);
+    assert.equal((await detail()).analysis.questions.length, 1);
+    await api('PUT', `/api/admin/jobs/${job._id}`, { token: admin, body: { requirements: ['Payroll processing', 'Kuwait labour law', 'Arabic'] } });
+    assert.equal((await detail()).analysis.stale, true);
+    const again = (await api('GET', `/api/admin/jobs/${job._id}/analyze`, { token: admin })).data.data;
+    assert.equal(again.pending, 4, 'every score is stale, plus the garbled one');
+
+    // The service being busy is told plainly and stored.
+    const busy = await apply('Busyy', 'RATELIMITED');
+    const slow = await api('POST', `/api/admin/applications/${busy._id}/analyze`, { token: admin });
+    assert.equal(slow.status, 502);
+    assert.equal(slow.data.code, 'busy');
+
+    const logs = (await api('GET', '/api/admin/core/audit?entity=candidate', { token: admin })).data;
+    assert.ok(JSON.stringify(logs).includes('analyze'));
+});
+
+test('CV analyzer: off without a key or without the notice switch', () => {
+    const cv = require('../src/services/cvAnalyzer');
+    const keep = { k: process.env.OPENAI_API_KEY, c: process.env.CV_ANALYZER_CONSENT_OK };
+    delete process.env.OPENAI_API_KEY;
+    assert.equal(cv.status().reason, 'key');
+    process.env.OPENAI_API_KEY = 'sk-x';
+    process.env.CV_ANALYZER_CONSENT_OK = '';
+    assert.equal(cv.status().reason, 'consent');
+    process.env.CV_ANALYZER_CONSENT_OK = 'true';
+    assert.equal(cv.status().ready, true);
+    Object.assign(process.env, { OPENAI_API_KEY: keep.k ?? '', CV_ANALYZER_CONSENT_OK: keep.c ?? '' });
+    const redacted = cv.redact('Mia Rose\nGender: F\nmia@x.io +44 7700 900123 https://linkedin.com/in/mia\nBuilt payroll.', { firstName: 'Mia', lastName: 'Rose' });
+    assert.equal(/Mia|Gender|mia@|7700|linkedin/i.test(redacted), false);
+    assert.match(redacted, /Built payroll/);
 });

@@ -143,7 +143,7 @@ Har phase ke baad: backend tests, lint, build, browser check (desktop aur phone)
 | 9 | Bulk stage, email, tag | Ban gaya |
 | 10 | Hiring request (requisition) | Ban gaya |
 | 11 | Employee referral | Ban gaya |
-| 12 | AI resume matching | **Nahi bana.** API key aur privacy text ka faisla chahiye. Bina key ke khali switch nahi banaya |
+| 12 | AI resume matching | **Bana (OpenAI).** Single aur job-wise bulk analyze, score ranking. Chalu karne ke liye `OPENAI_API_KEY` aur consent line ke baad `CV_ANALYZER_CONSENT_OK=true`. Dekho `docs/CV-ANALYZER-PLAN.md` |
 | 13 | Naukri/LinkedIn | Share link (`?source=`), CSV import aur JobPosting schema. Seedha API connection paid partner access ke bina nahi ho sakta |
 
 Faisle jo banate waqt liye: Super Admin apna banaya offer aur request khud approve kar sakta hai (warna akele owner wali company atak jaati). Candidate ke mail jo automatic hain (`interview_invite`) default mein band hain; "Send to candidate" button khud dabane par mail jaata hai. Offer ka Accept legal e-signature nahi hai; default offer template mein sign karne wali lines hain, HR settings mein badal sakte hain.

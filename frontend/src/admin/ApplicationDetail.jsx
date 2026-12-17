@@ -7,6 +7,7 @@ import HireCard from './hr/HireCard';
 import EmailBox from './core/EmailBox';
 import OfferCard from './recruit/OfferCard';
 import TalentCard from './recruit/TalentCard';
+import AnalysisCard from './recruit/AnalysisCard';
 import { PageTitle, Spinner, ErrorNote, Badge, Field } from './AdminUi';
 import { APP_STATUSES, INTERVIEW_MODES, INTERVIEW_OUTCOMES, INTERVIEW_ROUNDS, appStatusLabel, sourceLabel, boardLabel, feedbackLine, formatDate, serviceLineLabel } from './format';
 
@@ -148,6 +149,7 @@ const ApplicationDetail = ({ user }) => {
                     )}
                 </section>
                 {a.status === 'hired' && can(user, 'hrm', 'write') && <HireCard applicationId={a._id} />}
+                <AnalysisCard key={`ai-${id}`} application={a} editable={editable} onDone={reload} />
                 {editable && <TalentCard key={`talent-${id}`} application={a} busy={busy} onSave={update} />}
                 {editable && <OfferCard key={`offer-${id}`} application={a} onChange={reload} />}
                 {editable && <EmailBox key={id} type="application" id={id} onSent={reload} />}

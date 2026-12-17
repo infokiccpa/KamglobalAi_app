@@ -3,6 +3,8 @@ import { Link, useSearchParams } from './router';
 import { Download, Search, Kanban, Plus } from 'lucide-react';
 import AddCandidate from './recruit/AddCandidate';
 import BulkBar from './recruit/BulkBar';
+import BulkAnalyze from './recruit/BulkAnalyze';
+import { ScoreBadge } from './recruit/AnalysisCard';
 import { useAdminData } from './useAdminData';
 import { canEdit, downloadFile } from './session';
 import { PageTitle, Spinner, ErrorNote, Badge, Empty, Pager } from './AdminUi';
@@ -18,6 +20,9 @@ const ApplicationsAdmin = ({ user }) => {
         source: params.get('source') || '',
         tag: params.get('tag') || '',
         pool: params.get('pool') || '',
+        sort: params.get('sort') || '',
+        minScore: params.get('minScore') || '',
+        analyzed: params.get('analyzed') || '',
         page: params.get('page') || '',
     };
     const [term, setTerm] = useState(filters.q);
@@ -99,7 +104,21 @@ const ApplicationsAdmin = ({ user }) => {
                     <option value="">All jobs and general applications</option>
                     {(jobs.data?.data || []).map((j) => <option key={j._id} value={j._id}>{j.title} ({j.location})</option>)}
                 </select>
+                <select aria-label="Sort" value={filters.sort} onChange={(e) => setFilter('sort', e.target.value)}>
+                    <option value="">Newest first</option>
+                    <option value="score">Highest AI score first</option>
+                </select>
+                <select aria-label="Minimum AI score" value={filters.minScore} onChange={(e) => setFilter('minScore', e.target.value)}>
+                    <option value="">Any AI score</option>
+                    {[40, 50, 60, 70, 80].map((n) => <option key={n} value={n}>AI score {n}+</option>)}
+                </select>
+                <select aria-label="AI analysis" value={filters.analyzed} onChange={(e) => setFilter('analyzed', e.target.value)}>
+                    <option value="">Analyzed or not</option>
+                    <option value="yes">Analyzed</option>
+                    <option value="no">Not analyzed</option>
+                </select>
             </div>
+            {canEdit(user) && filters.job && <BulkAnalyze jobId={filters.job} onDone={reload} />}
             <ErrorNote>{error || exportError}</ErrorNote>
             {loading ? <Spinner /> : items.length === 0 ? (
                 <Empty title="No applications found">
@@ -120,13 +139,15 @@ const ApplicationsAdmin = ({ user }) => {
                                     )}
                                     <th scope="col">Candidate</th>
                                     <th scope="col">Role</th>
+                                    {filters.sort === 'score' && <th scope="col">Rank</th>}
                                     <th scope="col">Experience</th>
+                                    <th scope="col">AI score</th>
                                     <th scope="col">Status</th>
                                     <th scope="col">Applied</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {items.map((a) => (
+                                {items.map((a, i) => (
                                     <tr key={a._id}>
                                         {canEdit(user) && (
                                             <td>
@@ -142,7 +163,9 @@ const ApplicationsAdmin = ({ user }) => {
                                             {a.position}
                                             <span className="adm-sub">{boardLabel(a.board)}{a.location ? ` · ${a.location}` : ''}</span>
                                         </td>
+                                        {filters.sort === 'score' && <td>{a.analysis?.status === 'ok' ? (data.rankFrom || 0) + i + 1 : '—'}</td>}
                                         <td>{a.experience}</td>
+                                        <td><ScoreBadge analysis={a.analysis} /></td>
                                         <td><Badge value={a.status} label={appStatusLabel(a.status)} /></td>
                                         <td>{formatDate(a.appliedAt)}<span className="adm-sub">{sourceLabel(a.source)}</span></td>
                                     </tr>

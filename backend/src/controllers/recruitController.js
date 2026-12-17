@@ -49,7 +49,7 @@ const board = async (req, res) => {
     if (mongoose.isValidObjectId(req.query.job)) filter.job = req.query.job;
     if (SOURCES.includes(req.query.source)) filter.source = req.query.source;
     const items = await Application.find(filter).sort({ appliedAt: -1 }).limit(500)
-        .select('firstName lastName position experience source status stageHistory appliedAt rating').lean();
+        .select('firstName lastName position experience source status stageHistory appliedAt rating analysis.status analysis.score').lean();
     res.json({
         success: true,
         data: items.map(({ stageHistory, ...a }) => ({ ...a, since: stageHistory?.at(-1)?.at || a.appliedAt })),

@@ -63,7 +63,7 @@ const HiringBoard = ({ user }) => {
                                     <article key={p._id} className="crm-card" draggable={editable} onDragStart={(e) => e.dataTransfer.setData('text/plain', p._id)}>
                                         <Link to={`/admin/applications/${p._id}`}>{p.firstName} {p.lastName}</Link>
                                         <small>{p.position}</small>
-                                        <small>{[p.rating > 0 && '★'.repeat(p.rating), p.experience, sourceLabel(p.source), `${daysSince(p.since)}d here`].filter(Boolean).join(' · ')}</small>
+                                        <small>{[p.rating > 0 && '★'.repeat(p.rating), p.analysis?.status === 'ok' && `AI ${p.analysis.score}`, p.experience, sourceLabel(p.source), `${daysSince(p.since)}d here`].filter(Boolean).join(' · ')}</small>
                                         {editable && (
                                             <select aria-label={`Stage for ${p.firstName} ${p.lastName}`} value={p.status} onChange={(e) => move(p, e.target.value)}>
                                                 {APP_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}

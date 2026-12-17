@@ -10,6 +10,7 @@ const { notifyApplication } = require('../utils/mailer');
 const { interviewInvite, applicationStatus } = require('../services/customerMail');
 const User = require('../models/User');
 const { toUser } = require('../services/notify');
+const cvAnalyzer = require('../services/cvAnalyzer');
 
 const RESUME_ROOT = path.resolve('uploads', 'resumes');
 const DOC_ROOT = path.resolve('uploads', 'documents');
@@ -243,6 +244,9 @@ const buildFilter = (query) => {
     if (query.job && mongoose.isValidObjectId(query.job)) filter.job = query.job;
     if (query.tag) filter.tags = String(query.tag).trim().toLowerCase().slice(0, 30);
     if (query.pool === '1') filter.inPool = true;
+    if (Number(query.minScore) > 0) filter['analysis.score'] = { $gte: Math.min(100, Number(query.minScore)) };
+    if (query.analyzed === 'no') filter['analysis.status'] = { $ne: 'ok' };
+    if (query.analyzed === 'yes') filter['analysis.status'] = 'ok';
     if (query.q) {
         const re = new RegExp(escapeRegex(String(query.q).slice(0, 80)), 'i');
         filter.$or = [
@@ -268,21 +272,35 @@ const getApplications = async (req, res) => {
     const filter = buildFilter(req.query);
     const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 25));
     const page = Math.max(1, Number(req.query.page) || 1);
-    const [total, items] = await Promise.all([
+    const order = req.query.sort === 'score' ? { 'analysis.score': -1, appliedAt: -1 } : { appliedAt: -1 };
+    const [total, found] = await Promise.all([
         Application.countDocuments(filter),
-        Application.find(filter).sort({ appliedAt: -1 }).skip((page - 1) * limit).limit(limit).select('-notes'),
+        Application.find(filter).sort(order).skip((page - 1) * limit).limit(limit).select('-notes'),
     ]);
-    res.json({ success: true, total, page, pages: Math.max(1, Math.ceil(total / limit)), data: items });
+    // A score is out of date when the job's wording has changed since it was made.
+    const ids = [...new Set(found.filter((a) => a.analysis?.status === 'ok' && a.job).map((a) => String(a.job)))];
+    const jobs = new Map((ids.length ? await Job.find({ _id: { $in: ids } }) : []).map((j) => [String(j._id), j]));
+    const items = found.map((a) => {
+        const o = a.toJSON();
+        if (o.analysis?.status === 'ok') {
+            o.analysis.stale = cvAnalyzer.isStale(o.analysis, jobs.get(String(a.job)));
+            delete o.analysis.questions;
+        }
+        return o;
+    });
+    res.json({ success: true, total, page, pages: Math.max(1, Math.ceil(total / limit)), rankFrom: (page - 1) * limit, data: items });
 };
 
 // @route   GET /api/admin/applications/:id
 const getApplication = async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ success: false, error: 'Application not found' });
-    const application = await Application.findById(req.params.id).populate('job', 'title location board status serviceLine');
+    const application = await Application.findById(req.params.id).populate('job', 'title location board status serviceLine experience department summary description requirements');
     if (!application) return res.status(404).json({ success: false, error: 'Application not found' });
     // Earlier applications of the same person, so nobody is assessed twice without knowing.
     const others = await sameCandidate(application.email, application.phone, application._id);
-    res.json({ success: true, data: application, others });
+    const data = application.toJSON();
+    if (data.analysis?.status === 'ok') data.analysis.stale = cvAnalyzer.isStale(data.analysis, application.job);
+    res.json({ success: true, data, others });
 };
 
 // @route   PATCH /api/admin/applications/:id
