@@ -184,7 +184,7 @@ const SiteContent = ({ user }) => {
             <ErrorNote>{error}</ErrorNote>
             {!data ? <Spinner /> : (
                 <fieldset className="adm-bare" disabled={!can(user, 'resources', 'write')}>
-                    <Picture field="logo" title="Logo" intro="Shown in the website header and footer, on the admin sign-in page and in the admin sidebar." fallback="/logo.png?v=7" version={data.logoVersion} send={send} />
+                    <Picture field="logo" title="Logo" intro="Shown in the website header and footer, on the admin sign-in page and in the admin sidebar." fallback="/logo.png?v=9" version={data.logoVersion} send={send} />
                     <Picture field="favicon" title="Browser tab icon" intro="The small icon in the browser tab and bookmarks, for the website and the admin panel. Use a square picture." fallback="/favicon-32x32.png?v=9" square version={data.faviconVersion} send={send} />
                     <Founder saved={data.founder} send={send} />
                     <Board saved={data.board} send={send} />

@@ -203,7 +203,7 @@ const JobDetail = ({ job, sample }) => {
         description: job.description || job.summary || `${job.title} in ${job.location}.`,
     };
     const meta = [
-        [Briefcase, 'Service line', { technology: 'IT & Technology', 'it-technology': 'IT & Technology', operations: 'Outsourcing Solutions', 'business-outsourcing': 'Outsourcing Solutions', hr: 'HR Solutions', 'hr-solutions': 'HR Solutions', 'ai-media-creative': 'Digital AI Media & Marketing', edtech: 'EdTech' }[job.serviceLine]],
+        [Briefcase, 'Service line', { technology: 'IT & Technology Solutions & Services', 'it-technology': 'IT & Technology Solutions & Services', operations: 'Outsourcing Solutions & Services', 'business-outsourcing': 'Outsourcing Solutions & Services', hr: 'HR Solutions & Services', 'hr-solutions': 'HR Solutions & Services', 'ai-media-creative': 'Digital AI Media & Marketing Solutions', edtech: 'EdTech Products & Solutions' }[job.serviceLine]],
         [MapPin, 'Location', job.location],
         [Briefcase, 'Experience / eligibility', job.experience],
         [Clock, 'Employment type', job.type],

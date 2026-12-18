@@ -5,6 +5,8 @@ import { Seo, PageHero, Section, CardGrid, CtaBand } from '../components/page/Pa
 import { contactLink } from '../data/links';
 import { apiUrl, request } from '../lib/api';
 
+const COMPANY_PROFILE_PDF = '/downloads/KAM-Global-Group-Company-Profile.pdf';
+
 const caseStudies = [
     {
         image: '/images/products/learnx-app.webp',
@@ -37,11 +39,11 @@ const caseStudies = [
 
 const profile = [
     { icon: Building2, title: 'About us', desc: 'Who we are, how we work and our leadership.', to: '/about', cta: 'Read more' },
-    { icon: Code2, title: 'IT & Technology', desc: 'Software, cloud, quality, security and support.', to: '/services/it-technology', cta: 'Explore IT services' },
-    { icon: Clapperboard, title: 'Digital AI Media & Marketing', desc: 'Brand, video, design and content from an agreed brief.', to: '/services/ai-media-creative', cta: 'Explore media & marketing' },
-    { icon: Globe, title: 'Outsourcing Solutions', desc: 'AI outsourcing, AI media, customer experience, sales support, BPO and virtual assistance.', to: '/services/business-outsourcing', cta: 'Explore outsourcing' },
-    { icon: Users, title: 'HR Solutions', desc: 'Recruitment, staffing, payroll administration and HR systems for employers.', to: '/services/hr-solutions', cta: 'Explore HR services' },
-    { icon: BookOpen, title: 'Products', desc: 'LearnX, EduAiTutors and AI-Powered LMS.', to: '/products', cta: 'View products' },
+    { icon: Code2, title: 'IT & Technology Solutions & Services', desc: 'Software, apps, cloud, DevOps, QA and cybersecurity.', to: '/services/it-technology', cta: 'Explore IT services' },
+    { icon: Globe, title: 'Outsourcing Solutions & Services', desc: 'IT, AI and BPO teams — CX, sales, finance ops and BOT.', to: '/services/business-outsourcing', cta: 'Explore outsourcing' },
+    { icon: Clapperboard, title: 'Digital AI Media & Marketing Solutions', desc: 'AI-powered brand, design, video and digital marketing.', to: '/services/ai-media-creative', cta: 'Explore media & marketing' },
+    { icon: Users, title: 'HR Solutions & Services', desc: 'Recruitment, staffing, payroll administration and HR systems.', to: '/services/hr-solutions', cta: 'Explore HR services' },
+    { icon: BookOpen, title: 'EdTech Products & Solutions', desc: 'LMS, school ERP, LearnX and EduAiTutors.', to: '/services/edtech', cta: 'Explore EdTech' },
     { icon: BookOpen, title: 'Glossary', desc: 'Plain-English definitions of BPO, RPO, BOT, ATS, HRMS and other terms.', to: '/resources/glossary', cta: 'Read the glossary' },
     { icon: Briefcase, title: 'Careers', desc: 'Open roles and life at KAM Global AI.', to: '/careers', cta: 'See careers' },
 ];
@@ -52,7 +54,15 @@ const PublishedFiles = () => {
     useEffect(() => {
         let live = true;
         request('/api/resources')
-            .then((res) => { if (live) setItems(res.data || []); })
+            .then((res) => {
+                if (!live) return;
+                const files = (res.data || []).filter((item) => {
+                    const title = String(item.title || '').toLowerCase();
+                    const name = String(item.originalName || '').toLowerCase();
+                    return !title.includes('company profile') && !name.includes('company_profile');
+                });
+                setItems(files);
+            })
             .catch(() => {});
         return () => { live = false; };
     }, []);
@@ -122,7 +132,7 @@ const Resources = () => (
     <div className="pg-page">
         <Seo
             title="Resources & Case Studies | KAM Global AI"
-            description="Explore KAM Global AI case studies, company information and an overview of our services and products."
+            description="Download the KAM Global AI company profile and explore case studies, services and product information."
             path="/resources"
             crumbs={[{ label: 'Home', to: '/' }, { label: 'Resources', to: '/resources' }]}
         />
@@ -131,13 +141,41 @@ const Resources = () => (
             crumbs={[{ label: 'Home', to: '/' }, { label: 'Resources' }]}
             eyebrow="Resources"
             title="Ideas and Resources for Better Delivery Decisions"
-            sub="Project stories and company information to help you understand how we work."
-            body="Every case study reflects actual work and verified details. Internal products are labelled clearly and are not presented as client engagements."
-            primary={{ label: 'View Case Studies', to: '/resources/case-studies' }}
+            sub="Company profile, project stories and capability pages to help you understand how we work."
+            body="Start with the company profile PDF, then explore case studies and service pages. Internal products are labelled clearly and are not presented as client engagements."
+            primary={{ label: 'Download Company Profile', to: '#company-profile' }}
             secondary={{ label: 'Contact Our Team', to: contactLink('General Enquiry') }}
             image="/images/pages/pg-resources-hero.webp"
             imageAlt="Editorial-style professional workspace with notebook, laptop, and architecture sketches"
         />
+
+        <Section
+            id="company-profile"
+            tone="cream"
+            eyebrow="Company Profile"
+            title="KAM Global Group Company Profile"
+            intro="The official overview of who we are, our five service divisions, delivery hubs and engagement models."
+        >
+            <div className="res-files">
+                <li>
+                    <FileDown size={20} aria-hidden="true" />
+                    <div>
+                        <strong>KAM Global Groups Company Profile (V3)</strong>
+                        <span>Document</span>
+                        <p>Technology That Moves Business Forward — five divisions, global delivery model, and how we engage.</p>
+                    </div>
+                    <a
+                        className="pg-btn pg-btn--navy"
+                        href={COMPANY_PROFILE_PDF}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        download
+                    >
+                        View / Download PDF
+                    </a>
+                </li>
+            </div>
+        </Section>
 
         <Section
             id="case-studies"
@@ -154,9 +192,9 @@ const Resources = () => (
         <PublishedArticles />
 
         <Section
-            id="company-profile"
-            tone="cream"
-            eyebrow="Company Profile"
+            id="capabilities"
+            tone="soft"
+            eyebrow="Explore further"
             title="Understand Our Capabilities"
             intro="Start with the area you need. Each page explains what we offer and how to begin."
         >
@@ -167,7 +205,7 @@ const Resources = () => (
             title="Looking for Something Specific?"
             text="Tell us what you need — a capability overview, a product demo, or a project discussion."
             primary={{ label: 'Contact Our Team', to: contactLink('General Enquiry') }}
-            secondary={{ label: 'Explore IT Services', to: '/services' }}
+            secondary={{ label: 'Explore Services', to: '/services' }}
         />
     </div>
 );

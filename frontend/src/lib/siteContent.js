@@ -34,7 +34,7 @@ export const filled = (object = {}) => Object.fromEntries(Object.entries(object)
 // The logo staff uploaded, or the built-in one until they do. Used by the website and the admin panel.
 export const useLogo = () => {
     const { logoVersion } = useSite();
-    return logoVersion ? apiUrl(`/api/site/logo?v=${logoVersion}`) : '/logo.png?v=7';
+    return logoVersion ? apiUrl(`/api/site/logo?v=${logoVersion}`) : '/logo.png?v=9';
 };
 
 // The browser-tab icon staff uploaded replaces the built-in links once the site text has loaded.

@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { serviceCatalogue } from '../data/services/catalog';
 import { divisionScenes } from '../data/services/divisionScenes';
@@ -51,40 +51,53 @@ const reasons = [
 ];
 
 const Services = () => {
+    const navigate = useNavigate();
     const [params, setParams] = useSearchParams();
     const query = params.get('q') || '';
     const divisionFilter = params.get('division') || 'all';
     const [draft, setDraft] = useState(query);
+    const [dropdownOpen, setDropdownOpen] = useState(false);
+    const searchWrapRef = useRef(null);
+
+    const allServiceItems = useMemo(() => (
+        serviceCatalogue.flatMap((division) => (
+            division.categories.map((category) => {
+                const capabilities = category.groups?.flatMap((g) => g.items) || category.capabilities || [];
+                return {
+                    key: `${division.id}/${category.id}`,
+                    title: category.title,
+                    desc: category.summary,
+                    icon: category.icon || division.icon,
+                    tag: division.title,
+                    to: `/services/${division.id}/${category.id}`,
+                    cta: 'Open service page',
+                    secondaryTo: contactLink(category.title, division.enquiryType),
+                    secondaryCta: 'Plan with KAM',
+                    points: capabilities.slice(0, 3),
+                    capabilities,
+                    note: category.note,
+                    haystack: `${division.title} ${category.title} ${category.summary} ${capabilities.join(' ')}`.toLowerCase(),
+                };
+            })
+        ))
+    ), []);
+
+    const liveSuggestions = useMemo(() => {
+        const needle = draft.trim().toLowerCase();
+        if (needle.length < 2) return [];
+        return allServiceItems
+            .filter((item) => item.haystack.includes(needle))
+            .slice(0, 8);
+    }, [allServiceItems, draft]);
 
     const results = useMemo(() => {
         const needle = query.trim().toLowerCase();
-        return serviceCatalogue.flatMap((division) => {
-            if (divisionFilter !== 'all' && division.id !== divisionFilter) return [];
-            return division.categories
-                .filter((category) => {
-                    if (!needle) return true;
-                    const haystack = `${division.title} ${category.title} ${category.summary} ${(category.capabilities || []).join(' ')} ${(category.groups || []).flatMap((g) => g.items).join(' ')}`.toLowerCase();
-                    return haystack.includes(needle);
-                })
-                .map((category) => {
-                    const capabilities = category.groups?.flatMap((g) => g.items) || category.capabilities || [];
-                    return {
-                        key: `${division.id}/${category.id}`,
-                        title: category.title,
-                        desc: category.summary,
-                        icon: category.icon || division.icon,
-                        tag: division.title,
-                        to: `/services/${division.id}/${category.id}`,
-                        cta: 'Open service page',
-                        secondaryTo: contactLink(category.title, division.enquiryType),
-                        secondaryCta: 'Plan with KAM',
-                        points: capabilities.slice(0, 3),
-                        capabilities,
-                        note: category.note,
-                    };
-                });
+        return allServiceItems.filter((item) => {
+            if (divisionFilter !== 'all' && !item.key.startsWith(`${divisionFilter}/`)) return false;
+            if (!needle) return true;
+            return item.haystack.includes(needle);
         });
-    }, [query, divisionFilter]);
+    }, [allServiceItems, query, divisionFilter]);
 
     const applySearch = (event) => {
         event.preventDefault();
@@ -92,6 +105,14 @@ const Services = () => {
         if (draft.trim()) next.set('q', draft.trim());
         else next.delete('q');
         setParams(next, { replace: true });
+        setDropdownOpen(false);
+        document.getElementById('service-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    const pickSuggestion = (item) => {
+        setDraft(item.title);
+        setDropdownOpen(false);
+        navigate(item.to);
     };
 
     const setDivision = (id) => {
@@ -100,6 +121,14 @@ const Services = () => {
         else next.set('division', id);
         setParams(next, { replace: true });
     };
+
+    useEffect(() => {
+        const onPointerDown = (event) => {
+            if (!searchWrapRef.current?.contains(event.target)) setDropdownOpen(false);
+        };
+        document.addEventListener('pointerdown', onPointerDown);
+        return () => document.removeEventListener('pointerdown', onPointerDown);
+    }, []);
 
     return (
         <div className="pg-page">
@@ -166,17 +195,51 @@ const Services = () => {
             </Section>
 
             <Section id="catalogue" tone="white" eyebrow="Catalogue" title="Find a service" align="left">
-                <form className="sv-search" onSubmit={applySearch}>
+                <form className="sv-search" onSubmit={applySearch} autoComplete="off">
                     <label htmlFor="service-search">Search services</label>
-                    <div>
-                        <Search size={18} aria-hidden="true" />
-                        <input
-                            id="service-search"
-                            value={draft}
-                            onChange={(event) => setDraft(event.target.value)}
-                            placeholder="Try QA, payroll, LearnX, video"
-                        />
-                        <button type="submit">Search</button>
+                    <div className="sv-search-wrap" ref={searchWrapRef}>
+                        <div className="sv-search-bar">
+                            <Search size={18} aria-hidden="true" />
+                            <input
+                                id="service-search"
+                                value={draft}
+                                onChange={(event) => {
+                                    setDraft(event.target.value);
+                                    setDropdownOpen(true);
+                                }}
+                                onFocus={() => setDropdownOpen(true)}
+                                placeholder="Try QA, payroll, LearnX, video"
+                                aria-autocomplete="list"
+                                aria-expanded={dropdownOpen && liveSuggestions.length > 0}
+                                aria-controls="service-search-results"
+                            />
+                            <button type="submit">Search</button>
+                        </div>
+                        {dropdownOpen && draft.trim().length >= 2 && (
+                            <div
+                                id="service-search-results"
+                                className="sv-search-dropdown"
+                                role="listbox"
+                                aria-label="Matching services"
+                            >
+                                {liveSuggestions.length === 0 ? (
+                                    <p className="sv-search-empty">No matching services. Try another keyword.</p>
+                                ) : (
+                                    liveSuggestions.map((item) => (
+                                        <button
+                                            key={item.key}
+                                            type="button"
+                                            className="sv-search-option"
+                                            role="option"
+                                            onClick={() => pickSuggestion(item)}
+                                        >
+                                            <strong>{item.title}</strong>
+                                            <span>{item.tag}</span>
+                                        </button>
+                                    ))
+                                )}
+                            </div>
+                        )}
                     </div>
                 </form>
                 <div className="sv-filters" role="group" aria-label="Filter by division">
@@ -192,23 +255,34 @@ const Services = () => {
                         </button>
                     ))}
                 </div>
-                <ServiceStackExplorer
-                    items={results}
-                    emptyLabel="No services match that search. Clear the words or choose another division."
-                />
+                <div id="service-results">
+                    <ServiceStackExplorer
+                        items={results}
+                        emptyLabel="No services match that search. Clear the words or choose another division."
+                    />
+                </div>
             </Section>
 
             <Section id="approach" tone="soft" eyebrow="Delivery" title="How an engagement runs" align="left">
                 <Steps steps={approach} />
             </Section>
 
-            <Section id="industries" tone="white" eyebrow="Industries" title="Industries we support" intro="The same five divisions are shaped around the sector you work in.">
+            <Section id="industries" tone="white" eyebrow="Industries" title="Explore by Industry" intro="The same five divisions are shaped around the sector you work in.">
+                <ul className="sv-industry-names" aria-label="Industries at a glance">
+                    {industries.map((industry) => (
+                        <li key={industry.slug}>
+                            <Link to={`/industries/${industry.slug}`}>{industry.name}</Link>
+                        </li>
+                    ))}
+                </ul>
                 <CardGrid
                     cols={3}
                     items={industries.slice(0, 6).map((industry) => ({
                         title: industry.name,
                         desc: industry.cardDesc,
                         icon: industry.icon,
+                        image: industry.image,
+                        alt: industry.alt,
                         to: `/industries/${industry.slug}`,
                         cta: 'View industry',
                     }))}

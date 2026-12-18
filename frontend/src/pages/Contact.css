@@ -1234,6 +1234,117 @@
     margin-bottom: 26px;
 }
 
+.con-follow {
+    margin: 0 0 22px;
+}
+
+.con-follow-title {
+    margin: 0 0 10px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--con-ink, #0c213d);
+}
+
+.con-follow-row {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+}
+
+.con-follow-row a {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    border: 1px solid var(--con-border);
+    background: #fff;
+    color: #0c213d;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.con-follow-row a:hover,
+.con-follow-row a:focus-visible {
+    background: #0c213d;
+    border-color: #0c213d;
+    color: #fff;
+    outline: none;
+}
+
+.con-subject-multi {
+    display: grid;
+    gap: 14px;
+    max-height: 280px;
+    overflow: auto;
+    padding: 12px;
+    border: 1px solid var(--con-border);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.con-subjects.is-invalid .con-subject-multi {
+    border-color: #d64545;
+    box-shadow: 0 0 0 3px rgba(214, 69, 69, 0.12);
+}
+
+.con-subject-group-label {
+    margin: 0 0 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgba(12, 33, 61, 0.55);
+}
+
+.con-subject-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.con-subject-chip {
+    padding: 7px 11px;
+    border: 1px solid rgba(12, 33, 61, 0.14);
+    border-radius: 999px;
+    background: #f6f8fb;
+    color: #0c213d;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.con-subject-chip.is-on,
+.con-subject-chip[aria-pressed='true'] {
+    background: #0c213d;
+    border-color: #0c213d;
+    color: #fff;
+}
+
+.con-custom-service {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.con-custom-service label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #0c213d;
+}
+
+.con-custom-service input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--con-border);
+    border-radius: 12px;
+    font: inherit;
+}
+
 .con-quick {
     list-style: none;
     margin: 0 0 26px;

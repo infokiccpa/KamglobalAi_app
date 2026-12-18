@@ -216,7 +216,7 @@ const useNow = (intervalMs = 30000) => {
 const enquiryCards = [
     { icon: Code2, title: 'Clients: technology', desc: 'Software, cloud, quality, security and support for your organisation.', type: 'Technology Services' },
     { icon: Globe2, title: 'Clients: outsourcing', desc: 'IT and software, AI outsourcing, digital AI media, customer support, sales, and back office.', type: 'Global Outsourcing' },
-    { icon: UserSearch, title: 'Clients: HR Solutions', desc: 'Recruitment, contract staffing, payroll administration and HR systems for employers.', type: 'HR & Workforce' },
+    { icon: UserSearch, title: 'Clients: HR Solutions & Services', desc: 'Recruitment, contract staffing, payroll administration and HR systems for employers.', type: 'HR & Workforce' },
     { icon: UserPlus, title: 'Clients: hiring request', desc: 'Tell us the roles, skills and locations you need filled.', type: 'Request Talent' },
     { icon: GraduationCap, title: 'Clients: product demo', desc: 'LearnX.school, EduAiTutors, AI-Powered LMS, or Kam Global HR.', type: 'Product Demo' },
     { icon: Handshake, title: 'Partners', desc: 'A delivery or commercial partnership. This is not a job application.', type: 'Partnership' },
@@ -242,7 +242,7 @@ const rotatingTopics = [
 
 const subjectGroups = [
     {
-        label: 'IT & Technology',
+        label: 'IT & Technology Solutions & Services',
         options: [
             'Custom Software Development',
             'Mobile App Development',
@@ -260,17 +260,7 @@ const subjectGroups = [
         ],
     },
     {
-        label: 'Digital AI Media & Marketing',
-        options: [
-            'Digital Marketing & Creative',
-            'Content and creative',
-            'Video and motion',
-            'SEO and campaign support',
-            'Marketing operations',
-        ],
-    },
-    {
-        label: 'Global Outsourcing',
+        label: 'Outsourcing Solutions & Services',
         options: [
             'Global Outsourcing',
             'Philippines Operations',
@@ -284,7 +274,17 @@ const subjectGroups = [
         ],
     },
     {
-        label: 'HR & Workforce',
+        label: 'Digital AI Media & Marketing Solutions',
+        options: [
+            'Digital Marketing & Creative',
+            'Content and creative',
+            'Video and motion',
+            'SEO and campaign support',
+            'Marketing operations',
+        ],
+    },
+    {
+        label: 'HR Solutions & Services',
         options: [
             'Recruitment',
             'Contract Staffing',
@@ -294,6 +294,17 @@ const subjectGroups = [
             'Candidate registration',
             'Overseas hiring help',
             'HR Partnership',
+        ],
+    },
+    {
+        label: 'EdTech Products & Solutions',
+        options: [
+            'LearnX',
+            'EduAiTutors',
+            'AI-Powered LMS',
+            'EdTech consulting',
+            'Custom LMS development',
+            'School ERP development',
         ],
     },
     {
@@ -311,6 +322,7 @@ const subjectGroups = [
             'Kam Global HR',
             'Partnership',
             'Careers',
+            'Customised service',
             'Other',
         ],
     },
@@ -318,9 +330,15 @@ const subjectGroups = [
 
 const SUBJECT_OPTIONS = subjectGroups.flatMap((g) => g.options);
 
+const PROJECT_SIZES = [
+    'Single/customised service',
+    'Multiple services',
+    'Dedicated team',
+];
+
 const jumpLinks = [
-    { href: '#enquiry-types', label: 'Enquiry Types' },
     { href: '#form', label: 'Contact Form' },
+    { href: '#enquiry-types', label: 'Enquiry Types' },
     { href: '#next', label: 'What Happens Next' },
     { href: '#offices', label: 'Offices' },
     { href: '#faq', label: 'FAQ' },
@@ -347,7 +365,7 @@ const nextSteps = [
     { icon: MessageSquare, title: 'We follow up', desc: 'We reply with the next step for your enquiry.' },
 ];
 
-const REQUIRED_FIELDS = ['name', 'email', 'enquiryType', 'subject', 'message', 'consent'];
+const REQUIRED_FIELDS = ['name', 'email', 'enquiryType', 'subjects', 'message', 'consent'];
 
 const Eyebrow = ({ children, center, lines = true }) => (
     <div className={`con-eyebrow${center ? ' con-eyebrow-center' : ''}`}>
@@ -999,7 +1017,9 @@ const Contact = () => {
     const [searchParams] = useSearchParams();
     const requestedSubject = searchParams.get('subject') || '';
     const requestedType = searchParams.get('type') || '';
+    const requestedProjectSize = searchParams.get('projectSize') || '';
     const initialType = ENQUIRY_TYPES.includes(requestedType) ? requestedType : '';
+    const initialProjectSize = PROJECT_SIZES.includes(requestedProjectSize) ? requestedProjectSize : '';
     const [openFaqIndex, setOpenFaqIndex] = useState(0);
     const [copied, setCopied] = useState('');
     const now = useNow();
@@ -1010,7 +1030,9 @@ const Contact = () => {
         company: '',
         country: '',
         enquiryType: initialType,
-        subject: requestedSubject,
+        projectSize: initialProjectSize,
+        subjects: requestedSubject ? [requestedSubject] : [],
+        customService: '',
         startDate: '',
         message: '',
         consent: false,
@@ -1030,13 +1052,17 @@ const Contact = () => {
 
     const completed = REQUIRED_FIELDS.filter((key) => {
         const value = formData[key];
-        return typeof value === 'boolean' ? value : value.trim() !== '';
+        if (typeof value === 'boolean') return value;
+        if (Array.isArray(value)) return value.length > 0;
+        return String(value || '').trim() !== '';
     }).length;
 
     const messageRef = useRef(null);
     const emailValid = EMAIL_PATTERN.test(formData.email.trim());
     const aboutDone = formData.name.trim() !== '' && emailValid;
-    const requirementDone = Boolean(formData.enquiryType && formData.subject && formData.message.trim());
+    const subjectsDone = formData.subjects.length > 0
+        && (!formData.subjects.includes('Customised service') || formData.customService.trim() !== '');
+    const requirementDone = Boolean(formData.enquiryType && subjectsDone && formData.message.trim());
     const formSteps = [
         { label: 'About you', done: aboutDone },
         { label: 'Your requirement', done: requirementDone },
@@ -1077,9 +1103,23 @@ const Contact = () => {
         setFormData((prev) => ({
             ...prev,
             enquiryType: type,
-            subject: prev.subject || type,
+            subjects: prev.subjects.length ? prev.subjects : [type],
         }));
         document.getElementById('form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    const toggleSubject = (option) => {
+        setMissingField((prev) => (prev === 'subjects' ? '' : prev));
+        setFormData((prev) => {
+            const selected = prev.subjects.includes(option)
+                ? prev.subjects.filter((item) => item !== option)
+                : [...prev.subjects, option];
+            return {
+                ...prev,
+                subjects: selected,
+                customService: selected.includes('Customised service') ? prev.customService : '',
+            };
+        });
     };
 
     const copyText = async (key, text, fallbackHref) => {
@@ -1096,12 +1136,22 @@ const Contact = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        const missing = !formData.enquiryType ? 'enquiryType' : !formData.subject ? 'subject' : '';
+        const missing = !formData.enquiryType
+            ? 'enquiryType'
+            : formData.subjects.length === 0
+              ? 'subjects'
+              : formData.subjects.includes('Customised service') && !formData.customService.trim()
+                ? 'customService'
+                : '';
         if (missing) {
-            setMissingField(missing);
+            setMissingField(missing === 'customService' ? 'subjects' : missing);
             setStatus({
                 type: 'error',
-                message: missing === 'enquiryType' ? 'Please select an enquiry type.' : 'Please select a service or topic of interest.',
+                message: missing === 'enquiryType'
+                    ? 'Please select an enquiry type.'
+                    : missing === 'customService'
+                      ? 'Please describe the customised service you need.'
+                      : 'Please select at least one service or topic of interest.',
             });
             document.getElementById(missing)?.focus();
             return;
@@ -1111,6 +1161,17 @@ const Contact = () => {
             return;
         }
         setStatus({ type: 'loading', message: 'Sending message...' });
+
+        const subjectParts = formData.subjects.map((item) => (
+            item === 'Customised service' && formData.customService.trim()
+                ? `Customised service: ${formData.customService.trim()}`
+                : item
+        ));
+        const subject = subjectParts.join(', ') || formData.enquiryType || 'General Enquiry';
+        const messageParts = [
+            formData.message,
+            formData.projectSize ? `\n\nProject size: ${formData.projectSize}` : '',
+        ].join('');
 
         try {
             const response = await fetch('/api/contact', {
@@ -1123,11 +1184,16 @@ const Contact = () => {
                     company: formData.company,
                     country: formData.country,
                     enquiryType: formData.enquiryType,
-                    subject: formData.subject || formData.enquiryType || 'General Enquiry',
+                    subject,
                     startDate: formData.startDate,
-                    message: formData.message,
+                    message: messageParts,
                     consent: formData.consent,
                     website: formData.website,
+                    details: {
+                        projectSize: formData.projectSize || '',
+                        subjects: formData.subjects,
+                        customService: formData.customService.trim(),
+                    },
                 }),
             });
             const data = await response.json();
@@ -1145,7 +1211,9 @@ const Contact = () => {
                     company: '',
                     country: '',
                     enquiryType: '',
-                    subject: '',
+                    projectSize: '',
+                    subjects: [],
+                    customService: '',
                     startDate: '',
                     message: '',
                     consent: false,
@@ -1178,14 +1246,6 @@ const Contact = () => {
         { key: 'quick-kw', icon: Phone, label: 'Kuwait', value: OFFICE_CONTACT.KW.phone, href: `tel:${OFFICE_CONTACT.KW.tel}` },
         { key: 'quick-world-wa', icon: WhatsAppIcon, label: 'WhatsApp World', value: OFFICE_CONTACT.KW.phone, href: whatsappLink(undefined, OFFICE_CONTACT.KW.whatsapp), external: true },
         { key: 'quick-in-wa', icon: WhatsAppIcon, label: 'WhatsApp India', value: OFFICE_CONTACT.IN.phone, href: whatsappLink(undefined, OFFICE_CONTACT.IN.whatsapp), external: true },
-        ...COMPANY.social.map(({ id, href, label }) => ({
-            key: `quick-${id}`,
-            icon: SOCIAL_ICONS[id] || Linkedin,
-            label,
-            value: 'Follow our updates',
-            href,
-            external: true,
-        })),
     ];
 
     return (
@@ -1264,6 +1324,23 @@ const Contact = () => {
                                 </motion.li>
                             ))}
                         </motion.ul>
+                        <Reveal delay={0.4} y={10}>
+                            <div className="con-follow">
+                                <p className="con-follow-title">Follow our updates</p>
+                                <ul className="con-follow-row" aria-label="Social media">
+                                    {COMPANY.social.map(({ id, href, label }) => {
+                                        const Icon = SOCIAL_ICONS[id] || Linkedin;
+                                        return (
+                                            <li key={id}>
+                                                <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+                                                    <Icon size={18} aria-hidden="true" />
+                                                </a>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            </div>
+                        </Reveal>
                         <Reveal delay={0.45} y={12}>
                             <nav className="con-jump-nav" aria-label="Page sections">
                                 {jumpLinks.map((link, i) => (
@@ -1295,22 +1372,6 @@ const Contact = () => {
                     ))}
                 </div>
             </div>
-
-            {/* Enquiry types */}
-            <section id="enquiry-types" className="con-section con-types">
-                <div className="container">
-                    <SectionHeader eyebrow="Enquiry Types" title="Choose the Conversation" accent="You Need">
-                        Route enquiries so the right team can review them.
-                    </SectionHeader>
-
-                    <EnquiryTypesCoverflow
-                        items={enquiryCards}
-                        selectedType={formData.enquiryType}
-                        onSelect={selectEnquiryType}
-                        helpHref="#form"
-                    />
-                </div>
-            </section>
 
             {/* Form + side panel */}
             <section id="form" className="con-main">
@@ -1467,18 +1528,67 @@ const Contact = () => {
                                                         invalid={missingField === 'enquiryType'}
                                                     />
                                                 </Field>
-                                                <Field id="subject" label="Service / Topic of Interest" icon={Target}>
+                                                <Field id="projectSize" label="Project size" icon={Compass} optional>
                                                     <ConSelect
-                                                        id="subject"
-                                                        name="subject"
-                                                        value={formData.subject}
+                                                        id="projectSize"
+                                                        name="projectSize"
+                                                        value={formData.projectSize}
                                                         onChange={setField}
-                                                        placeholder="Select a topic"
-                                                        groups={subjectOptions}
-                                                        searchable
-                                                        invalid={missingField === 'subject'}
+                                                        placeholder="Select project size"
+                                                        groups={[{ label: 'Project size', options: PROJECT_SIZES }]}
                                                     />
                                                 </Field>
+                                            </div>
+                                            <div className={`con-field con-subjects${missingField === 'subjects' ? ' is-invalid' : ''}${subjectsDone ? ' is-done' : ''}`}>
+                                                <label id="subjects-label" htmlFor="subjects">
+                                                    <span>
+                                                        Service / Topic of Interest <span className="con-required" aria-hidden="true">*</span>
+                                                    </span>
+                                                    <span className="con-count">{formData.subjects.length} selected</span>
+                                                </label>
+                                                <div
+                                                    id="subjects"
+                                                    className="con-subject-multi"
+                                                    role="group"
+                                                    aria-labelledby="subjects-label"
+                                                    tabIndex={-1}
+                                                >
+                                                    {subjectOptions.map((group) => (
+                                                        <div key={group.label} className="con-subject-group">
+                                                            <p className="con-subject-group-label">{group.label}</p>
+                                                            <div className="con-subject-chips">
+                                                                {group.options.map((option) => {
+                                                                    const active = formData.subjects.includes(option);
+                                                                    return (
+                                                                        <button
+                                                                            key={`${group.label}-${option}`}
+                                                                            type="button"
+                                                                            className={`con-subject-chip${active ? ' is-on' : ''}`}
+                                                                            aria-pressed={active}
+                                                                            onClick={() => toggleSubject(option)}
+                                                                        >
+                                                                            {option}
+                                                                        </button>
+                                                                    );
+                                                                })}
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                                {formData.subjects.includes('Customised service') && (
+                                                    <div className="con-custom-service">
+                                                        <label htmlFor="customService">Describe the customised service</label>
+                                                        <input
+                                                            id="customService"
+                                                            name="customService"
+                                                            type="text"
+                                                            placeholder="e.g. one virtual assistant for scheduling"
+                                                            value={formData.customService}
+                                                            onChange={handleInputChange}
+                                                            required
+                                                        />
+                                                    </div>
+                                                )}
                                             </div>
                                             <div className="con-form-row">
                                                 <Field id="startDate" label="Desired Start Date" icon={CalendarDays} optional wide>
@@ -1651,6 +1761,22 @@ const Contact = () => {
                             </motion.div>
                         </aside>
                     </div>
+                </div>
+            </section>
+
+            {/* Enquiry types */}
+            <section id="enquiry-types" className="con-section con-types">
+                <div className="container">
+                    <SectionHeader eyebrow="Enquiry Types" title="Choose the Conversation" accent="You Need">
+                        Route enquiries so the right team can review them.
+                    </SectionHeader>
+
+                    <EnquiryTypesCoverflow
+                        items={enquiryCards}
+                        selectedType={formData.enquiryType}
+                        onSelect={selectEnquiryType}
+                        helpHref="#form"
+                    />
                 </div>
             </section>
 

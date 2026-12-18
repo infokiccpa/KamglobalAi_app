@@ -88,10 +88,18 @@ const cat = (id, title, summary, capabilities, extra = {}) => ({
     ...extra,
 });
 
-export const serviceCatalogue = [
+const DIVISION_ORDER = [
+    'it-technology',
+    'business-outsourcing',
+    'ai-media-creative',
+    'hr-solutions',
+    'edtech',
+];
+
+const catalogueById = [
     {
         id: 'it-technology',
-        title: 'IT & Technology',
+        title: 'IT & Technology Solutions & Services',
         enquiryType: 'Technology Services',
         viewAllLabel: 'View All IT Services',
         icon: Laptop,
@@ -318,7 +326,7 @@ export const serviceCatalogue = [
     },
     {
         id: 'ai-media-creative',
-        title: 'Digital AI Media & Marketing',
+        title: 'Digital AI Media & Marketing Solutions',
         enquiryType: 'Global Outsourcing',
         viewAllLabel: 'View All Media & Marketing Services',
         icon: Clapperboard,
@@ -416,7 +424,7 @@ export const serviceCatalogue = [
     },
     {
         id: 'business-outsourcing',
-        title: 'Outsourcing Solutions',
+        title: 'Outsourcing Solutions & Services',
         enquiryType: 'Global Outsourcing',
         viewAllLabel: 'View All Outsourcing Services',
         icon: Globe,
@@ -564,7 +572,7 @@ export const serviceCatalogue = [
     },
     {
         id: 'hr-solutions',
-        title: 'HR Solutions',
+        title: 'HR Solutions & Services',
         enquiryType: 'HR & Workforce',
         viewAllLabel: 'View All HR Services',
         icon: Users,
@@ -676,12 +684,12 @@ export const serviceCatalogue = [
     },
     {
         id: 'edtech',
-        title: 'EdTech',
+        title: 'EdTech Products & Solutions',
         enquiryType: 'Technology Services',
         viewAllLabel: 'Explore EdTech Solutions',
         icon: GraduationCap,
         summary: 'Learning platforms, school operations software, and our own education products.',
-        intro: 'EdTech covers software and content for schools, training providers and learning businesses. LearnX.school and EduAiTutors are products we operate. Other items are services scoped around a school or training workflow. Teaching and academic policy stay with the institution.',
+        intro: 'EdTech Products & Solutions covers software and content for schools, training providers and learning businesses. LearnX.school and EduAiTutors are products we operate. Other items are services scoped around a school or training workflow. Teaching and academic policy stay with the institution.',
         products: [
             {
                 id: 'learnx',
@@ -793,6 +801,10 @@ export const serviceCatalogue = [
         ],
     },
 ];
+
+export const serviceCatalogue = DIVISION_ORDER
+    .map((id) => catalogueById.find((division) => division.id === id))
+    .filter(Boolean);
 
 export const categoryCapabilities = (category) => (
     category.groups?.length

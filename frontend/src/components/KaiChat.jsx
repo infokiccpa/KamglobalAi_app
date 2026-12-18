@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
     X,
     Send,
@@ -22,13 +22,19 @@ import {
     MapPin,
     Clapperboard,
     Building2,
+    Sparkles,
 } from 'lucide-react';
 import { getWaOffice, whatsappLink } from '../data/company';
+import { singleServiceLink } from '../data/links';
 import KaiAvatar from './KaiAvatar';
 import './KaiChat.css';
 
+const DESKTOP_MQ = '(min-width: 901px)';
+const BUBBLE_DELAY_MS = 30000;
+
 const INTENTS = [
     { id: 'client', label: 'Client / project', enquiryType: 'General Enquiry', icon: Briefcase },
+    { id: 'one-service', label: 'I need just one service', enquiryType: 'General Enquiry', icon: Sparkles },
     { id: 'product', label: 'Product demo', enquiryType: 'Product Demo', icon: MonitorPlay },
     { id: 'talent', label: 'Hire talent', enquiryType: 'Request Talent', icon: UserPlus },
     { id: 'partner', label: 'Partnership', enquiryType: 'Partnership', icon: Handshake },
@@ -38,11 +44,11 @@ const INTENTS = [
 ];
 
 const SERVICES = [
-    { id: 'it', label: 'IT & Technology', enquiryType: 'Technology Services', subject: 'India Technology Delivery', page: '/services/it-technology', icon: Cpu },
-    { id: 'outsourcing', label: 'Global Outsourcing', enquiryType: 'Global Outsourcing', subject: 'Global Outsourcing', page: '/services/business-outsourcing', icon: Globe2 },
-    { id: 'media', label: 'Digital AI Media & Marketing', enquiryType: 'Global Outsourcing', subject: 'Digital AI Media & Marketing', page: '/services/ai-media-creative', icon: Palette },
-    { id: 'hr', label: 'HR & Workforce', enquiryType: 'HR & Workforce', subject: 'Recruitment', page: '/services/hr-solutions', icon: Users },
-    { id: 'edtech', label: 'EdTech services', enquiryType: 'Product Demo', subject: 'EdTech', page: '/services/edtech', icon: GraduationCap },
+    { id: 'it', label: 'IT & Technology Solutions & Services', enquiryType: 'Technology Services', subject: 'India Technology Delivery', page: '/services/it-technology', icon: Cpu },
+    { id: 'outsourcing', label: 'Outsourcing Solutions & Services', enquiryType: 'Global Outsourcing', subject: 'Global Outsourcing', page: '/services/business-outsourcing', icon: Globe2 },
+    { id: 'media', label: 'Digital AI Media & Marketing Solutions', enquiryType: 'Global Outsourcing', subject: 'Digital AI Media & Marketing', page: '/services/ai-media-creative', icon: Palette },
+    { id: 'hr', label: 'HR Solutions & Services', enquiryType: 'HR & Workforce', subject: 'Recruitment', page: '/services/hr-solutions', icon: Users },
+    { id: 'edtech', label: 'EdTech Products & Solutions', enquiryType: 'Product Demo', subject: 'EdTech', page: '/services/edtech', icon: GraduationCap },
 ];
 
 const PRODUCTS = [
@@ -119,10 +125,12 @@ const buildWaMessage = (memory, form, reference) => {
 };
 
 const KaiChat = () => {
+    const navigate = useNavigate();
     const panelRef = useRef(null);
     const logRef = useRef(null);
     const openedByUser = useRef(false);
     const [open, setOpen] = useState(false);
+    const [bubble, setBubble] = useState(false);
     const [step, setStep] = useState('start');
     const [memory, setMemory] = useState({});
     const [turns, setTurns] = useState(() => [
@@ -143,7 +151,19 @@ const KaiChat = () => {
 
     const close = () => {
         sessionStorage.setItem('kai-dismissed', '1');
+        setBubble(false);
         setOpen(false);
+    };
+
+    const dismissBubble = () => {
+        sessionStorage.setItem('kai-dismissed', '1');
+        setBubble(false);
+    };
+
+    const openFromBubble = () => {
+        openedByUser.current = true;
+        setBubble(false);
+        setOpen(true);
     };
 
     const restart = () => {
@@ -156,6 +176,13 @@ const KaiChat = () => {
 
     const pickIntent = (intent) => {
         const nextMemory = { intent: intent.id, intentLabel: intent.label };
+        if (intent.id === 'one-service') {
+            sessionStorage.setItem('kai-dismissed', '1');
+            setBubble(false);
+            setOpen(false);
+            navigate(singleServiceLink());
+            return;
+        }
         if (intent.id === 'client') {
             push(intent.label, 'Which service do you need?', 'service', nextMemory);
             return;
@@ -297,9 +324,11 @@ const KaiChat = () => {
             setOpen((prev) => {
                 if (prev) {
                     sessionStorage.setItem('kai-dismissed', '1');
+                    setBubble(false);
                     return false;
                 }
                 openedByUser.current = true;
+                setBubble(false);
                 return true;
             });
         };
@@ -309,24 +338,58 @@ const KaiChat = () => {
 
     useEffect(() => {
         if (sessionStorage.getItem('kai-dismissed')) return undefined;
-        let openTimer;
-        const arm = () => {
-            openTimer = window.setTimeout(() => setOpen(true), 900);
+
+        const isDesktop = () => window.matchMedia(DESKTOP_MQ).matches;
+        let delayTimer;
+        let consentWait;
+
+        const showBubble = () => {
+            if (sessionStorage.getItem('kai-dismissed')) return;
+            if (!isDesktop()) return;
+            setOpen((isOpen) => {
+                if (!isOpen) setBubble(true);
+                return isOpen;
+            });
         };
+
+        const arm = () => {
+            if (!isDesktop()) return;
+            delayTimer = window.setTimeout(showBubble, BUBBLE_DELAY_MS);
+        };
+
+        const onExitIntent = (event) => {
+            if (event.clientY > 0) return;
+            showBubble();
+        };
+
+        const onResize = () => {
+            if (!isDesktop()) setBubble(false);
+        };
+
         if (localStorage.getItem('kamglobal_cookie_consent')) {
             arm();
-            return () => window.clearTimeout(openTimer);
+        } else {
+            consentWait = window.setInterval(() => {
+                if (!localStorage.getItem('kamglobal_cookie_consent')) return;
+                window.clearInterval(consentWait);
+                arm();
+            }, 400);
         }
-        const wait = window.setInterval(() => {
-            if (!localStorage.getItem('kamglobal_cookie_consent')) return;
-            window.clearInterval(wait);
-            arm();
-        }, 400);
+
+        document.addEventListener('mouseout', onExitIntent);
+        window.addEventListener('resize', onResize);
+
         return () => {
-            window.clearInterval(wait);
-            window.clearTimeout(openTimer);
+            window.clearTimeout(delayTimer);
+            window.clearInterval(consentWait);
+            document.removeEventListener('mouseout', onExitIntent);
+            window.removeEventListener('resize', onResize);
         };
     }, []);
+
+    useEffect(() => {
+        if (open) setBubble(false);
+    }, [open]);
 
     useEffect(() => {
         if (!open) return undefined;
@@ -347,7 +410,25 @@ const KaiChat = () => {
         log.scrollTop = log.scrollHeight;
     }, [open, turns, step, status.type]);
 
-    if (!open) return null;
+    if (!open) {
+        if (!bubble) return null;
+        return (
+            <aside className="kai-nudge" role="dialog" aria-label="Need help choosing a service?">
+                <button type="button" className="kai-nudge-open" onClick={openFromBubble}>
+                    <span className="kai-nudge-avatar" aria-hidden="true">
+                        <KaiAvatar size={36} />
+                    </span>
+                    <span className="kai-nudge-copy">
+                        <strong>Need help choosing a service?</strong>
+                        <small>Ask KAM — I can point you to the right team.</small>
+                    </span>
+                </button>
+                <button type="button" className="kai-nudge-close" onClick={dismissBubble} aria-label="Dismiss help tip">
+                    <X size={14} aria-hidden="true" />
+                </button>
+            </aside>
+        );
+    }
 
     const last = turns[turns.length - 1];
 

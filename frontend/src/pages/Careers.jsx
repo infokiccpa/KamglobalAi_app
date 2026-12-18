@@ -40,11 +40,11 @@ const jumpLinks = [
 ];
 
 const TEAM_LABELS = {
-    'it-technology': 'IT & Technology',
-    'ai-media-creative': 'Digital AI Media & Marketing',
-    'business-outsourcing': 'Outsourcing',
-    'hr-solutions': 'HR Solutions',
-    edtech: 'EdTech',
+    'it-technology': 'IT & Technology Solutions & Services',
+    'business-outsourcing': 'Outsourcing Solutions & Services',
+    'ai-media-creative': 'Digital AI Media & Marketing Solutions',
+    'hr-solutions': 'HR Solutions & Services',
+    edtech: 'EdTech Products & Solutions',
 };
 
 const serviceOf = (job) => {
@@ -179,7 +179,7 @@ const Careers = () => {
                         ) : jobs.length === 0 ? (
                             <div className="car-hero-empty">
                                 <Briefcase size={22} aria-hidden="true" />
-                                <p className="car-hero-empty-label">No live openings right now</p>
+                                <p className="car-hero-empty-label">No open roles right now</p>
                             </div>
                         ) : (
                             <p className="car-hero-count">
@@ -220,10 +220,25 @@ const Careers = () => {
                             {status === 'loading'
                                 ? 'Checking live openings…'
                                 : jobs.length === 0
-                                  ? 'No roles are published right now. Use Apply below to send a general profile.'
+                                  ? 'No open roles right now. You can still send a general application below.'
                                   : 'All published openings appear here.'}
                         </p>
                     </div>
+
+                    {status !== 'loading' && jobs.length === 0 && (
+                        <div className="car-jobs-empty">
+                            <div className="car-jobs-empty-copy">
+                                <Briefcase size={22} aria-hidden="true" />
+                                <p>No open roles right now</p>
+                                <span>Send a general profile and we will keep you in mind for future openings.</span>
+                            </div>
+                            <div className="car-jobs-empty-actions">
+                                <a href="#talent" className="car-btn car-btn-primary">
+                                    Go to Apply <ArrowRight size={16} aria-hidden="true" />
+                                </a>
+                            </div>
+                        </div>
+                    )}
 
                     {jobs.length > 0 && (
                         <>

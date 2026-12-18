@@ -605,6 +605,37 @@
     color: var(--car-muted);
 }
 
+.car-jobs-empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 18px;
+    padding: 22px 24px;
+    margin-bottom: 8px;
+    background: #f6f8fb;
+    border: 1px solid var(--car-border);
+    border-radius: 14px;
+}
+
+.car-jobs-empty-copy {
+    display: grid;
+    gap: 4px;
+    color: var(--car-muted);
+}
+
+.car-jobs-empty-copy p {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--car-ink, #0c213d);
+}
+
+.car-jobs-empty-copy span {
+    font-size: 0.92rem;
+    line-height: 1.45;
+}
+
 .car-jobs-empty--search {
     display: flex;
     flex-wrap: wrap;

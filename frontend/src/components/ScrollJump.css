@@ -1,0 +1,55 @@
+/* Left-side scroll jump — keeps clear of WhatsApp / Ask KAM on the right */
+.scroll-jump {
+    position: fixed;
+    left: 18px;
+    bottom: 24px;
+    z-index: 10010;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 1px solid rgba(12, 33, 61, 0.12);
+    border-radius: 999px;
+    background: #fff;
+    color: #0c213d;
+    box-shadow: 0 10px 28px -14px rgba(12, 33, 61, 0.45);
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.scroll-jump:hover,
+.scroll-jump:focus-visible {
+    transform: translateY(-2px);
+    background: #0c213d;
+    color: #fff;
+    border-color: #0c213d;
+    outline: none;
+}
+
+.scroll-jump.is-up {
+    background: #f7941d;
+    border-color: #f7941d;
+    color: #fff;
+}
+
+.scroll-jump.is-up:hover,
+.scroll-jump.is-up:focus-visible {
+    background: #e07f0b;
+    border-color: #e07f0b;
+}
+
+body.drawer-open .scroll-jump {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+@media (max-width: 640px) {
+    .scroll-jump {
+        left: 12px;
+        bottom: 18px;
+        width: 42px;
+        height: 42px;
+    }
+}

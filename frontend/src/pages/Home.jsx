@@ -237,7 +237,7 @@ const PresenceNetwork = () => {
                     </div>
 
                     <span className="hm-net-core" aria-hidden="true">
-                        <img src="/logo.png?v=7" alt="" width="558" height="320" loading="lazy" />
+                        <img src="/logo.png?v=9" alt="" width="558" height="320" loading="lazy" />
                     </span>
 
                     {presence.map((p, i) => (
@@ -804,18 +804,18 @@ const Home = () => {
                 <title>KAM Global AI | Empowering Businesses. Connecting Talent. Driving Innovation.</title>
                 <meta
                     name="description"
-                    content="KAM Global Partner Co. is an international technology and business solutions company headquartered in Kuwait, with operations in India. IT & Technology Solutions and Services, Digital AI Media & Marketing, Outsourcing Solutions, HR Solutions, and EdTech Products & Solutions — one global partner, worldwide delivery."
+                    content="KAM Global AI is an international technology and business solutions company headquartered in Kuwait, with operations in India. IT & Technology Solutions & Services, Outsourcing Solutions & Services, Digital AI Media & Marketing Solutions, HR Solutions & Services, and EdTech Products & Solutions — one global partner, worldwide delivery."
                 />
                 <meta
                     name="keywords"
-                    content="KAM Global AI, KAM Global Partner, Kuwait technology company, IT Technology Solutions and Services, Digital AI Media Marketing, Outsourcing Solutions, HR Solutions, EdTech Products Solutions, digital transformation, India delivery, global partner"
+                    content="KAM Global AI, Kuwait technology company, IT Technology Solutions and Services, Outsourcing Solutions and Services, Digital AI Media Marketing Solutions, HR Solutions and Services, EdTech Products and Solutions, digital transformation, India delivery, global partner"
                 />
                 <link rel="canonical" href="https://kamglobalai.com/" />
                 <meta property="og:url" content="https://kamglobalai.com/" />
                 <meta property="og:title" content="KAM Global AI | Empowering Businesses. Connecting Talent. Driving Innovation." />
                 <meta
                     property="og:description"
-                    content="International technology and business solutions from Kuwait and India: IT & Technology, Digital AI Media & Marketing, Outsourcing, HR, and EdTech — one global partner, worldwide delivery."
+                    content="International technology and business solutions from Kuwait and India: IT & Technology Solutions & Services, Outsourcing Solutions & Services, Digital AI Media & Marketing Solutions, HR Solutions & Services, and EdTech Products & Solutions — one global partner, worldwide delivery."
                 />
             </Helmet>
 
@@ -836,12 +836,19 @@ const Home = () => {
                             <AccentTitle
                                 as="h2"
                                 id="hm-industries-title"
-                                title="Built for different"
-                                accent="industries"
+                                title="Explore by"
+                                accent="Industry"
                             />
                             <p className="hm-band-lead">
                                 Technology and support shaped around the workflows that make each sector different.
                             </p>
+                            <ul className="hm-industry-names" aria-label="Industries at a glance">
+                                {industries.map((item) => (
+                                    <li key={item.to}>
+                                        <Link to={item.to}>{item.title}</Link>
+                                    </li>
+                                ))}
+                            </ul>
                         </header>
                     </Reveal>
                     <IndustriesCoverflow items={industries} />

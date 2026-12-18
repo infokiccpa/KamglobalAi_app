@@ -211,6 +211,10 @@ export const FAQ_CATEGORIES = [
                 a: 'Startups, SMEs and enterprises across industries such as education, healthcare, fintech, retail, e-commerce and technology can contact KAM Global AI about outsourcing, IT, HR or creative needs.',
             },
             {
+                q: 'Do you work with small businesses or single projects?',
+                a: 'Yes. Many clients start with one service, like a website upgrade, SEO, a promo video or one virtual assistant. You can add more as you grow.',
+            },
+            {
                 q: 'How can I contact KAM Global AI?',
                 a: 'Use the contact form at kamglobalai.com/contact, call Kuwait on +965 2228 9927, or call India on +91 9900007072. WhatsApp is also available.',
             },

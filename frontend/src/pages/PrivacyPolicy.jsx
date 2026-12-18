@@ -33,11 +33,11 @@ const PrivacyPolicy = () => (
                 <h2>2. What this notice covers</h2>
                 <p>It covers personal information connected with:</p>
                 <ul>
-                    <li><strong>IT &amp; Technology</strong> — software, websites, apps, AI and automation, data and analytics, cloud and DevOps, managed IT, IT staffing, and Build-Operate-Transfer teams.</li>
-                    <li><strong>Digital AI Media &amp; Marketing</strong> — content and creative work, video and motion, SEO and campaign support, and marketing operations.</li>
-                    <li><strong>Global outsourcing</strong> — India technology delivery, Philippines business operations, customer experience, BPO and back office, and sales support.</li>
-                    <li><strong>HR &amp; workforce</strong> — recruitment, contract staffing, payroll administration, executive search, and HR technology, for clients in the markets we serve, including India and the GCC, where the engagement allows it.</li>
-                    <li><strong>EdTech</strong> — learning platforms, school software, and information you send us about LearnX, EduAiTutors, or the AI-Powered LMS. Use of those products themselves is covered by the agreement or notice for that product.</li>
+                    <li><strong>IT &amp; Technology Solutions &amp; Services</strong> — software, websites, apps, AI and automation, data and analytics, cloud and DevOps, managed IT, IT staffing, and Build-Operate-Transfer teams.</li>
+                    <li><strong>Outsourcing Solutions &amp; Services</strong> — India technology delivery, Philippines business operations, customer experience, BPO and back office, and sales support.</li>
+                    <li><strong>Digital AI Media &amp; Marketing Solutions</strong> — content and creative work, video and motion, SEO and campaign support, and marketing operations.</li>
+                    <li><strong>HR Solutions &amp; Services</strong> — recruitment, contract staffing, payroll administration, executive search, and HR technology, for clients in the markets we serve, including India and the GCC, where the engagement allows it.</li>
+                    <li><strong>EdTech Products &amp; Solutions</strong> — learning platforms, school software, and information you send us about LearnX, EduAiTutors, or the AI-Powered LMS. Use of those products themselves is covered by the agreement or notice for that product.</li>
                     <li><strong>Careers</strong> — applications and general applications submitted on this website.</li>
                     <li><strong>Website measurement &amp; updates</strong> — cookie choices, analytics/marketing tags you allow, and email or marketing preference requests (including unsubscribe).</li>
                 </ul>

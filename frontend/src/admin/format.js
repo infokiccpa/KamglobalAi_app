@@ -43,11 +43,11 @@ export const BOARDS = [
 ];
 
 export const SERVICE_LINES = [
-    { value: 'it-technology', label: 'IT & Technology' },
-    { value: 'ai-media-creative', label: 'Digital AI Media & Marketing' },
-    { value: 'business-outsourcing', label: 'Outsourcing Solutions' },
-    { value: 'hr-solutions', label: 'HR Solutions' },
-    { value: 'edtech', label: 'EdTech' },
+    { value: 'it-technology', label: 'IT & Technology Solutions & Services' },
+    { value: 'business-outsourcing', label: 'Outsourcing Solutions & Services' },
+    { value: 'ai-media-creative', label: 'Digital AI Media & Marketing Solutions' },
+    { value: 'hr-solutions', label: 'HR Solutions & Services' },
+    { value: 'edtech', label: 'EdTech Products & Solutions' },
 ];
 
 const LEGACY_SERVICE = {

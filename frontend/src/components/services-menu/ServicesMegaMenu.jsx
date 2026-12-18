@@ -1,5 +1,5 @@
 import MegaStagePanel from '../mega-menu/MegaStagePanel';
-import { proposalLink } from '../../data/links';
+import { proposalLink, singleServiceLink } from '../../data/links';
 
 /** Keep mega-menu chips short so they never cut mid-word. */
 const shortChip = (title) => {
@@ -77,6 +77,11 @@ const ServicesMegaMenu = ({ divisions, onNavigate }) => {
             className="sh-panel--services"
             items={items}
             foot={{ label: 'Browse all services', to: '/services', onNavigate }}
+            footSecondary={{
+                label: 'Start small: Single/customized service packages',
+                to: singleServiceLink(),
+                onNavigate,
+            }}
         />
     );
 };

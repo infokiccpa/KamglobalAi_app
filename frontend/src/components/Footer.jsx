@@ -106,11 +106,11 @@ const serviceGroups = [
         title: 'Services',
         links: [
             { label: 'All services', to: '/services' },
-            { label: 'IT & Technology', to: '/services/it-technology' },
-            { label: 'Digital AI Media & Marketing', to: '/services/ai-media-creative' },
-            { label: 'Outsourcing Solutions', to: '/services/business-outsourcing' },
-            { label: 'HR Solutions', to: '/services/hr-solutions' },
-            { label: 'EdTech', to: '/services/edtech' },
+            { label: 'IT & Technology Solutions & Services', to: '/services/it-technology' },
+            { label: 'Outsourcing Solutions & Services', to: '/services/business-outsourcing' },
+            { label: 'Digital AI Media & Marketing Solutions', to: '/services/ai-media-creative' },
+            { label: 'HR Solutions & Services', to: '/services/hr-solutions' },
+            { label: 'EdTech Products & Solutions', to: '/services/edtech' },
         ],
     },
     {
@@ -261,7 +261,7 @@ const Footer = () => {
     const registered = [company.registeredOffice && `Registered office: ${company.registeredOffice}`, company.cin && `CIN: ${company.cin}`, company.gstin && `GSTIN: ${company.gstin}`].filter(Boolean).join(' · ');
     return (
         <MotionConfig reducedMotion="user">
-        <footer className="footer">
+        <footer id="site-footer" className="footer">
             <div className="footer-body">
                 <span className="footer-glow" aria-hidden="true" />
                 <div className="container">

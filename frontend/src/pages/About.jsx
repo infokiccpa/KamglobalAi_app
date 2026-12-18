@@ -66,7 +66,7 @@ function HeroBoard() {
             <div className="ab-board-panel">
                 <div className="ab-board-head">
                     <div className="ab-board-brand">
-                        <img src="/logo.png?v=7" alt="" width="558" height="320" />
+                        <img src="/logo.png?v=9" alt="" width="558" height="320" />
                         <div>
                             <strong>Global hubs</strong>
                             <small>One team across three delivery centres</small>
@@ -149,8 +149,8 @@ const hubs = [
         desc: 'Software, AI, data, cloud, infrastructure, QA, IT support, and employer HR services.',
         points: indiaHighlights,
         office: indiaOffice,
-        link: { label: 'IT & Technology', to: '/services/it-technology' },
-        linkSecondary: { label: 'HR Solutions', to: '/services/hr-solutions' },
+        link: { label: 'IT & Technology Solutions & Services', to: '/services/it-technology' },
+        linkSecondary: { label: 'HR Solutions & Services', to: '/services/hr-solutions' },
     },
     {
         code: 'PH',
@@ -159,7 +159,7 @@ const hubs = [
         icon: Headset,
         desc: 'Sales support, CX, BPO, RPO, virtual assistance, and back-office workflows.',
         points: ['Customer experience & sales support', 'BPO and RPO workflows', 'Availability confirmed during discovery'],
-        link: { label: 'Outsourcing Solutions', to: '/services/business-outsourcing' },
+        link: { label: 'Outsourcing Solutions & Services', to: '/services/business-outsourcing' },
     },
 ];
 

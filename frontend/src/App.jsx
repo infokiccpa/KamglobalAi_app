@@ -7,6 +7,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import FloatingActions from './components/FloatingActions';
+import ScrollJump from './components/ScrollJump';
 import KaiChat from './components/KaiChat';
 import CookieConsent from './components/CookieConsent';
 import MetaPixel from './components/MetaPixel';
@@ -153,6 +154,7 @@ const Site = () => {
           </Routes>
           </Suspense>
         </main>
+        <ScrollJump />
         <FloatingActions />
         <KaiChat />
         <CookieConsent />

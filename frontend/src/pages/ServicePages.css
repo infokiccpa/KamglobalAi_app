@@ -36,23 +36,27 @@
     font-weight: 700;
 }
 
-.sv-search div {
+.sv-search-wrap {
+    position: relative;
+    max-width: 720px;
+}
+
+.sv-search-bar {
     display: flex;
     align-items: center;
     gap: 10px;
-    max-width: 720px;
     padding: 8px 8px 8px 14px;
     border: 1px solid rgba(12, 33, 61, 0.16);
     border-radius: 12px;
     background: #fff;
 }
 
-.sv-search svg {
+.sv-search-bar svg {
     color: #c56a12;
     flex-shrink: 0;
 }
 
-.sv-search input {
+.sv-search-bar input {
     flex: 1;
     min-width: 0;
     border: 0;
@@ -62,13 +66,93 @@
     font-size: 16px;
 }
 
-.sv-search input:focus {
+.sv-search-bar input:focus {
     outline: none;
 }
 
-.sv-search div:focus-within {
+.sv-search-bar:focus-within {
     outline: 2px solid #f7941d;
     outline-offset: 2px;
+}
+
+.sv-search-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 40;
+    display: grid;
+    gap: 2px;
+    max-height: min(360px, 50vh);
+    overflow: auto;
+    padding: 8px;
+    border: 1px solid rgba(12, 33, 61, 0.14);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 18px 40px -24px rgba(12, 33, 61, 0.45);
+}
+
+.sv-search-option {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    color: #0c213d;
+}
+
+.sv-search-option:hover,
+.sv-search-option:focus-visible {
+    background: #f4f7fb;
+    outline: none;
+}
+
+.sv-search-option strong {
+    font-size: 0.95rem;
+}
+
+.sv-search-option span {
+    font-size: 0.78rem;
+    color: rgba(12, 33, 61, 0.58);
+}
+
+.sv-search-empty {
+    margin: 0;
+    padding: 12px;
+    font-size: 0.9rem;
+    color: rgba(12, 33, 61, 0.62);
+}
+
+.sv-industry-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    list-style: none;
+    margin: 0 0 22px;
+    padding: 0;
+}
+
+.sv-industry-names a {
+    display: inline-flex;
+    padding: 7px 12px;
+    border: 1px solid rgba(12, 33, 61, 0.12);
+    border-radius: 999px;
+    background: #fff;
+    color: #0c213d;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.sv-industry-names a:hover,
+.sv-industry-names a:focus-visible {
+    border-color: #f7941d;
+    background: rgba(247, 148, 29, 0.08);
+    outline: none;
 }
 
 .sv-search button,
@@ -293,7 +377,7 @@
 @media (max-width: 800px) {
     .sv-paths,
     .sv-dual,
-    .sv-search div {
+    .sv-search-bar {
         grid-template-columns: 1fr;
         display: grid;
     }

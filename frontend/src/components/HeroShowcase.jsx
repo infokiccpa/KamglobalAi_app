@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import { fadeUpItem, staggerParent, VIEWPORT } from './motion/motionPresets';
 import { serviceDivisions } from '../data/serviceCatalog';
+import { discoveryLink } from '../data/links';
+import { whatsappLink } from '../data/company';
 import './HeroShowcase.css';
 
 const EASE = [0.16, 1, 0.3, 1];
@@ -32,31 +34,31 @@ const panelServices = (division) => {
 const DIVISION_META = [
     {
         id: 'it-technology',
-        title: 'IT & Technology',
+        title: 'IT & Technology Solutions & Services',
         kind: 'Build & run systems',
         icon: Code2,
         src: '/images/hero-generated/hx-svc-it-light-v7.jpg',
         alt: 'Bright isometric glass tech towers and soft peach circuit pathways on a light sky',
     },
     {
-        id: 'ai-media-creative',
-        title: 'Digital AI Media & Marketing',
-        kind: 'Brand, video & content',
-        icon: Clapperboard,
-        src: '/images/hero-generated/hx-svc-media-home-v10.jpg',
-        alt: 'AI media studio with camera, film, microphone, editing tools and glowing content workflow',
-    },
-    {
         id: 'business-outsourcing',
-        title: 'Outsourcing',
+        title: 'Outsourcing Solutions & Services',
         kind: 'Support & back office',
         icon: Headset,
         src: '/images/hero-generated/hx-svc-outsourcing-light-v8.jpg',
         alt: 'Airy top-down workflow orbit of pastel cards around a soft peach core',
     },
     {
+        id: 'ai-media-creative',
+        title: 'Digital AI Media & Marketing Solutions',
+        kind: 'Brand, video & content',
+        icon: Clapperboard,
+        src: '/images/hero-generated/hx-svc-media-home-v10.jpg',
+        alt: 'AI media studio with camera, film, microphone, editing tools and glowing content workflow',
+    },
+    {
         id: 'hr-solutions',
-        title: 'HR Solutions',
+        title: 'HR Solutions & Services',
         kind: 'Hire, staff & payroll',
         icon: UserSearch,
         src: '/images/hero-generated/hx-svc-hr-light-v7.jpg',
@@ -64,7 +66,7 @@ const DIVISION_META = [
     },
     {
         id: 'edtech',
-        title: 'EdTech',
+        title: 'EdTech Products & Solutions',
         kind: 'Learning platforms',
         icon: BookOpen,
         src: '/images/hero-generated/hx-svc-edtech-light-v7.jpg',
@@ -95,21 +97,18 @@ const entrance = (reduced, delay) => (
 
 const TITLE_LINES = [
     {
-        key: 'smarter',
+        key: 'tech',
         words: [
-            { text: 'Building' },
-            { text: 'Smarter' },
-            { text: 'Businesses' },
+            { text: 'Technology' },
+            { text: 'That' },
+            { text: 'Moves' },
         ],
     },
     {
-        key: 'through',
+        key: 'forward',
         words: [
-            { text: 'Through' },
-            { text: 'Technology,', accent: true },
-            { text: 'AI', accent: true },
-            { text: '&', accent: true },
-            { text: 'People.', accent: true },
+            { text: 'Business', accent: true },
+            { text: 'Forward', accent: true },
         ],
     },
 ];
@@ -144,15 +143,13 @@ const titleWord = {
 };
 
 const SUBHEAD_PHRASES = [
-    'Build with technology.',
-    'Scale with talent.',
-    'Deliver with one partner.',
+    'One partner for IT, outsourcing, AI media, HR, and EdTech—for SMEs and growing businesses, from one service to a full team.',
 ];
 
 const HERO_TRUST = [
     'ISO/IEC 27001:2022 Certified',
-    '3 Global Hubs · 9 Countries',
-    '5 Integrated Service Divisions',
+    '3 Global Hubs',
+    'Serving Clients Globally',
 ];
 
 const HeroShowcase = () => {
@@ -272,14 +269,6 @@ const HeroShowcase = () => {
                             ))}
                         </motion.p>
 
-                        <motion.div className="hx-description" {...entrance(reduced, 0.48)}>
-                            <p>
-                                We help businesses transform, scale and operate better through intelligent
-                                technology, AI-powered solutions, digital products, workforce services and
-                                business operations — connecting global vision with reliable execution.
-                            </p>
-                        </motion.div>
-
                         <motion.div
                             className="hx-actions"
                             initial={reduced ? false : 'hidden'}
@@ -287,7 +276,7 @@ const HeroShowcase = () => {
                             variants={{
                                 hidden: {},
                                 show: {
-                                    transition: { staggerChildren: 0.08, delayChildren: 0.58 },
+                                    transition: { staggerChildren: 0.08, delayChildren: 0.48 },
                                 },
                             }}
                         >
@@ -301,8 +290,8 @@ const HeroShowcase = () => {
                                         }
                                 }
                             >
-                                <Link to="/services" className="hx-btn hx-btn--primary">
-                                    Explore Our Solutions
+                                <Link to={discoveryLink('Tell Us What You Need')} className="hx-btn hx-btn--primary">
+                                    Tell Us What You Need
                                     <ArrowRight className="hx-btn-arrow" size={16} strokeWidth={2.2} aria-hidden="true" />
                                 </Link>
                             </motion.div>
@@ -316,9 +305,14 @@ const HeroShowcase = () => {
                                         }
                                 }
                             >
-                                <Link to="/contact" className="hx-btn hx-btn--secondary">
-                                    Talk to Our Team
-                                </Link>
+                                <a
+                                    href={whatsappLink('Hello, I would like to chat with KAM Global AI about our requirements.')}
+                                    className="hx-btn hx-btn--secondary"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Chat on WhatsApp
+                                </a>
                             </motion.div>
                         </motion.div>
 

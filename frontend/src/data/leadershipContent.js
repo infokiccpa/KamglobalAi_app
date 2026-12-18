@@ -47,7 +47,7 @@ export const teamDepartments = [
         alt: 'KAM Global AI media team in matching navy polos at our India office',
         summary: 'AI-assisted video, design and content that tells your story across every channel.',
         points: ['AI video & motion content', 'Brand design & social creatives', 'Product demos & marketing media'],
-        link: { label: 'Digital AI Media & Marketing', to: '/services/ai-media-creative' }
+        link: { label: 'Digital AI Media & Marketing Solutions', to: '/services/ai-media-creative' }
     },
     {
         key: 'ai-data',
@@ -67,7 +67,7 @@ export const teamDepartments = [
         alt: 'Customer experience team wearing headsets in a modern contact centre',
         summary: 'CX, sales support, BPO and back-office teams that extend your operations.',
         points: ['Customer support & CX', 'Sales & lead generation support', 'BPO, RPO & virtual assistance'],
-        link: { label: 'Outsourcing Solutions', to: '/services/business-outsourcing' }
+        link: { label: 'Outsourcing Solutions & Services', to: '/services/business-outsourcing' }
     },
     {
         key: 'hr',
@@ -77,7 +77,7 @@ export const teamDepartments = [
         alt: 'HR and recruitment team reviewing candidate profiles on a tablet',
         summary: 'Recruitment, staffing and payroll administration for employers.',
         points: ['Permanent and contract hiring', 'Payroll administration', 'Executive search'],
-        link: { label: 'HR Solutions', to: '/services/hr-solutions' }
+        link: { label: 'HR Solutions & Services', to: '/services/hr-solutions' }
     },
     {
         key: 'education',
