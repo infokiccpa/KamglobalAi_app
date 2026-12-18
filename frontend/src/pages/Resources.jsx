@@ -3,9 +3,8 @@ import { Link } from 'react-router-dom';
 import { BookOpen, Building2, Clapperboard, Code2, Globe, Users, Briefcase, FileDown } from 'lucide-react';
 import { Seo, PageHero, Section, CardGrid, CtaBand } from '../components/page/PageKit';
 import { contactLink } from '../data/links';
+import { COMPANY_PROFILE } from '../data/companyProfile';
 import { apiUrl, request } from '../lib/api';
-
-const COMPANY_PROFILE_PDF = '/downloads/KAM-Global-Group-Company-Profile.pdf';
 
 const caseStudies = [
     {
@@ -143,7 +142,7 @@ const Resources = () => (
             title="Ideas and Resources for Better Delivery Decisions"
             sub="Company profile, project stories and capability pages to help you understand how we work."
             body="Start with the company profile PDF, then explore case studies and service pages. Internal products are labelled clearly and are not presented as client engagements."
-            primary={{ label: 'Download Company Profile', to: '#company-profile' }}
+            primary={{ label: 'View Company Profile', to: COMPANY_PROFILE.path }}
             secondary={{ label: 'Contact Our Team', to: contactLink('General Enquiry') }}
             image="/images/pages/pg-resources-hero.webp"
             imageAlt="Editorial-style professional workspace with notebook, laptop, and architecture sketches"
@@ -164,15 +163,9 @@ const Resources = () => (
                         <span>Document</span>
                         <p>Technology That Moves Business Forward — five divisions, global delivery model, and how we engage.</p>
                     </div>
-                    <a
-                        className="pg-btn pg-btn--navy"
-                        href={COMPANY_PROFILE_PDF}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        download
-                    >
-                        View / Download PDF
-                    </a>
+                    <Link className="pg-btn pg-btn--navy" to={COMPANY_PROFILE.path}>
+                        View Company Profile
+                    </Link>
                 </li>
             </div>
         </Section>

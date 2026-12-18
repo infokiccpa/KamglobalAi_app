@@ -35,11 +35,13 @@ import {
     RefreshCw,
     BarChart3,
     Clock,
+    FileText,
 } from 'lucide-react';
 import HeroShowcase from '../components/HeroShowcase';
 import IndustriesCoverflow from '../components/IndustriesCoverflow';
 import Flag from '../components/Flag';
 import { networkCountries } from '../data/countries';
+import { COMPANY_PROFILE } from '../data/companyProfile';
 import { OFFICE_SCHEDULES, localTime, useNow } from '../lib/officeHours';
 import { Reveal } from '../components/motion/Reveal';
 import { AccentTitle, Faq } from '../components/page/PageKit';
@@ -826,6 +828,38 @@ const Home = () => {
 
             {/* 2. Intro + audience paths */}
             <WhoWeAreSection />
+
+            {/* Company Profile */}
+            <section className="hm-company-profile" id="company-profile" aria-labelledby="hm-company-profile-title">
+                <div className="container">
+                    <Reveal y={18}>
+                        <div className="hm-company-profile-panel">
+                            <div className="hm-company-profile-copy">
+                                <p className="hm-who-kicker">Company Profile</p>
+                                <AccentTitle
+                                    as="h2"
+                                    id="hm-company-profile-title"
+                                    title="Know KAM Global"
+                                    accent="at a glance"
+                                />
+                                <p className="hm-band-lead">
+                                    {COMPANY_PROFILE.summary}
+                                </p>
+                                <Link to={COMPANY_PROFILE.path} className="hm-btn hm-btn-primary">
+                                    View Company Profile <ArrowRight size={15} aria-hidden="true" />
+                                </Link>
+                            </div>
+                            <div className="hm-company-profile-aside" aria-hidden="true">
+                                <span className="hm-company-profile-icon">
+                                    <FileText size={28} strokeWidth={1.75} />
+                                </span>
+                                <strong>{COMPANY_PROFILE.title}</strong>
+                                <span>Read online · Download when you need it</span>
+                            </div>
+                        </div>
+                    </Reveal>
+                </div>
+            </section>
 
             {/* 3. Industries */}
             <section className="hm-industries" id="industries" aria-labelledby="hm-industries-title">

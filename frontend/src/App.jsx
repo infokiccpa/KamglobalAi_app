@@ -32,6 +32,7 @@ const IndustryDetail = lazy(() => import('./pages/IndustryDetail'));
 const EngagementModels = lazy(() => import('./pages/EngagementModels'));
 const EngagementModelDetail = lazy(() => import('./pages/EngagementModelDetail'));
 const Resources = lazy(() => import('./pages/Resources'));
+const CompanyProfile = lazy(() => import('./pages/CompanyProfile'));
 const CaseStudies = lazy(() => import('./pages/CaseStudies'));
 const Glossary = lazy(() => import('./pages/Glossary'));
 const Article = lazy(() => import('./pages/Article'));
@@ -133,6 +134,8 @@ const Site = () => {
             <Route path="/products/:slug" element={<ProductDetail />} />
             <Route path="/learnx" element={<Navigate to="/products/learnx" replace />} />
             <Route path="/resources" element={<Resources />} />
+            <Route path="/company-profile" element={<CompanyProfile />} />
+            <Route path="/resources/company-profile" element={<Navigate to="/company-profile" replace />} />
             <Route path="/resources/case-studies" element={<CaseStudies />} />
             <Route path="/resources/glossary" element={<Glossary />} />
             <Route path="/resources/articles/:slug" element={<Article />} />

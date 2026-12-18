@@ -29,6 +29,7 @@ import {
     ChevronLeft,
     ChevronRight,
     MessageCircle,
+    FileText,
 } from 'lucide-react';
 import CountUp from 'react-countup';
 import { SplitText, Reveal } from '../components/motion/Reveal';
@@ -44,6 +45,7 @@ import {
     getInitials,
 } from '../data/leadershipContent';
 import { COMPANY } from '../data/company';
+import { COMPANY_PROFILE } from '../data/companyProfile';
 import { networkCountries } from '../data/countries';
 import Flag from '../components/Flag';
 import './About.css';
@@ -107,6 +109,7 @@ function HeroBoard() {
 
 const sections = [
     { id: 'who-we-are', label: 'Who We Are' },
+    { id: 'company-profile', label: 'Company Profile' },
     { id: 'purpose', label: 'Purpose & Values' },
     { id: 'global-model', label: 'Global Model' },
     { id: 'approach', label: 'How We Work' },
@@ -613,6 +616,32 @@ const About = () => {
                                 </motion.li>
                             ))}
                         </motion.ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="company-profile" className="ab-section ab-section--tint ab-company-profile">
+                <div className="container">
+                    <div className="ab-company-profile-panel">
+                        <Reveal y={16}>
+                            <span className="ab-eyebrow">Company Profile</span>
+                            <h2>{COMPANY_PROFILE.title}</h2>
+                            <p>{COMPANY_PROFILE.summary}</p>
+                            <div className="ab-actions">
+                                <Link to={COMPANY_PROFILE.path} className="ab-btn ab-btn--primary">
+                                    View Company Profile <ArrowRight size={16} aria-hidden="true" />
+                                </Link>
+                            </div>
+                        </Reveal>
+                        <Reveal delay={0.08} y={16}>
+                            <aside className="ab-company-profile-card" aria-hidden="true">
+                                <span className="ab-company-profile-icon">
+                                    <FileText size={28} strokeWidth={1.75} />
+                                </span>
+                                <strong>Official company overview</strong>
+                                <span>Read the full PDF on site, or download a copy for offline use.</span>
+                            </aside>
+                        </Reveal>
                     </div>
                 </div>
             </section>
