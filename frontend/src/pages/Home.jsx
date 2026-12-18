@@ -35,7 +35,6 @@ import {
     RefreshCw,
     BarChart3,
     Clock,
-    FileText,
 } from 'lucide-react';
 import HeroShowcase from '../components/HeroShowcase';
 import IndustriesCoverflow from '../components/IndustriesCoverflow';
